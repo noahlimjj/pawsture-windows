@@ -3146,7 +3146,7 @@
       const title = ($('noteTitleInput').value || 'Study Notes').trim();
       const html = $('noteEditor').innerHTML || '';
       const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ title, html }))));
-      const url = `https://pawsture-web.vercel.app/drive#connect=1&note=${encodeURIComponent(payload)}`;
+      const url = `https://pawstureapp.vercel.app/drive#connect=1&note=${encodeURIComponent(payload)}`;
       $('noteStatus').textContent = 'Opening Google Drive...';
       postNative({ type: 'openURL', url });
     });
@@ -3162,7 +3162,7 @@
       const title = ($('noteTitleInput').value || 'Study Notes').trim();
       const html = $('noteEditor').innerHTML || '';
       const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ title, html }))));
-      const url = `https://pawsture-web.vercel.app/drive#note=${encodeURIComponent(payload)}`;
+      const url = `https://pawstureapp.vercel.app/drive#note=${encodeURIComponent(payload)}`;
       $('noteStatus').textContent = 'Opening Google Drive exporter...';
       postNative({ type: 'openURL', url });
     });
@@ -3256,7 +3256,7 @@
 
     $('feedbackBtn').addEventListener('click', () => {
       const os = navigator.platform || 'desktop';
-      const url = `https://noahlimjj.github.io/pawsture-web/?os=${encodeURIComponent(os)}&treats=${state.treatsFed}&interval=${state.interval}#feedback`;
+      const url = `https://pawstureapp.vercel.app/?os=${encodeURIComponent(os)}&treats=${state.treatsFed}&interval=${state.interval}#feedback`;
       postNative({ type: 'openURL', url });
     });
 
