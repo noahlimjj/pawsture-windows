@@ -1948,6 +1948,10 @@
         <span class="note-folder-name" id="notesFolderLabel">No folder chosen</span>
         <button class="btn btn-soft" id="pickFolderBtn" type="button" style="padding:3px 7px;font-size:9px;">Choose folder</button>
       </div>
+      <div class="folder-choice-row" id="folderChoiceRow">
+        <button class="btn btn-soft" id="chooseLocalFolderBtn" type="button" style="flex:1;padding:5px 6px;font-size:9.5px;">💻 On Computer</button>
+        <button class="btn btn-primary" id="chooseGDriveFolderBtn" type="button" style="flex:1;padding:5px 6px;font-size:9.5px;">☁️ Google Drive</button>
+      </div>
       <div class="actions">
         <button class="btn btn-primary" id="exportDriveBtn" type="button">Google Docs ↗</button>
         <button class="btn btn-soft" id="saveFolderBtn" type="button">Save .doc</button>
@@ -3073,7 +3077,25 @@
     });
 
     $('pickFolderBtn').addEventListener('click', () => {
+      $('folderChoiceRow').classList.toggle('open');
+      syncWindowSize();
+    });
+
+    $('chooseLocalFolderBtn').addEventListener('click', () => {
+      $('folderChoiceRow').classList.remove('open');
+      syncWindowSize();
       postNative({ type: 'pickFolder' });
+    });
+
+    $('chooseGDriveFolderBtn').addEventListener('click', () => {
+      $('folderChoiceRow').classList.remove('open');
+      syncWindowSize();
+      const title = ($('noteTitleInput').value || 'Study Notes').trim();
+      const html = $('noteEditor').innerHTML || '';
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ title, html }))));
+      const url = `https://pawsture-web.vercel.app/drive#connect=1&note=${encodeURIComponent(payload)}`;
+      $('noteStatus').textContent = 'Opening Google Drive...';
+      postNative({ type: 'openURL', url });
     });
 
     $('saveFolderBtn').addEventListener('click', () => {
