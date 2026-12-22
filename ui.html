@@ -117,12 +117,12 @@
     .card.mode-notes::after {
       content: "";
       position: absolute;
-      right: 5px;
-      bottom: 5px;
-      width: 10px;
-      height: 10px;
-      border-right: 2px solid #d8c8c5;
-      border-bottom: 2px solid #d8c8c5;
+      right: 4px;
+      bottom: 4px;
+      width: 12px;
+      height: 12px;
+      border-right: 2.5px solid #c9b4b0;
+      border-bottom: 2.5px solid #c9b4b0;
       border-bottom-right-radius: 3px;
       pointer-events: none;
     }
@@ -370,7 +370,7 @@
     .fmt-btn:hover { background: #f2e5e2; }
     .note-editor {
       flex: 1;
-      min-height: 90px;
+      min-height: 60px;
       overflow-y: auto;
       border: 1px solid #eee3e1;
       background: #fdfaf9;
@@ -411,6 +411,73 @@
       margin-bottom: 6px;
     }
     .folder-choice-row.open { display: flex; }
+    .inline-drive {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: #fdf8f7;
+      border: 1px solid #eadad6;
+      border-radius: 9px;
+      padding: 6px 7px;
+      margin-bottom: 6px;
+    }
+    .inline-drive.open { display: flex; }
+    .id-url-row { display: flex; gap: 4px; }
+    .id-url-row input {
+      flex: 1;
+      border: 1px solid #eee3e1;
+      background: #fff;
+      border-radius: 6px;
+      padding: 3.5px 6px;
+      font: 600 9.5px inherit;
+      color: #231f20;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .id-crumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+      font-size: 9px;
+      color: #8a7b7b;
+    }
+    .id-crumb {
+      border: 1px solid #ece0dd;
+      background: #fff;
+      color: #231f20;
+      border-radius: 5px;
+      padding: 1.5px 5px;
+      font: 800 9px inherit;
+      cursor: pointer;
+    }
+    .id-crumb.active { background: #231f20; color: #fff; border-color: #231f20; }
+    .id-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 105px;
+      overflow-y: auto;
+    }
+    .id-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #efe4e1;
+      background: #fff;
+      color: #231f20;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font: 700 9.5px inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+    .id-item:hover { background: #f8ece9; }
+    .id-item.doc { background: #fdfaf9; border-style: dashed; }
+    .id-item.doc.selected { background: #f9e6e2; border-color: #b88b8b; border-style: solid; }
+    .id-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .id-bar { display: flex; gap: 4px; }
     .note-folder-name {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1973,9 +2040,21 @@
         <button class="btn btn-soft" id="chooseLocalFolderBtn" type="button" style="flex:1;padding:5px 6px;font-size:9.5px;">💻 On Computer</button>
         <button class="btn btn-primary" id="chooseGDriveFolderBtn" type="button" style="flex:1;padding:5px 6px;font-size:9.5px;">☁️ Google Drive</button>
       </div>
+      <div class="inline-drive" id="inlineDriveBox">
+        <div class="id-url-row">
+          <input id="idFolderUrl" type="text" placeholder="Paste Google Drive folder link...">
+          <button class="btn btn-soft" id="idJumpBtn" type="button" style="padding:3px 7px;font-size:9px;">Open</button>
+        </div>
+        <div class="id-crumbs" id="idCrumbs"></div>
+        <div class="id-list" id="idList"></div>
+        <div class="id-bar">
+          <button class="btn btn-soft" id="idSharedBtn" type="button" style="padding:3.5px 6px;font-size:9px;">Shared</button>
+          <button class="btn btn-soft" id="idNewBtn" type="button" style="padding:3.5px 6px;font-size:9px;">+ Folder</button>
+          <button class="btn btn-primary" id="idPickHereBtn" type="button" style="flex:1;padding:3.5px 6px;font-size:9px;">Use this folder</button>
+        </div>
+      </div>
       <div class="actions">
-        <button class="btn btn-primary" id="exportDriveBtn" type="button">Google Docs ↗</button>
-        <button class="btn btn-soft" id="saveFolderBtn" type="button">Save .doc</button>
+        <button class="btn btn-primary" id="savePrimaryBtn" type="button">Save to Drive</button>
         <button class="btn btn-soft" id="closeNotesBtn" type="button">Done</button>
       </div>
       <div class="note-status" id="noteStatus"></div>
@@ -2197,6 +2276,8 @@
       noteWidth: 0,
       noteHeight: 0,
       notesFolderName: '',
+      saveTarget: 'local', // 'local' | 'gdrive'
+      gdriveTrail: [{ id: 'root', name: 'My Drive', resourceKey: '' }],
       uiSize: 'sm',
       coat: 'milk',
       theme: 'sunny',
@@ -2216,6 +2297,178 @@
     let summaryOpen = false;
     let celebrateOpen = false;
     let minimized = false;
+    let hasDriveToken = false;
+    let selectedDriveDocId = '';
+    let driveReqSeq = 0;
+    const drivePending = new Map();
+
+    function nativeDriveFetch(url, opts = {}) {
+      return new Promise((resolve) => {
+        const id = `dr_${++driveReqSeq}`;
+        drivePending.set(id, resolve);
+        const trail = Array.isArray(state.gdriveTrail) ? state.gdriveTrail : [];
+        const rks = trail.filter(f => f.resourceKey).map(f => `${f.id}/${f.resourceKey}`).join(',');
+        postNative({
+          type: 'driveFetch',
+          id,
+          url,
+          method: opts.method || 'GET',
+          contentType: opts.contentType || '',
+          body: opts.body || '',
+          resourceKeys: opts.resourceKeys !== undefined ? opts.resourceKeys : rks
+        });
+      });
+    }
+
+    window.pawstureDriveResponse = (id, status, text) => {
+      const cb = drivePending.get(id);
+      if (!cb) return;
+      drivePending.delete(id);
+      let json = null;
+      try { json = JSON.parse(text); } catch {}
+      if (status === 401) hasDriveToken = false;
+      cb({ status, json, text });
+    };
+
+    function currentDriveFolder() {
+      const t = Array.isArray(state.gdriveTrail) && state.gdriveTrail.length ? state.gdriveTrail : [{ id: 'root', name: 'My Drive', resourceKey: '' }];
+      return t[t.length - 1];
+    }
+
+    function openDriveAuthInBrowser() {
+      $('noteStatus').textContent = 'Sign in to Google once (returns here automatically)...';
+      postNative({ type: 'openURL', url: 'https://pawsture-web.vercel.app/drive#connect=1&app=1' });
+    }
+
+    function renderInlineDriveCrumbs() {
+      const el = $('idCrumbs');
+      el.innerHTML = '';
+      const trail = Array.isArray(state.gdriveTrail) && state.gdriveTrail.length ? state.gdriveTrail : [{ id: 'root', name: 'My Drive', resourceKey: '' }];
+      trail.forEach((f, idx) => {
+        if (idx > 0) {
+          const s = document.createElement('span'); s.textContent = '›'; el.appendChild(s);
+        }
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'id-crumb' + (idx === trail.length - 1 ? ' active' : '');
+        b.textContent = f.name;
+        b.addEventListener('click', () => {
+          state.gdriveTrail = trail.slice(0, idx + 1);
+          saveState();
+          loadInlineDriveFolder();
+        });
+        el.appendChild(b);
+      });
+    }
+
+    async function loadInlineDriveFolder() {
+      $('inlineDriveBox').classList.add('open');
+      renderInlineDriveCrumbs();
+      const cur = currentDriveFolder();
+      selectedDriveDocId = '';
+      $('idList').innerHTML = '<div style="font-size:9.5px;color:#8a7b7b;padding:4px;">Loading Drive folders...</div>';
+
+      const baseQuery = cur.id === 'shared'
+        ? "sharedWithMe=true and mimeType='application/vnd.google-apps.folder' and trashed=false"
+        : `'${cur.id}' in parents and (mimeType='application/vnd.google-apps.folder' or mimeType='application/vnd.google-apps.document') and trashed=false`;
+      const q = encodeURIComponent(baseQuery);
+      const res = await nativeDriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType,resourceKey)&orderBy=folder,name&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+      if (res.status === 401) {
+        $('inlineDriveBox').classList.remove('open');
+        openDriveAuthInBrowser();
+        return;
+      }
+      const items = (res.json && res.json.files) ? res.json.files : [];
+      const folders = items.filter(f => f.mimeType === 'application/vnd.google-apps.folder');
+      const docs = items.filter(f => f.mimeType === 'application/vnd.google-apps.document');
+      const list = $('idList');
+      list.innerHTML = '';
+      if (!folders.length && !docs.length) {
+        list.innerHTML = '<div style="font-size:9px;color:#9c8686;padding:4px;">No subfolders here — click Use this folder.</div>';
+      } else {
+        folders.forEach(f => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'id-item';
+          btn.innerHTML = `<span>📁 ${f.name.replace(/</g, '&lt;')}</span><span style="opacity:.45">›</span>`;
+          btn.addEventListener('click', () => {
+            state.gdriveTrail = [...(state.gdriveTrail || [{ id: 'root', name: 'My Drive', resourceKey: '' }]), { id: f.id, name: f.name, resourceKey: f.resourceKey || '' }];
+            saveState();
+            loadInlineDriveFolder();
+          });
+          list.appendChild(btn);
+        });
+        docs.forEach(d => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'id-item doc';
+          btn.innerHTML = `<span>📄 ${d.name.replace(/</g, '&lt;')}</span><span style="font-size:8.5px;color:#9c6e6e;">Update</span>`;
+          btn.addEventListener('click', () => {
+            list.querySelectorAll('.doc').forEach(x => x.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedDriveDocId = d.id;
+            state.noteTitle = d.name;
+            $('noteTitleInput').value = d.name;
+            saveState();
+            $('noteStatus').textContent = `Will update "${d.name}"`;
+          });
+          list.appendChild(btn);
+        });
+      }
+    }
+
+    async function saveDirectlyToGoogleDrive() {
+      if (!hasDriveToken) { openDriveAuthInBrowser(); return; }
+      const title = ($('noteTitleInput').value || 'Study Notes').trim();
+      const html = $('noteEditor').innerHTML || '';
+      const cur = currentDriveFolder();
+      if (cur.id === 'shared') { $('noteStatus').textContent = 'Pick a folder inside Shared first'; return; }
+      const htmlContent = `<!doctype html><html><head><meta charset="utf-8"></head><body>${html}</body></html>`;
+
+      $('noteStatus').textContent = `Saving "${title}" to ${cur.name}...`;
+      let existingId = selectedDriveDocId || '';
+      if (!existingId) {
+        const safeQ = title.replace(/'/g, "\\'");
+        const fq = encodeURIComponent(`name='${safeQ}' and '${cur.id}' in parents and mimeType='application/vnd.google-apps.document' and trashed=false`);
+        const fr = await nativeDriveFetch(`https://www.googleapis.com/drive/v3/files?q=${fq}&fields=files(id)&pageSize=1&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+        if (fr.status === 401) { openDriveAuthInBrowser(); return; }
+        if (fr.json && fr.json.files && fr.json.files[0]) existingId = fr.json.files[0].id;
+      }
+
+      if (existingId) {
+        const r = await nativeDriveFetch(`https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=media&fields=id&supportsAllDrives=true`, {
+          method: 'PATCH',
+          contentType: 'text/html; charset=UTF-8',
+          body: htmlContent
+        });
+        if (r.status === 401) { openDriveAuthInBrowser(); return; }
+        $('noteStatus').textContent = r.json && r.json.id ? `Updated "${title}" in Drive ✓` : 'Drive update failed';
+        return;
+      }
+
+      const boundary = 'pawsture_native_b99';
+      const body =
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: title, mimeType: 'application/vnd.google-apps.document', parents: [cur.id] })}\r\n` +
+        `--${boundary}\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n${htmlContent}\r\n--${boundary}--`;
+      const r = await nativeDriveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id&supportsAllDrives=true', {
+        method: 'POST',
+        contentType: `multipart/related; boundary=${boundary}`,
+        body
+      });
+      if (r.status === 401) { openDriveAuthInBrowser(); return; }
+      $('noteStatus').textContent = r.json && r.json.id ? `Saved "${title}" to ${cur.name} ✓` : 'Drive save failed';
+    }
+
+    window.pawstureDriveTokenReceived = () => {
+      hasDriveToken = true;
+      state.saveTarget = 'gdrive';
+      notesOpen = true;
+      settingsOpen = false;
+      minimized = false;
+      saveState();
+      render();
+      loadInlineDriveFolder();
+    };
     let rainNodes = null;
     let secSaveCounter = 0;
     let isGuiding = false;
@@ -2668,9 +2921,16 @@
         b.title = locked ? `Feed ${req} treats to unlock ${hObj ? hObj.name : ''}` : `Equip ${hObj ? hObj.name : ''}`;
       });
 
-      $('notesFolderLabel').textContent = state.notesFolderName
-        ? `Folder: ${state.notesFolderName}`
-        : 'No Drive folder chosen';
+      if (state.saveTarget === 'gdrive') {
+        const df = currentDriveFolder();
+        $('notesFolderLabel').textContent = `☁️ Drive: ${df.name}`;
+        $('savePrimaryBtn').textContent = 'Save to Drive';
+      } else {
+        $('notesFolderLabel').textContent = state.notesFolderName
+          ? `💻 Folder: ${state.notesFolderName}`
+          : 'No folder chosen';
+        $('savePrimaryBtn').textContent = 'Save .doc';
+      }
 
       $('tabPrefs').classList.toggle('active', settingsTab === 'prefs');
       $('tabStats').classList.toggle('active', settingsTab === 'stats');
@@ -3153,35 +3413,83 @@
 
     $('chooseLocalFolderBtn').addEventListener('click', () => {
       $('folderChoiceRow').classList.remove('open');
-      syncWindowSize();
+      $('inlineDriveBox').classList.remove('open');
+      state.saveTarget = 'local';
+      saveState();
+      render();
       postNative({ type: 'pickFolder' });
     });
 
     $('chooseGDriveFolderBtn').addEventListener('click', () => {
       $('folderChoiceRow').classList.remove('open');
-      syncWindowSize();
-      const title = ($('noteTitleInput').value || 'Study Notes').trim();
-      const html = $('noteEditor').innerHTML || '';
-      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ title, html }))));
-      const url = `https://pawstureapp.vercel.app/drive#connect=1&note=${encodeURIComponent(payload)}`;
-      $('noteStatus').textContent = 'Opening Google Drive...';
-      postNative({ type: 'openURL', url });
+      state.saveTarget = 'gdrive';
+      saveState();
+      render();
+      if (hasDriveToken) {
+        loadInlineDriveFolder();
+      } else {
+        openDriveAuthInBrowser();
+      }
     });
 
-    $('saveFolderBtn').addEventListener('click', () => {
-      const title = ($('noteTitleInput').value || 'Study Notes').trim();
-      const html = $('noteEditor').innerHTML || '';
-      $('noteStatus').textContent = 'Saving...';
-      postNative({ type: 'saveNote', title, html });
+    $('idSharedBtn').addEventListener('click', () => {
+      state.gdriveTrail = [{ id: 'root', name: 'My Drive', resourceKey: '' }, { id: 'shared', name: 'Shared with me', resourceKey: '' }];
+      saveState();
+      loadInlineDriveFolder();
     });
 
-    $('exportDriveBtn').addEventListener('click', () => {
-      const title = ($('noteTitleInput').value || 'Study Notes').trim();
-      const html = $('noteEditor').innerHTML || '';
-      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ title, html }))));
-      const url = `https://pawstureapp.vercel.app/drive#note=${encodeURIComponent(payload)}`;
-      $('noteStatus').textContent = 'Opening Google Drive exporter...';
-      postNative({ type: 'openURL', url });
+    $('idJumpBtn').addEventListener('click', async () => {
+      const raw = $('idFolderUrl').value.trim();
+      const idMatch = raw.match(/\/folders\/([a-zA-Z0-9_-]+)/) || raw.match(/^([a-zA-Z0-9_-]{15,})$/);
+      if (!idMatch) { $('noteStatus').textContent = 'Paste a valid Drive folder link'; return; }
+      const id = idMatch[1];
+      const rkMatch = raw.match(/[?&]resourcekey=([^&#]+)/i);
+      const resourceKey = rkMatch ? decodeURIComponent(rkMatch[1]) : '';
+      let name = 'Linked Folder';
+      const mr = await nativeDriveFetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=id,name&supportsAllDrives=true`, {
+        resourceKeys: resourceKey ? `${id}/${resourceKey}` : ''
+      });
+      if (mr.json && mr.json.name) name = mr.json.name;
+      state.gdriveTrail = [{ id: 'root', name: 'My Drive', resourceKey: '' }, { id, name, resourceKey }];
+      saveState();
+      $('idFolderUrl').value = '';
+      loadInlineDriveFolder();
+    });
+
+    $('idNewBtn').addEventListener('click', async () => {
+      const cur = currentDriveFolder();
+      if (cur.id === 'shared') { $('noteStatus').textContent = 'Open a folder first'; return; }
+      const name = prompt(`New subfolder inside "${cur.name}":`, 'Pawsture Notes');
+      if (!name || !name.trim()) return;
+      const r = await nativeDriveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name&supportsAllDrives=true', {
+        method: 'POST',
+        contentType: 'application/json',
+        body: JSON.stringify({ name: name.trim(), mimeType: 'application/vnd.google-apps.folder', parents: [cur.id] })
+      });
+      if (r.json && r.json.id) {
+        state.gdriveTrail = [...(state.gdriveTrail || [{ id: 'root', name: 'My Drive', resourceKey: '' }]), { id: r.json.id, name: r.json.name, resourceKey: '' }];
+        saveState();
+        loadInlineDriveFolder();
+      }
+    });
+
+    $('idPickHereBtn').addEventListener('click', () => {
+      $('inlineDriveBox').classList.remove('open');
+      state.saveTarget = 'gdrive';
+      saveState();
+      render();
+      $('noteStatus').textContent = `Folder set: ${currentDriveFolder().name} ✓`;
+    });
+
+    $('savePrimaryBtn').addEventListener('click', () => {
+      if (state.saveTarget === 'gdrive') {
+        saveDirectlyToGoogleDrive();
+      } else {
+        const title = ($('noteTitleInput').value || 'Study Notes').trim();
+        const html = $('noteEditor').innerHTML || '';
+        $('noteStatus').textContent = 'Saving...';
+        postNative({ type: 'saveNote', title, html });
+      }
     });
 
     $('settingsBtn').addEventListener('click', () => {
@@ -3344,6 +3652,7 @@
       if (!info) return;
       if (typeof info.launchAtLogin === 'boolean') state.launchAtLogin = info.launchAtLogin;
       if (typeof info.notesFolderName === 'string') state.notesFolderName = info.notesFolderName;
+      if (typeof info.hasDriveToken === 'boolean') hasDriveToken = info.hasDriveToken;
       if (typeof info.noteTitle === 'string' && info.noteTitle) {
         state.noteTitle = info.noteTitle;
         if (document.activeElement !== $('noteTitleInput')) $('noteTitleInput').value = info.noteTitle;
