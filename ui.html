@@ -646,9 +646,21 @@
     .stats-mini b { color: #231f20; font-weight: 800; }
 
     /* Settings */
-    .group { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #f2e9e7; }
-    .g-head { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 800; margin-bottom: 6px; }
-    .g-head span { color: #9c6e6e; font-size: 9.5px; }
+    .settings-scroll {
+      max-height: 390px;
+      overflow-y: auto;
+      padding-right: 2px;
+      margin-bottom: 6px;
+    }
+    .group {
+      background: #fdf9f8;
+      border: 1px solid #f1e6e3;
+      border-radius: 10px;
+      padding: 8px 9px;
+      margin-bottom: 7px;
+    }
+    .g-head { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; margin-bottom: 6px; color: #231f20; }
+    .g-head span { color: #9c6e6e; font-size: 9px; font-weight: 700; }
     .freq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .chip {
       border: 1px solid #eee3e1;
@@ -747,6 +759,53 @@
       color: #231f20;
     }
     .day-val.zero { color: #baa9a9; }
+    .chart-card {
+      background: #fdf9f8;
+      border: 1px solid #f1e6e3;
+      border-radius: 11px;
+      padding: 9px 9px 7px;
+      margin-bottom: 8px;
+    }
+    .trend-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: #eef7f1;
+      color: #3e8a62;
+    }
+    .trend-pill.down { background: #fbf0ee; color: #a85b52; }
+    .trend-pill.flat { background: #f3eae8; color: #7a6b6b; }
+    .weekly-svg { width: 100%; height: 118px; display: block; }
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      margin: 2px 0;
+    }
+    .todo-chk {
+      display: inline-grid;
+      place-items: center;
+      width: 13px;
+      height: 13px;
+      border: 1.5px solid #b88b8b;
+      border-radius: 4px;
+      font-size: 9px;
+      line-height: 1;
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 1.5px;
+      user-select: none;
+    }
+    .todo-item.done .todo-chk {
+      background: #5cb88a;
+      border-color: #5cb88a;
+    }
+    .todo-item.done .todo-txt {
+      text-decoration: line-through;
+      color: #9e8f8f;
+    }
     .custom-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 10px; font-weight: 700; color: #8a7b7b; }
     .custom-row input {
       width: 46px;
@@ -3000,6 +3059,7 @@
     <div class="work-foot">
       <span class="timer" id="timer">20:00</span>
       <div class="foot-btns">
+        <button class="pill-btn soft icon-only" id="muteQuickBtn" type="button" title="Mute / Unmute sounds">🔊</button>
         <button class="pill-btn soft icon-only" id="pauseTimerBtn" type="button" title="Pause timer">⏸</button>
         <button class="pill-btn" id="toggleWork" type="button" title="Start or end session">Start</button>
       </div>
@@ -3068,7 +3128,8 @@
         <button class="fmt-btn" id="fmtBold" type="button" title="Bold (⌘B / Ctrl+B)"><b>B</b></button>
         <button class="fmt-btn" id="fmtItalic" type="button" title="Italic (⌘I / Ctrl+I)"><i>I</i></button>
         <button class="fmt-btn" id="fmtUnderline" type="button" title="Underline (⌘U / Ctrl+U)"><u>U</u></button>
-        <button class="fmt-btn" id="fmtBullet" type="button" title="Bullet list (or type '- ')">• List</button>
+        <button class="fmt-btn" id="fmtBullet" type="button" title="Bullet list (or type '- ')">•</button>
+        <button class="fmt-btn" id="fmtTodo" type="button" title="Checklist item (or type '[] ')">☑</button>
         <button class="fmt-btn" id="fmtClear" type="button" style="margin-left:auto;color:#9c6e6e;" title="Clear note">Clear</button>
       </div>
       <div class="note-editor" id="noteEditor" contenteditable="true" spellcheck="true"></div>
@@ -3107,7 +3168,7 @@
         <button class="s-tab" id="tabStats" type="button">Daily Log</button>
       </div>
 
-      <div id="settingsPrefsView">
+      <div id="settingsPrefsView" class="settings-scroll">
       <div class="group">
         <div class="g-head">
           <strong>Name your cat</strong>
@@ -3232,11 +3293,17 @@
           <div class="stat-box"><b id="statWeek">0m</b><span>7 days</span></div>
           <div class="stat-box"><b id="statFed">0</b><span>Treats fed</span></div>
         </div>
-        <div class="g-head" style="margin-bottom:5px;">
-          <strong>Last 7 days</strong>
-          <span id="statAvg">Avg 0m/day</span>
+        <div class="chart-card">
+          <div class="g-head" style="margin-bottom:4px;">
+            <strong>Weekly Study &amp; Trend</strong>
+            <span class="trend-pill flat" id="trendPill">Steady</span>
+          </div>
+          <svg class="weekly-svg" id="weeklyChart" viewBox="0 0 224 114" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
-        <div class="day-list" id="dayList"></div>
+        <div class="g-head" style="margin-bottom:2px;padding:0 2px;">
+          <span id="statAvg" style="color:#7a6b6b;">Avg 0m/day</span>
+          <span id="statStreak" style="color:#9c6e6e;">Streak 0d</span>
+        </div>
       </div>
 
       <div class="actions" style="margin-top:5px;">
@@ -3770,7 +3837,8 @@
       const log = (state.dailyLog && typeof state.dailyLog === 'object') ? state.dailyLog : {};
       const days = [];
       const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      for (let i = 0; i < 7; i++) {
+      // Chronological order: 6 days ago -> Today
+      for (let i = 6; i >= 0; i--) {
         const d = new Date(Date.now() - i * 86400000);
         const key = d.toLocaleDateString('en-CA');
         const entry = log[key] || { sec: 0, breaks: 0 };
@@ -3782,7 +3850,7 @@
           breaks: entry.breaks || 0
         });
       }
-      const todaySec = days[0].sec;
+      const todaySec = days[6].sec;
       const weekSec = days.reduce((a, b) => a + b.sec, 0);
       const activeDays = days.filter(d => d.sec > 0).length || 1;
       const maxSec = Math.max(60, ...days.map(d => d.sec));
@@ -3791,16 +3859,66 @@
       $('statWeek').textContent = weekSec > 0 ? formatShortTime(weekSec) : '0m';
       $('statFed').textContent = String(state.treatsFed || 0);
       $('statAvg').textContent = `Avg ${formatShortTime(Math.round(weekSec / activeDays))}/day`;
+      $('statStreak').textContent = `Streak ${state.streak || 0}d`;
 
-      $('dayList').innerHTML = days.map(d => {
-        const pct = d.sec > 0 ? Math.max(6, Math.round((d.sec / maxSec) * 100)) : 0;
-        const valTxt = formatShortTime(d.sec);
-        return `<div class="day-row ${d.isToday ? 'is-today' : ''}">
-          <span>${d.label}</span>
-          <div class="day-bar-track"><div class="day-bar-fill" style="width:${pct}%"></div></div>
-          <span class="day-val ${d.sec === 0 ? 'zero' : ''}">${valTxt}</span>
-        </div>`;
-      }).join('');
+      // Compute trend: last 3 days avg vs prior 4 days avg
+      const earlyAvg = days.slice(0, 4).reduce((a, b) => a + b.sec, 0) / 4;
+      const recentAvg = days.slice(4).reduce((a, b) => a + b.sec, 0) / 3;
+      const pill = $('trendPill');
+      if (weekSec === 0) {
+        pill.className = 'trend-pill flat';
+        pill.textContent = 'Start today';
+      } else if (earlyAvg < 10 && recentAvg > 0) {
+        pill.className = 'trend-pill';
+        pill.textContent = '↑ Warming up';
+      } else {
+        const diffPct = Math.round(((recentAvg - earlyAvg) / Math.max(1, earlyAvg)) * 100);
+        if (diffPct >= 8) {
+          pill.className = 'trend-pill';
+          pill.textContent = `↑ +${Math.min(999, diffPct)}%`;
+        } else if (diffPct <= -8) {
+          pill.className = 'trend-pill down';
+          pill.textContent = `↓ ${diffPct}%`;
+        } else {
+          pill.className = 'trend-pill flat';
+          pill.textContent = '→ Steady';
+        }
+      }
+
+      // Render crisp SVG vertical bar chart + trend polyline
+      const baseY = 92;
+      const topY = 22;
+      const maxH = baseY - topY;
+      const colW = 30;
+      const startX = 12;
+      const barW = 16;
+
+      let svg = `
+        <line x1="6" y1="${topY}" x2="218" y2="${topY}" stroke="#f0e4e1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="6" y1="${Math.round((topY + baseY) / 2)}" x2="218" y2="${Math.round((topY + baseY) / 2)}" stroke="#f0e4e1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="6" y1="${baseY}" x2="218" y2="${baseY}" stroke="#e4d6d2" stroke-width="1.2"/>
+      `;
+
+      const pts = [];
+      days.forEach((d, idx) => {
+        const cx = startX + idx * colW + barW / 2;
+        const h = d.sec > 0 ? Math.max(6, Math.round((d.sec / maxSec) * maxH)) : 2;
+        const y = baseY - h;
+        pts.push({ x: cx, y });
+        const fill = d.isToday ? '#231f20' : (d.sec > 0 ? '#d4a5a0' : '#eee3e0');
+        svg += `<rect x="${startX + idx * colW}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${fill}"/>`;
+        if (d.sec > 0) {
+          svg += `<text x="${cx}" y="${Math.max(11, y - 5)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="${d.isToday ? '#231f20' : '#8a7474'}">${formatShortTime(d.sec)}</text>`;
+        }
+        svg += `<text x="${cx}" y="106" text-anchor="middle" font-size="8" font-weight="${d.isToday ? '900' : '700'}" fill="${d.isToday ? '#231f20' : '#9c8686'}">${d.label}</text>`;
+      });
+
+      const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
+      svg += `<polyline points="${poly}" fill="none" stroke="#9c5e58" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.82"/>`;
+      pts.forEach((p, idx) => {
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="${idx === 6 ? 2.8 : 2.1}" fill="${idx === 6 ? '#231f20' : '#9c5e58'}" stroke="#ffffff" stroke-width="1"/>`;
+      });
+      $('weeklyChart').innerHTML = svg;
     }
 
     function syncRainAudio() {
@@ -3915,6 +4033,11 @@
       } else {
         $('speechTag').textContent = MOOD_TAG[mood];
       }
+
+      const mBtn = $('muteQuickBtn');
+      const isMuted = !state.soundEnabled && !state.rainAudio;
+      mBtn.textContent = isMuted ? '🔇' : '🔊';
+      mBtn.title = isMuted ? 'Unmute sounds' : 'Mute all sounds';
 
       const pBtn = $('pauseTimerBtn');
       pBtn.style.display = state.working ? 'inline-block' : 'none';
@@ -4299,6 +4422,19 @@
       else startWorking();
     });
 
+    $('muteQuickBtn').addEventListener('click', () => {
+      const currentlyMuted = !state.soundEnabled && !state.rainAudio;
+      if (currentlyMuted) {
+        state.soundEnabled = true;
+      } else {
+        state.soundEnabled = false;
+        state.rainAudio = false;
+      }
+      saveState();
+      syncRainAudio();
+      render();
+    });
+
     $('pauseTimerBtn').addEventListener('click', togglePauseTimer);
 
     $('toggleWork').addEventListener('click', () => {
@@ -4432,7 +4568,56 @@
     $('fmtUnderline').addEventListener('mousedown', (e) => { e.preventDefault(); applyFormat('underline'); });
     $('fmtBullet').addEventListener('mousedown', (e) => { e.preventDefault(); applyFormat('insertUnorderedList'); });
 
-    // Keyboard shortcuts (⌘/Ctrl + B, I, U, Shift+8) & auto-bullet on "- " or "* "
+    function insertTodoItem(initialText = '') {
+      $('noteEditor').focus();
+      const row = document.createElement('div');
+      row.className = 'todo-item';
+      row.innerHTML = `<span class="todo-chk" contenteditable="false"></span><span class="todo-txt">${initialText || '&nbsp;'}</span>`;
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && $('noteEditor').contains(sel.anchorNode)) {
+        const range = sel.getRangeAt(0);
+        range.collapse(false);
+        range.insertNode(row);
+      } else {
+        $('noteEditor').appendChild(row);
+      }
+      const txtEl = row.querySelector('.todo-txt');
+      const r = document.createRange();
+      r.selectNodeContents(txtEl);
+      r.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(r);
+      state.noteHtml = $('noteEditor').innerHTML;
+      saveState();
+      persistNoteSoon();
+    }
+
+    $('fmtTodo').addEventListener('mousedown', (e) => { e.preventDefault(); insertTodoItem(); });
+
+    // Click checkbox in notepad -> toggle done + cute happy cat bounce!
+    $('noteEditor').addEventListener('click', (e) => {
+      const chk = e.target.closest('.todo-chk');
+      if (!chk) return;
+      const item = chk.closest('.todo-item');
+      if (!item) return;
+      const done = item.classList.toggle('done');
+      chk.textContent = done ? '✓' : '';
+      state.noteHtml = $('noteEditor').innerHTML;
+      saveState();
+      persistNoteSoon(true);
+      if (done) {
+        const stage = $('catStage');
+        clearTimeout(petTimer);
+        stage.classList.remove('petted');
+        void stage.offsetWidth;
+        stage.classList.add('petted');
+        $('speechTag').textContent = 'nice! ✓';
+        playChime();
+        petTimer = setTimeout(() => { stage.classList.remove('petted'); render(); }, 1000);
+      }
+    });
+
+    // Keyboard shortcuts (⌘/Ctrl + B, I, U, Shift+8) & auto-bullet on "- " or auto-todo on "[] "
     $('noteEditor').addEventListener('keydown', (e) => {
       const mod = e.metaKey || e.ctrlKey;
       if (mod) {
@@ -4458,6 +4643,10 @@
               sel.removeAllRanges();
               sel.addRange(r);
               applyFormat('insertUnorderedList');
+            } else if (before === '[]' || before === '[ ]') {
+              e.preventDefault();
+              node.textContent = node.textContent.slice(range.startOffset);
+              insertTodoItem();
             }
           }
         }
