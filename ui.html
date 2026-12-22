@@ -1,0 +1,2833 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pawsture</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      overflow: hidden;
+      font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", system-ui, sans-serif;
+      color: #231f20;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      width: 134px;
+      background: rgba(253, 248, 247, 0.97);
+      border: 1px solid #e6dad8;
+      border-radius: 16px;
+      padding: 6px 8px 7px;
+      cursor: grab;
+      overflow: hidden;
+    }
+    .card:active { cursor: grabbing; }
+    .card.minimized {
+      width: 130px;
+      padding: 5px 8px;
+      border-radius: 99px;
+    }
+    .card.minimized .top,
+    .card.minimized .cat-stage,
+    .card.minimized .work-foot,
+    .card.minimized .break-panel,
+    .card.minimized .summary-panel,
+    .card.minimized .celebrate-panel,
+    .card.minimized .settings-panel {
+      display: none !important;
+    }
+    .mini-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+    .card.minimized .mini-bar {
+      display: flex;
+    }
+    .mini-time {
+      font-size: 11px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+    }
+    .mini-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-btns {
+      display: flex;
+      gap: 3px;
+    }
+
+    .card.expanded {
+      width: 256px;
+      background: #ffffff;
+      padding: 10px 11px 11px;
+    }
+    .card.mode-summary {
+      width: 196px;
+      background: #ffffff;
+      padding: 9px 10px 10px;
+    }
+    .card.mode-summary .cat-stage {
+      height: 88px;
+      margin-bottom: 7px;
+    }
+    .card.mode-summary .cat-svg {
+      width: 104px;
+      height: 86px;
+    }
+    .card.mode-celebrate {
+      width: 230px;
+      background: #ffffff;
+      padding: 10px 11px 11px;
+    }
+    .card.mode-celebrate .cat-stage {
+      height: 126px;
+      margin-bottom: 8px;
+    }
+    .card.mode-celebrate .cat-svg {
+      width: 138px;
+      height: 114px;
+    }
+    .card.is-due { border-color: #d69d9d; }
+
+    /* Top drag bar */
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #8a7b7b;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d5c8c7;
+      flex-shrink: 0;
+    }
+    .dot.on { background: #5cb88a; }
+    .dot.due { background: #d96b6b; }
+
+    .top-btns {
+      display: flex;
+      gap: 2.5px;
+      opacity: 0.65;
+      transition: opacity 0.15s;
+      flex-shrink: 0;
+    }
+    .card:hover .top-btns,
+    .card.expanded .top-btns { opacity: 1; }
+    .tiny-btn {
+      border: 0;
+      background: #f2e8e6;
+      color: #5c5050;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .tiny-btn:hover { background: #e7d8d5; color: #231f20; }
+
+    /* Cat Stage — cozy relaxing desk window backdrop */
+    .cat-stage {
+      position: relative;
+      height: 68px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #eff6f9 0%, #fcf5f0 68%, #f2e6dd 100%);
+      border: 1px solid #eadcd8;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: background 0.5s ease;
+    }
+    .cat-stage[data-theme="rainy"] {
+      background: linear-gradient(180deg, #dde7ef 0%, #edf2f5 68%, #e5dfd9 100%);
+      border-color: #d5dfe6;
+    }
+    .cat-stage[data-theme="sunset"] {
+      background: linear-gradient(180deg, #f8d9cf 0%, #fcece3 68%, #efded5 100%);
+      border-color: #ebd3c9;
+    }
+    .cat-stage[data-theme="night"],
+    .cat-stage[data-mode="idle"] {
+      background: linear-gradient(180deg, #e5e8f6 0%, #f2eef8 68%, #e6e0eb 100%);
+      border-color: #dcd5e5;
+    }
+    .card.expanded .cat-stage {
+      height: 132px;
+      margin-bottom: 8px;
+    }
+    .cat-svg { width: 78px; height: 66px; }
+    .card.expanded .cat-svg { width: 144px; height: 118px; margin-bottom: 10px; }
+
+    /* Pause animation state freezes all SVG animations cleanly */
+    .cat-stage.paused * {
+      animation-play-state: paused !important;
+    }
+
+    .speech-tag {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #9c6e6e;
+      background: #fff;
+      border: 1px solid #eadad8;
+      border-radius: 99px;
+      padding: 1.5px 6px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Pause cat button inside stage (visible in break/exercise mode) */
+    .stage-pause-btn {
+      display: none;
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      border: 1px solid #eadad8;
+      background: rgba(255,255,255,0.92);
+      color: #5c5050;
+      border-radius: 99px;
+      padding: 1.5px 6px;
+      font: 800 8.5px inherit;
+      cursor: pointer;
+      z-index: 3;
+    }
+    .stage-pause-btn:hover { background: #f5ebeb; color: #231f20; }
+    .card.mode-break .stage-pause-btn { display: inline-flex; align-items: center; gap: 3px; }
+
+    /* Live synchronized phase pill at bottom of stage during exercises */
+    .phase-pill {
+      display: none;
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #eadad8;
+      color: #231f20;
+      border-radius: 99px;
+      padding: 2px 9px;
+      font-size: 9px;
+      font-weight: 800;
+      white-space: nowrap;
+      z-index: 2;
+    }
+    .card.mode-break .cat-stage[data-mode="exercise"] .phase-pill { display: inline-block; }
+
+    /* Compact footer */
+    .work-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 5px;
+      gap: 4px;
+    }
+    .foot-btns {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .timer {
+      font-size: 11.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+    }
+    .timer.paused {
+      color: #9c8a8a;
+    }
+    .timer.asleep {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #9c8a8a;
+      letter-spacing: 0;
+    }
+    .pill-btn {
+      border: 0;
+      border-radius: 6px;
+      padding: 3.5px 7px;
+      font: 800 9.5px inherit;
+      cursor: pointer;
+      background: #231f20;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .pill-btn.icon-only {
+      padding: 3.5px 5.5px;
+    }
+    .pill-btn.soft { background: #f2e8e6; color: #5c4f4f; }
+    .pill-btn.soft:hover { background: #eadbd8; color: #231f20; }
+
+    /* Panels */
+    .break-panel, .settings-panel, .summary-panel, .celebrate-panel { display: none; }
+    .card.mode-break .work-foot,
+    .card.mode-settings .work-foot,
+    .card.mode-summary .work-foot,
+    .card.mode-celebrate .work-foot,
+    .card.mode-settings .cat-stage { display: none; }
+    .card.mode-break .break-panel { display: block; }
+    .card.mode-settings .settings-panel { display: block; }
+    .card.mode-summary .summary-panel { display: block; text-align: center; }
+    .card.mode-celebrate .celebrate-panel { display: block; text-align: center; }
+
+    .celebrate-title {
+      font-size: 13px;
+      font-weight: 900;
+      margin: 0 0 2px;
+      color: #231f20;
+    }
+    .celebrate-sub {
+      font-size: 10px;
+      color: #7c6d6d;
+      margin: 0 0 7px;
+    }
+    .unlock-badge {
+      display: inline-block;
+      background: #fdf2ee;
+      border: 1px solid #ebd0c8;
+      color: #9c5b4f;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 99px;
+      margin-bottom: 7px;
+    }
+    .unlock-badge[hidden] { display: none; }
+
+    .summary-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin: 0 0 2px;
+      color: #231f20;
+    }
+    .summary-sub {
+      font-size: 10px;
+      color: #7c6d6d;
+      margin: 0 0 7px;
+      line-height: 1.35;
+    }
+    .summary-stat {
+      display: inline-block;
+      background: #fdf4f2;
+      border: 1px solid #eedbd8;
+      color: #231f20;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-meta {
+      font-size: 9.5px;
+      color: #9c8686;
+      margin: 0 0 8px;
+    }
+
+    .break-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .break-tags {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 3px;
+      flex-wrap: wrap;
+    }
+    .b-pill {
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #9c6e6e;
+      background: #f5ebeb;
+      padding: 1.5px 6px;
+      border-radius: 99px;
+    }
+    .r-pill {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #231f20;
+      background: #fdf8f7;
+      border: 1px solid #eee3e1;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+    .move-name { font-size: 13px; font-weight: 800; margin: 0 0 2px; }
+    .move-cue { font-size: 10px; line-height: 1.38; color: #6b5e5e; margin: 0 0 8px; }
+
+    .guide-wrap {
+      background: #fdf8f7;
+      border-radius: 8px;
+      padding: 5px 7px;
+      margin-bottom: 7px;
+    }
+    .guide-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #9c6e6e;
+    }
+    .guide-row b { color: #231f20; font-variant-numeric: tabular-nums; }
+    .track {
+      height: 3.5px;
+      background: #efe5e3;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .fill {
+      height: 100%;
+      width: 0;
+      background: #b88b8b;
+      transition: width 0.35s ease;
+    }
+
+    .actions { display: flex; gap: 5px; }
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 6.5px 8px;
+      font: 700 10px inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary { flex: 1; background: #231f20; color: #fff; }
+    .btn-soft { background: #f5ebeb; color: #231f20; }
+    .btn-danger { background: #fbf0f0; color: #a85050; }
+    .btn-guide { background: #fff; color: #231f20; border: 1px solid #eee3e1; }
+    .btn-guide.running { background: #9c6e6e; color: #fff; border-color: #9c6e6e; }
+
+    .stats-mini {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #f2e9e7;
+      font-size: 9.5px;
+      color: #8a7b7b;
+    }
+    .stats-mini b { color: #231f20; font-weight: 800; }
+
+    /* Settings */
+    .group { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #f2e9e7; }
+    .g-head { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 800; margin-bottom: 6px; }
+    .g-head span { color: #9c6e6e; font-size: 9.5px; }
+    .freq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .chip {
+      border: 1px solid #eee3e1;
+      background: #fdf8f7;
+      color: #231f20;
+      border-radius: 7px;
+      padding: 5px 3px;
+      font: 700 10px inherit;
+      cursor: pointer;
+    }
+    .chip.active { background: #231f20; border-color: #231f20; color: #fff; }
+    .chip.locked { opacity: 0.48; cursor: not-allowed; background: #f6f0ee; color: #8c7d7d; }
+    .theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .hat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .s-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #f5ebeb;
+      padding: 3px;
+      border-radius: 8px;
+      margin-bottom: 9px;
+    }
+    .s-tab {
+      border: 0;
+      background: transparent;
+      color: #7a6b6b;
+      border-radius: 6px;
+      padding: 4.5px 6px;
+      font: 800 10px inherit;
+      cursor: pointer;
+    }
+    .s-tab.active {
+      background: #ffffff;
+      color: #231f20;
+      box-shadow: 0 1px 2px rgba(35, 31, 32, 0.08);
+    }
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .stat-box {
+      background: #fdf8f7;
+      border: 1px solid #eee3e1;
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .stat-box b {
+      display: block;
+      font-size: 12px;
+      font-weight: 900;
+      color: #231f20;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-box span {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #9c8686;
+    }
+    .day-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .day-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 44px;
+      align-items: center;
+      gap: 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #6b5e5e;
+    }
+    .day-row.is-today { color: #231f20; font-weight: 800; }
+    .day-bar-track {
+      height: 8px;
+      background: #f3eae8;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .day-bar-fill {
+      height: 100%;
+      background: #cfa2a2;
+      border-radius: 99px;
+      min-width: 0;
+      transition: width 0.25s ease;
+    }
+    .day-row.is-today .day-bar-fill { background: #231f20; }
+    .day-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #231f20;
+    }
+    .day-val.zero { color: #baa9a9; }
+    .custom-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 10px; font-weight: 700; color: #8a7b7b; }
+    .custom-row input {
+      width: 46px;
+      border: 1px solid #eee3e1;
+      border-radius: 6px;
+      padding: 3px 4px;
+      font: 700 10.5px inherit;
+      text-align: center;
+      color: #231f20;
+    }
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .name-input {
+      flex: 1;
+      border: 1px solid #eee3e1;
+      background: #fdf8f7;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font: 700 10.5px inherit;
+      color: #231f20;
+      outline: none;
+    }
+    .name-input:focus { border-color: #c8a4a0; background: #ffffff; }
+    .toggles { display: flex; flex-direction: column; gap: 7px; }
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+    .switch {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 30px;
+      height: 17px;
+      border-radius: 99px;
+      background: #e4d8d6;
+      position: relative;
+      cursor: pointer;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.18s;
+    }
+    .switch:checked { background: #231f20; }
+    .switch:checked::after { transform: translateX(13px); }
+    .note { font-size: 9px; color: #8a7b7b; text-align: center; margin: 6px 0 0; }
+
+    /* ================= SVG ANIMATION SYSTEM (WebKit-safe explicit origins) ================= */
+    .cat-body { transform-origin: 72px 101px; }
+    .cat-head { transform-origin: 72px 58px; }
+    .cat-torso { transform-origin: 72px 101px; }
+    .cat-arm-left { transform-origin: 57px 66px; }
+    .cat-arm-right { transform-origin: 87px 66px; }
+    .cat-tail { transform-origin: 88px 86px; }
+    .cat-ear-left { transform-origin: 62px 38px; }
+    .cat-ear-right { transform-origin: 82px 38px; }
+    .eyes-blink { transform-origin: 72px 45px; }
+    .type-paw-left { transform-origin: 50px 92px; }
+    .type-paw-right { transform-origin: 94px 92px; }
+    .ct-head { transform-origin: 72px 55px; }
+    .ct-check { transform-origin: 114px 34px; }
+    .sr-shoulders { transform-origin: 72px 76px; }
+    .nt-head { transform-origin: 72px 58px; }
+    .dh-body { transform-origin: 72px 18px; }
+    .happy-heart { transform-origin: 104px 29px; }
+    .pomo-tomato { transform-origin: 24px 97px; }
+    .eat-fish-prop { transform-origin: 72px 62px; }
+    .bg-cloud { transform-origin: 50px 28px; }
+    .bg-stars { transform-origin: 42px 26px; }
+
+    .face-neutral,.face-happy,.face-angry,.face-sad,.face-sleep,.laptop-prop,.treat-prop,.eat-fish-prop,.pomo-prop,.dance-notes,.happy-heart,.wake-sparkles,.tap-tick-l,.tap-tick-r,.screen-glow,.sleep-z,.bg-night,.bg-rain,.bg-sunset,
+    .hat-sprout,.hat-glasses,.hat-bow,.hat-headphones,.hat-crown,
+    .scene-chin-tuck,.scene-wall-angels,.scene-shoulder-rolls,.scene-chest-opener,.scene-cat-cow,.scene-neck-tilt,
+    .scene-spinal-twist,.scene-wrist-stretch,.scene-side-reach,.scene-thoracic-ext,.scene-dead-hang { display: none; }
+
+    /* Unlockable hats / accessories */
+    .cat-stage[data-hat="sprout"] .hat-sprout,
+    .cat-stage[data-hat="glasses"] .hat-glasses,
+    .cat-stage[data-hat="bow"] .hat-bow,
+    .cat-stage[data-hat="headphones"] .hat-headphones,
+    .cat-stage[data-hat="crown"] .hat-crown { display: block; }
+
+    /* Relaxing background theme switch */
+    .bg-cloud { animation: cloudDrift 14s ease-in-out infinite; }
+    .cat-stage[data-theme="rainy"]:not([data-mode="idle"]) .bg-day { display: none; }
+    .cat-stage[data-theme="rainy"]:not([data-mode="idle"]) .bg-rain { display: block; }
+    .cat-stage[data-theme="sunset"]:not([data-mode="idle"]) .bg-day { display: none; }
+    .cat-stage[data-theme="sunset"]:not([data-mode="idle"]) .bg-sunset { display: block; }
+    .cat-stage[data-theme="night"] .bg-day,
+    .cat-stage[data-mode="idle"] .bg-day { display: none; }
+    .cat-stage[data-theme="night"] .bg-night,
+    .cat-stage[data-mode="idle"] .bg-night { display: block; }
+    .bg-stars { animation: starTwinkle 2.8s ease-in-out infinite; }
+    .rain-drop-1 { animation: rainFall 1.05s linear infinite; }
+    .rain-drop-2 { animation: rainFall 1.05s linear 0.35s infinite; }
+    .rain-drop-3 { animation: rainFall 1.05s linear 0.7s infinite; }
+
+    /* 25m Pomodoro tomato buddy */
+    .cat-stage[data-pomo="true"][data-mode="working"] .pomo-prop,
+    .cat-stage[data-pomo="true"][data-mode="idle"] .pomo-prop,
+    .cat-stage[data-pomo="true"][data-mode="waking"] .pomo-prop,
+    .cat-stage[data-pomo="true"][data-mode="goodbye"] .pomo-prop { display: block; }
+    .cat-stage[data-pomo="true"][data-mode="working"] .pomo-tomato { animation: pomoPlay 1.4s ease-in-out infinite; }
+    .cat-stage[data-pomo="true"][data-mode="working"] .pomo-spark { animation: tickPop 1.4s ease-out infinite; }
+    .cat-stage[data-pomo="true"][data-mode="idle"] .pomo-spark { display: none; }
+
+    /* Mood faces on main cat */
+    .cat-stage[data-mood="neutral"] .face-neutral { display: block; }
+    .cat-stage[data-mood="happy"] .face-happy { display: block; }
+    .cat-stage[data-mood="angry"] .face-angry { display: block; }
+    .cat-stage[data-mood="sad"] .face-sad { display: block; }
+
+    /* Sleepy state when stopped (idle) */
+    .cat-stage[data-mode="idle"] .face-neutral,
+    .cat-stage[data-mode="idle"] .face-happy,
+    .cat-stage[data-mode="idle"] .face-angry,
+    .cat-stage[data-mode="idle"] .face-sad { display: none; }
+    .cat-stage[data-mode="idle"] .face-sleep,
+    .cat-stage[data-mode="idle"] .sleep-z { display: block; }
+    .cat-stage[data-mode="idle"] .cat-tail { animation: none; }
+    .sleep-z { animation: zFloat 2.4s ease-in-out infinite; }
+
+    /* Cute wake-up intro (waking) & farewell wave (goodbye) */
+    .cat-stage[data-mode="waking"] .face-neutral,
+    .cat-stage[data-mode="waking"] .face-angry,
+    .cat-stage[data-mode="waking"] .face-sad,
+    .cat-stage[data-mode="waking"] .face-sleep,
+    .cat-stage[data-mode="goodbye"] .face-neutral,
+    .cat-stage[data-mode="goodbye"] .face-angry,
+    .cat-stage[data-mode="goodbye"] .face-sad,
+    .cat-stage[data-mode="goodbye"] .face-sleep { display: none; }
+    .cat-stage[data-mode="waking"] .face-happy,
+    .cat-stage[data-mode="waking"] .wake-sparkles,
+    .cat-stage[data-mode="goodbye"] .face-happy,
+    .cat-stage[data-mode="goodbye"] .happy-heart { display: block; }
+
+    .cat-stage[data-mode="waking"] .cat-body { animation: wakeBounce 0.65s ease-in-out infinite; }
+    .cat-stage[data-mode="waking"] .cat-arm-left { animation: wakeArmL 0.65s ease-in-out infinite; }
+    .cat-stage[data-mode="waking"] .cat-arm-right { animation: wakeArmR 0.65s ease-in-out infinite; }
+    .cat-stage[data-mode="waking"] .cat-tail { animation: tailFast 0.45s ease-in-out infinite; }
+    .wake-sparkles { animation: sparklePop 0.9s ease-in-out infinite; }
+
+    .cat-stage[data-mode="goodbye"] .cat-arm-right { animation: waveArmR 0.48s ease-in-out infinite; }
+    .cat-stage[data-mode="goodbye"] .cat-head { animation: byeTilt 1.1s ease-in-out infinite; }
+
+    /* Interactive pet/poke bounce when clicking the cat */
+    .cat-stage.petted .face-neutral,
+    .cat-stage.petted .face-angry,
+    .cat-stage.petted .face-sad { display: none; }
+    .cat-stage.petted:not([data-mode="idle"]) .face-happy,
+    .cat-stage.petted:not([data-mode="idle"]) .happy-heart { display: block; }
+    .cat-stage.petted .cat-body { animation: petBounce 0.46s cubic-bezier(0.34,1.56,0.64,1) 2; }
+    .cat-stage.petted:not([data-mode="idle"]) .cat-tail { animation: tailFast 0.34s ease-in-out infinite; }
+    .cat-stage.petted .speech-tag { opacity: 1 !important; }
+
+    /* Celebrate mode: eating fish + dancing in joy after completing stretches! */
+    .cat-stage[data-mode="celebrate"] .face-neutral,
+    .cat-stage[data-mode="celebrate"] .face-angry,
+    .cat-stage[data-mode="celebrate"] .face-sad,
+    .cat-stage[data-mode="celebrate"] .face-sleep { display: none; }
+    .cat-stage[data-mode="celebrate"] .face-happy,
+    .cat-stage[data-mode="celebrate"] .eat-fish-prop,
+    .cat-stage[data-mode="celebrate"] .dance-notes,
+    .cat-stage[data-mode="celebrate"] .happy-heart,
+    .cat-stage[data-mode="celebrate"] .wake-sparkles { display: block; }
+    .cat-stage[data-mode="celebrate"] .cat-body { animation: danceHop 0.62s ease-in-out infinite; }
+    .cat-stage[data-mode="celebrate"] .cat-arm-left { animation: danceArmL 0.62s ease-in-out infinite; }
+    .cat-stage[data-mode="celebrate"] .cat-arm-right { animation: danceArmR 0.62s ease-in-out infinite; }
+    .cat-stage[data-mode="celebrate"] .cat-tail { animation: tailFast 0.34s ease-in-out infinite; }
+    .cat-stage[data-mode="celebrate"] .eat-fish-prop { animation: fishChomp 0.48s ease-in-out infinite; }
+
+    /* Natural alive defaults */
+    .eyes-blink { animation: blink 4.6s ease-in-out infinite; }
+    .cat-torso { animation: breathe 3.4s ease-in-out infinite; }
+    .cat-tail { animation: tail 3.2s ease-in-out infinite; }
+
+    /* Laptop in idle, paused & working (hidden during waking, goodbye, celebrate) */
+    .cat-stage[data-mode="idle"] .laptop-prop,
+    .cat-stage[data-mode="paused"] .laptop-prop,
+    .cat-stage[data-mode="working"] .laptop-prop { display: block; }
+    .cat-stage[data-mode="idle"] .cat-arm-left,
+    .cat-stage[data-mode="idle"] .cat-arm-right,
+    .cat-stage[data-mode="paused"] .cat-arm-left,
+    .cat-stage[data-mode="paused"] .cat-arm-right,
+    .cat-stage[data-mode="working"] .cat-arm-left,
+    .cat-stage[data-mode="working"] .cat-arm-right { display: none; }
+    .cat-stage[data-mode="working"] .tap-tick-l,
+    .cat-stage[data-mode="working"] .tap-tick-r,
+    .cat-stage[data-mode="working"] .screen-glow { display: block; }
+
+    /* Happy fish treat & heart */
+    .cat-stage[data-mood="happy"][data-mode="working"] .treat-prop,
+    .cat-stage[data-mood="happy"][data-mode="working"] .happy-heart,
+    .cat-stage[data-mood="happy"][data-mode="paused"] .treat-prop,
+    .cat-stage[data-mood="happy"][data-mode="idle"] .treat-prop { display: block; }
+    .happy-heart { animation: floatHeart 2.2s ease-in-out infinite; }
+
+    /* Speech tag visibility */
+    .cat-stage[data-mode="dancing"] .speech-tag,
+    .cat-stage[data-mode="celebrate"] .speech-tag,
+    .cat-stage[data-mode="exercise"] .speech-tag,
+    .cat-stage[data-mode="idle"] .speech-tag,
+    .cat-stage[data-mode="paused"] .speech-tag,
+    .cat-stage[data-mode="waking"] .speech-tag,
+    .cat-stage[data-mode="goodbye"] .speech-tag,
+    .cat-stage[data-mood="happy"][data-mode="working"] .speech-tag,
+    .cat-stage[data-mood="angry"][data-mode="working"] .speech-tag,
+    .cat-stage[data-mood="sad"][data-mode="working"] .speech-tag { opacity: 1; }
+
+    /* Working mode */
+    .cat-stage[data-mode="working"] .type-paw-left { animation: pawTapL 0.34s cubic-bezier(0.4,0,0.2,1) infinite; }
+    .cat-stage[data-mode="working"] .type-paw-right { animation: pawTapR 0.34s cubic-bezier(0.4,0,0.2,1) infinite; }
+    .cat-stage[data-mode="working"] .tap-tick-l { animation: tickPop 0.34s ease-out infinite; }
+    .cat-stage[data-mode="working"] .tap-tick-r { animation: tickPop 0.34s ease-out 0.17s infinite; }
+    .cat-stage[data-mode="working"] .screen-glow { animation: glowPulse 2s ease-in-out infinite; }
+    .cat-stage[data-mode="working"] .eyes-scan { animation: eyeRead 3.4s ease-in-out infinite; }
+    .cat-stage[data-mode="working"] .cat-head { animation: workNod 1.8s ease-in-out infinite; }
+
+    /* Angry / Sad moods */
+    .cat-stage[data-mood="angry"] .cat-tail { animation: tailFast 0.36s ease-in-out infinite; }
+    .cat-stage[data-mood="sad"] .cat-ear-left { transform: rotate(-18deg); }
+    .cat-stage[data-mood="sad"] .cat-ear-right { transform: rotate(18deg); }
+    .cat-stage[data-mood="sad"] .teardrop { animation: tearFall 1.9s ease-in infinite; }
+
+    /* Dancing intro */
+    .cat-stage[data-mode="dancing"] .dance-notes { display: block; }
+    .cat-stage[data-mode="dancing"] .cat-body { animation: danceHop 0.72s ease-in-out infinite; }
+    .cat-stage[data-mode="dancing"] .cat-arm-left { animation: danceArmL 0.72s ease-in-out infinite; }
+    .cat-stage[data-mode="dancing"] .cat-arm-right { animation: danceArmR 0.72s ease-in-out infinite; }
+    .cat-stage[data-mode="dancing"] .cat-tail { animation: tailFast 0.36s ease-in-out infinite; }
+    .note-1 { animation: noteDrift 1.6s ease-in-out infinite; }
+    .note-2 { animation: noteDrift 1.6s ease-in-out 0.5s infinite; }
+
+    /* ============ DEDICATED ULTRA-CLEAR EXERCISE SCENES ============ */
+    /* Hide default cat-body whenever a bespoke exercise scene is active */
+    .cat-stage[data-mode="exercise"][data-move="chin-tuck"] .cat-body,
+    .cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-body,
+    .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .cat-body,
+    .cat-stage[data-mode="exercise"][data-move="chest-opener"] .cat-body,
+    .cat-stage[data-mode="exercise"][data-move="cat-cow"] .cat-body,
+    .cat-stage[data-mode="exercise"][data-move="neck-tilt"] .cat-body,
+    .cat-stage[data-mode="exercise"][data-move="spinal-twist"] .cat-body,
+    .cat-stage[data-mode="exercise"][data-move="wrist-stretch"] .cat-body,
+    .cat-stage[data-mode="exercise"][data-move="side-reach"] .cat-body,
+    .cat-stage[data-mode="exercise"][data-move="thoracic-ext"] .cat-body,
+    .cat-stage[data-mode="exercise"][data-move="dead-hang"] .cat-body { display: none; }
+
+    /* 1. CHIN TUCKS: dramatic horizontal slide from forward -> headrest alignment with ✓ */
+    .cat-stage[data-mode="exercise"][data-move="chin-tuck"] .scene-chin-tuck { display: block; }
+    .ct-head { animation: ctSlide 3.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite; }
+    .ct-arrow { animation: ctArrow 3.2s ease-in-out infinite; }
+    .ct-check { animation: ctCheck 3.2s ease-in-out infinite; }
+
+    /* 2. WALL ANGELS: crisp 2-pose W <-> Y snow-angel crossfade + slide arrows */
+    .cat-stage[data-mode="exercise"][data-move="wall-angels"] .scene-wall-angels { display: block; }
+    .wa-pose-w { animation: poseA 3.2s ease-in-out infinite; }
+    .wa-pose-y { animation: poseB 3.2s ease-in-out infinite; }
+    .wa-arrows { animation: waSlide 3.2s ease-in-out infinite; }
+
+    /* 3. SHOULDER ROLLS: dramatic lift to ears -> back -> melt far down with circular arrows */
+    .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .scene-shoulder-rolls { display: block; }
+    .sr-shoulders { animation: srOrbit 2.6s ease-in-out infinite; }
+    .sr-arrows { animation: srPulse 2.6s ease-in-out infinite; }
+
+    /* 4. CHEST OPENER: crisp 2-pose hands-front <-> wide-open chest stretch */
+    .cat-stage[data-mode="exercise"][data-move="chest-opener"] .scene-chest-opener { display: block; }
+    .co-pose-in { animation: poseA 3.4s ease-in-out infinite; }
+    .co-pose-open { animation: poseB 3.4s ease-in-out infinite; }
+
+    /* 5. SEATED CAT-COW: unmistakable 2-pose Cow (scooped belly, gaze up) <-> Cat (high arched dome, chin tucked) */
+    .cat-stage[data-mode="exercise"][data-move="cat-cow"] .scene-cat-cow { display: block; }
+    .cc-pose-cow { animation: poseA 3.6s ease-in-out infinite; }
+    .cc-pose-cat { animation: poseB 3.6s ease-in-out infinite; }
+
+    /* 6. GENTLE NECK TILT: full 24° right hold -> center -> 24° left hold with guide arcs */
+    .cat-stage[data-mode="exercise"][data-move="neck-tilt"] .scene-neck-tilt { display: block; }
+    .nt-head { animation: ntTilt 4.2s ease-in-out infinite; }
+
+    /* 7. SEATED SPINAL TWIST: 2-pose twist left <-> twist right */
+    .cat-stage[data-mode="exercise"][data-move="spinal-twist"] .scene-spinal-twist { display: block; }
+    .st-pose-l { animation: poseA 3.8s ease-in-out infinite; }
+    .st-pose-r { animation: poseB 3.8s ease-in-out infinite; }
+
+    /* 8. WRIST & FOREARM STRETCH: 2-pose fingers up <-> fingers down */
+    .cat-stage[data-mode="exercise"][data-move="wrist-stretch"] .scene-wrist-stretch { display: block; }
+    .ws-pose-up { animation: poseA 3.4s ease-in-out infinite; }
+    .ws-pose-down { animation: poseB 3.4s ease-in-out infinite; }
+
+    /* 9. OVERHEAD SIDE REACH: 2-pose arch left <-> arch right */
+    .cat-stage[data-mode="exercise"][data-move="side-reach"] .scene-side-reach { display: block; }
+    .sreach-pose-l { animation: poseA 3.8s ease-in-out infinite; }
+    .sreach-pose-r { animation: poseB 3.8s ease-in-out infinite; }
+
+    /* 10. CHAIR BACK EXTENSION: 2-pose upright <-> open chest arch back */
+    .cat-stage[data-mode="exercise"][data-move="thoracic-ext"] .scene-thoracic-ext { display: block; }
+    .te-pose-start { animation: poseA 3.6s ease-in-out infinite; }
+    .te-pose-arch { animation: poseB 3.6s ease-in-out infinite; }
+
+    /* 11. DEAD HANG: cat hanging from pull-up bar, gently swaying & decompressing spine */
+    .cat-stage[data-mode="exercise"][data-move="dead-hang"] .scene-dead-hang { display: block; }
+    .dh-body { animation: dhSway 3.4s ease-in-out infinite; }
+    .dh-arrows { animation: dhStretch 3.4s ease-in-out infinite; }
+
+    /* 12. EYE REST: slow calm blink */
+    .cat-stage[data-mode="exercise"][data-move="eye-rest"] .eyes-blink { animation: slowBlink 3s ease-in-out infinite; }
+
+    /* Keyframes */
+    @keyframes blink { 0%,92%,100%{transform:scaleY(1)} 96%{transform:scaleY(0.1)} }
+    @keyframes slowBlink { 0%,35%,65%,100%{transform:scaleY(1)} 50%{transform:scaleY(0.1)} }
+    @keyframes breathe { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.03)} }
+    @keyframes tail { 0%,100%{transform:rotate(0)} 50%{transform:rotate(9deg)} }
+    @keyframes tailFast { 0%,100%{transform:rotate(-8deg)} 50%{transform:rotate(18deg)} }
+    @keyframes zFloat { 0%{transform:translate(0,4px) scale(.8);opacity:0} 40%{opacity:1} 100%{transform:translate(4px,-8px) scale(1.1);opacity:0} }
+    @keyframes pawTapL { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px) scaleY(1.08)} }
+    @keyframes pawTapR { 0%,100%{transform:translateY(-6px) scaleY(1.08)} 50%{transform:translateY(0)} }
+    @keyframes tickPop { 0%{opacity:0;transform:translateY(2px)} 45%{opacity:1;transform:translateY(-2px)} 100%{opacity:0;transform:translateY(-5px)} }
+    @keyframes glowPulse { 0%,100%{opacity:.45} 50%{opacity:.9} }
+    @keyframes eyeRead { 0%,100%{transform:translateX(-1.5px)} 50%{transform:translateX(1.5px)} }
+    @keyframes workNod { 0%,100%{transform:translateY(0)} 50%{transform:translateY(1.8px)} }
+    @keyframes floatHeart { 0%{transform:translateY(4px) scale(.75);opacity:0} 30%{opacity:1} 100%{transform:translateY(-10px) scale(1.05);opacity:0} }
+    @keyframes tearFall { 0%{transform:translateY(-2px);opacity:0} 25%{opacity:1} 85%{transform:translateY(6px);opacity:.9} 100%{transform:translateY(9px);opacity:0} }
+    @keyframes danceHop { 0%,100%{transform:translateY(0) scale(1.04,.95) rotate(-3deg)} 25%,75%{transform:translateY(-8px) scale(.96,1.05)} 50%{transform:translateY(0) scale(1.04,.95) rotate(3deg)} }
+    @keyframes danceArmL { 0%,100%{transform:rotate(24deg)} 50%{transform:rotate(102deg)} }
+    @keyframes danceArmR { 0%,100%{transform:rotate(-102deg)} 50%{transform:rotate(-24deg)} }
+    @keyframes noteDrift { 0%,100%{transform:translateY(2px);opacity:.45} 50%{transform:translateY(-6px);opacity:1} }
+    @keyframes wakeBounce { 0%,100%{transform:translateY(0) scale(1.03,.96)} 50%{transform:translateY(-6px) scale(.97,1.04)} }
+    @keyframes wakeArmL { 0%,100%{transform:rotate(76deg)} 50%{transform:rotate(112deg)} }
+    @keyframes wakeArmR { 0%,100%{transform:rotate(-76deg)} 50%{transform:rotate(-112deg)} }
+    @keyframes waveArmR { 0%,100%{transform:rotate(-92deg)} 50%{transform:rotate(-134deg)} }
+    @keyframes byeTilt { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
+    @keyframes petBounce {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      35% { transform: translateY(-9px) scale(0.95, 1.07); }
+      68% { transform: translateY(1px) scale(1.06, 0.93); }
+    }
+    @keyframes fishChomp {
+      0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+      50% { transform: translateY(-5px) rotate(8deg) scale(1.08); }
+    }
+    @keyframes sparklePop { 0%,100%{opacity:.35;transform:translateY(1px)} 50%{opacity:1;transform:translateY(-3px)} }
+    @keyframes cloudDrift { 0%,100%{transform:translateX(-4px)} 50%{transform:translateX(8px)} }
+    @keyframes starTwinkle { 0%,100%{opacity:.45} 50%{opacity:1} }
+    @keyframes rainFall {
+      0% { transform: translate(2px, -6px); opacity: 0; }
+      20% { opacity: 0.85; }
+      85% { opacity: 0.75; }
+      100% { transform: translate(-5px, 24px); opacity: 0; }
+    }
+    @keyframes pomoPlay {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      22% { transform: translate(6px, -3px) rotate(14deg); }
+      45% { transform: translate(-4px, -1px) rotate(-12deg); }
+      68% { transform: translate(5px, -4px) rotate(10deg); }
+      85% { transform: translate(-2px, 0) rotate(-6deg); }
+    }
+
+    /* Exercise keyframes */
+    @keyframes ctSlide {
+      0%, 15%, 100% { transform: translateX(-10px); }
+      42%, 72% { transform: translateX(7px); }
+    }
+    @keyframes ctArrow {
+      0%, 15%, 100% { opacity: 0.35; transform: translateX(-3px); }
+      42%, 72% { opacity: 1; transform: translateX(4px); }
+    }
+    @keyframes ctCheck {
+      0%, 35%, 80%, 100% { opacity: 0; transform: scale(0.7); }
+      46%, 70% { opacity: 1; transform: scale(1.05); }
+    }
+    @keyframes poseA {
+      0%, 42%, 100% { opacity: 1; }
+      52%, 90% { opacity: 0; }
+    }
+    @keyframes poseB {
+      0%, 42%, 100% { opacity: 0; }
+      52%, 90% { opacity: 1; }
+    }
+    @keyframes waSlide {
+      0%, 42%, 100% { transform: translateY(3px); }
+      52%, 90% { transform: translateY(-6px); }
+    }
+    @keyframes srOrbit {
+      0%, 100% { transform: translate(0, 0); }
+      28% { transform: translate(0, -9px); }
+      56% { transform: translate(0, -5px) scaleX(0.92); }
+      80% { transform: translate(0, 5px) scaleX(1.04); }
+    }
+    @keyframes srPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    @keyframes ntTilt {
+      0%, 10%, 46%, 56%, 100% { transform: rotate(0deg); }
+      20%, 36% { transform: rotate(24deg); }
+      68%, 84% { transform: rotate(-24deg); }
+    }
+    @keyframes dhSway {
+      0%, 100% { transform: rotate(-4deg) scaleY(1); }
+      50% { transform: rotate(4deg) scaleY(1.04); }
+    }
+    @keyframes dhStretch {
+      0%, 100% { transform: translateY(0); opacity: 0.55; }
+      50% { transform: translateY(5px); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="top">
+      <span class="brand">
+        <span class="dot" id="dot"></span>
+        <span id="brandName">Pawsture</span>
+      </span>
+      <div class="top-btns">
+        <button class="tiny-btn" id="minBtn" type="button" title="Minimize to pill">–</button>
+        <button class="tiny-btn" id="hideBtn" type="button" title="Hide to menu bar">×</button>
+        <button class="tiny-btn" id="settingsBtn" type="button" title="Settings">⚙</button>
+      </div>
+    </div>
+
+    <!-- Minimized Pill Bar -->
+    <div class="mini-bar" id="miniBar">
+      <span class="mini-left">
+        <span class="dot" id="miniDot"></span>
+        <span class="mini-time" id="miniTimer">20:00</span>
+      </span>
+      <div class="mini-btns">
+        <button class="tiny-btn" id="miniPauseBtn" type="button" title="Pause / Resume">⏸</button>
+        <button class="tiny-btn" id="expandBtn" type="button" title="Expand cat">+</button>
+        <button class="tiny-btn" id="miniHideBtn" type="button" title="Hide to menu bar">×</button>
+      </div>
+    </div>
+
+    <div class="cat-stage" id="catStage" data-mode="idle" data-mood="neutral" data-move="chin-tuck">
+      <button class="stage-pause-btn" id="animPauseBtn" type="button" title="Pause / Resume cat">⏸ Pause</button>
+      <span class="speech-tag" id="speechTag">mew~</span>
+      <span class="phase-pill" id="phasePill">Glide chin back</span>
+
+      <svg viewBox="0 0 144 118" class="cat-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Relaxing cozy window & desk backdrop -->
+        <g class="bg-scene">
+          <!-- Soft arched window frame -->
+          <rect x="20" y="6" width="104" height="84" rx="16" fill="#ffffff" fill-opacity="0.45" stroke="#e9dbd6" stroke-width="1.4"/>
+          <line x1="72" y1="6" x2="72" y2="90" stroke="#e9dbd6" stroke-width="1.2" stroke-opacity="0.7"/>
+          <line x1="20" y1="54" x2="124" y2="54" stroke="#e9dbd6" stroke-width="1.2" stroke-opacity="0.7"/>
+
+          <!-- Daytime sun & drifting cloud -->
+          <g class="bg-day">
+            <circle cx="104" cy="24" r="10" fill="#fde3cb" fill-opacity="0.85"/>
+            <g class="bg-cloud">
+              <path d="M34 31 C34 27.5 37 25 40.5 25 C42 22 46 21 49.5 22.5 C52 21.5 55.5 23 56.5 26 C59 26.5 60.5 28.5 60 31 Z" fill="#ffffff" fill-opacity="0.9"/>
+            </g>
+          </g>
+
+          <!-- Rainy cozy window -->
+          <g class="bg-rain">
+            <g class="bg-cloud">
+              <path d="M34 27 C34 23.5 37 21 40.5 21 C42 18 46 17 49.5 18.5 C52 17.5 55.5 19 56.5 22 C59 22.5 60.5 24.5 60 27 Z" fill="#cdd9e2" fill-opacity="0.9"/>
+              <path d="M84 25 C84 22 86.5 20 89.5 20 C91 17.5 94.5 17 97.5 18.5 C100 18 103 19.5 103.5 22 C105.5 22.5 106.5 24 106 25 Z" fill="#c3d1dc" fill-opacity="0.85"/>
+            </g>
+            <g class="rain-drop-1" stroke="#8aaec4" stroke-width="1.5" stroke-linecap="round">
+              <line x1="36" y1="24" x2="33" y2="31"/>
+              <line x1="62" y1="18" x2="59" y2="25"/>
+              <line x1="94" y1="22" x2="91" y2="29"/>
+            </g>
+            <g class="rain-drop-2" stroke="#99bad0" stroke-width="1.4" stroke-linecap="round">
+              <line x1="48" y1="20" x2="45" y2="27"/>
+              <line x1="78" y1="26" x2="75" y2="33"/>
+              <line x1="108" y1="18" x2="105" y2="25"/>
+            </g>
+            <g class="rain-drop-3" stroke="#8aaec4" stroke-width="1.4" stroke-linecap="round">
+              <line x1="30" y1="36" x2="27" y2="43"/>
+              <line x1="86" y1="34" x2="83" y2="41"/>
+              <line x1="112" y1="32" x2="109" y2="39"/>
+            </g>
+          </g>
+
+          <!-- Golden Sunset window -->
+          <g class="bg-sunset">
+            <circle cx="100" cy="40" r="13" fill="#f7b89c" fill-opacity="0.8"/>
+            <g class="bg-cloud">
+              <path d="M32 32 C32 28.5 35 26 38.5 26 C40 23 44 22 47.5 23.5 C50 22.5 53.5 24 54.5 27 C57 27.5 58.5 29.5 58 32 Z" fill="#fff2eb" fill-opacity="0.88"/>
+            </g>
+          </g>
+
+          <!-- Nighttime crescent moon & gentle stars (when sleeping) -->
+          <g class="bg-night">
+            <path d="M106 16 C100.5 17 97.5 22.5 99.5 27.5 C101.2 31.8 106 33.5 110 31.5 C105.5 31.2 103 27.2 103.5 22.8 C103.8 19.8 104.8 17.6 106 16 Z" fill="#ebd59a"/>
+            <g class="bg-stars">
+              <circle cx="38" cy="22" r="1.4" fill="#c9c2df"/>
+              <circle cx="52" cy="30" r="1.1" fill="#d8d1eb"/>
+              <circle cx="88" cy="20" r="1.2" fill="#c9c2df"/>
+            </g>
+          </g>
+
+          <!-- Cozy windowsill potted plant (far right corner) -->
+          <g opacity="0.82">
+            <path d="M119 88 L128 88 L126.5 95 L120.5 95 Z" fill="#dfbab0" stroke="#c89e93" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M123.5 88 C122 83 118 81 117 83 C118.5 85.5 121 87 123.5 88 Z" fill="#9ec4a9"/>
+            <path d="M123.5 88 C125 82.5 129 80.5 130 82.5 C128.5 85 126 87 123.5 88 Z" fill="#8bb797"/>
+            <path d="M123.5 88 C123 82 123.8 78.5 125 79.5 C125.5 82.5 124.8 85.5 123.5 88 Z" fill="#a8ceb2"/>
+          </g>
+
+          <!-- Soft warm desk surface -->
+          <rect x="0" y="96" width="144" height="22" fill="#f1e4db" fill-opacity="0.65"/>
+          <line x1="0" y1="96" x2="144" y2="96" stroke="#e4d4c9" stroke-width="1.2"/>
+        </g>
+
+        <ellipse class="cat-shadow" cx="72" cy="105" rx="38" ry="4.5" fill="#e5d6cf"/>
+
+        <!-- Floating music notes (dancing) -->
+        <g class="dance-notes">
+          <path class="note-1" d="M22 36 V25 L29 23 V33" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle class="note-1" cx="20" cy="36" r="2.2" fill="#b88b8b"/>
+          <circle class="note-1" cx="27" cy="33" r="2.2" fill="#b88b8b"/>
+          <path class="note-2" d="M116 32 V23 L122 21" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle class="note-2" cx="114" cy="32" r="2.2" fill="#b88b8b"/>
+        </g>
+
+        <!-- Sleep Zzz when paused -->
+        <g class="sleep-z">
+          <text x="98" y="34" fill="#b88b8b" font-size="11" font-weight="800" font-family="ui-rounded,system-ui">z</text>
+          <text x="107" y="25" fill="#cfa7a7" font-size="8.5" font-weight="800" font-family="ui-rounded,system-ui">z</text>
+        </g>
+
+        <!-- Floating happy heart -->
+        <g class="happy-heart">
+          <path d="M108 28 C108 25.5 105.5 24 103.8 25.8 C102.2 24 99.6 25.5 99.6 28 C99.6 31.2 103.8 33.8 103.8 33.8 C103.8 33.8 108 31.2 108 28 Z" fill="#e59c9c"/>
+        </g>
+
+        <!-- Wake-up sparkles -->
+        <g class="wake-sparkles">
+          <path d="M28 28 L30 22 L32 28 L38 30 L32 32 L30 38 L28 32 L22 30 Z" fill="#dfb09f"/>
+          <path d="M112 24 L113.4 20 L114.8 24 L118.8 25.4 L114.8 26.8 L113.4 30.8 L112 26.8 L108 25.4 Z" fill="#e59c9c"/>
+          <circle cx="118" cy="40" r="2" fill="#cfa7a7"/>
+        </g>
+
+        <!-- ===== EXERCISE 1: CHIN TUCKS (Side Profile: Forward -> Retracted to Wall Line) ===== -->
+        <g class="scene-chin-tuck">
+          <!-- Vertical headrest posture wall line -->
+          <line x1="100" y1="14" x2="100" y2="100" stroke="#d8c3c0" stroke-width="2.2" stroke-dasharray="4 3"/>
+          <!-- Green/rose checkmark when aligned! -->
+          <g class="ct-check">
+            <circle cx="114" cy="34" r="7.5" fill="#e7f5ee" stroke="#5cb88a" stroke-width="1.8"/>
+            <path d="M110.5 34.2 L113 36.8 L117.8 31.5" stroke="#5cb88a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Bold horizontal push-back arrow -->
+          <g class="ct-arrow">
+            <path d="M16 44 H35 M29 38 L36 44 L29 50" stroke="#b88b8b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Tail -->
+          <path class="cat-tail" d="M92 88 C107 86 112 72 107 60" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+          <!-- Upright side torso -->
+          <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M68 69 C62 76 60 84 62 92" stroke="#231f20" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Sliding side-profile head -->
+          <g class="ct-head">
+            <path d="M74 30 L79 14 L88 27 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M77.5 27 L79.5 20 L84.5 26 Z" fill="#cfa7a7"/>
+            <ellipse cx="72" cy="42" rx="18" ry="15" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M74 28 L73 33 M79 29.5 L77 34" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="62" cy="41" rx="2.3" ry="2.8" fill="#231f20"/>
+            <circle cx="61.2" cy="40" r="0.8" fill="#ffffff"/>
+            <circle cx="54.5" cy="44.5" r="2.1" fill="#231f20"/>
+            <path d="M56 48 Q59.5 49.8 62.5 47.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M59 46 L50 45 M59 49 L51 50.5" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 2: WALL ANGELS (2-Pose W <-> Y Snow Angel) ===== -->
+        <g class="scene-wall-angels">
+          <!-- Vertical slide tracks -->
+          <line x1="28" y1="16" x2="28" y2="96" stroke="#eadbd9" stroke-width="2" stroke-dasharray="4 4"/>
+          <line x1="116" y1="16" x2="116" y2="96" stroke="#eadbd9" stroke-width="2" stroke-dasharray="4 4"/>
+          <g class="wa-arrows">
+            <path d="M20 56 V44 M17 48 L20 44 L23 48" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M124 56 V44 M121 48 L124 44 L127 48" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Pose A: W position (elbows bent down & out, forearms up) -->
+          <g class="wa-pose-w">
+            <path d="M56 66 L38 72 L34 49" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="34" cy="47" r="4" fill="#ffffff" stroke="#231f20" stroke-width="2.5"/>
+            <path d="M88 66 L106 72 L110 49" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="110" cy="47" r="4" fill="#ffffff" stroke="#231f20" stroke-width="2.5"/>
+          </g>
+          <!-- Pose B: Y position (arms stretched high overhead!) -->
+          <g class="wa-pose-y">
+            <path d="M56 64 L41 44 L33 21" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="19" r="4" fill="#ffffff" stroke="#231f20" stroke-width="2.5"/>
+            <path d="M88 64 L103 44 L111 21" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="112" cy="19" r="4" fill="#ffffff" stroke="#231f20" stroke-width="2.5"/>
+          </g>
+          <!-- Tall torso & head -->
+          <path d="M56 64 C56 57 62 55 72 55 C82 55 88 57 88 64 L90 95 C90 99 86 101 81 101 L63 101 C58 101 54 99 54 95 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M67 67 Q72 70 77 67" stroke="#b88b8b" stroke-width="2" stroke-linecap="round"/>
+          <g>
+            <path d="M57 39 L53 22 L66 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="#cfa7a7"/>
+            <path d="M87 39 L91 22 L78 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="#cfa7a7"/>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M68 30.5 L69 34.5 M72 29.5 L72 34.5 M76 30.5 L75 34.5" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="65.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
+            <ellipse cx="78.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
+            <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
+            <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 3: SHOULDER ROLLS (Circular Lift -> Back -> Melt Down) ===== -->
+        <g class="scene-shoulder-rolls">
+          <!-- Circular roll arrows -->
+          <g class="sr-arrows">
+            <path d="M36 59 A11 11 0 1 1 46 69" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M33 56 L36 61 L40 57" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M108 59 A11 11 0 1 0 98 69" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M111 56 L108 61 L104 57" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Animated shoulders + arms -->
+          <g class="sr-shoulders">
+            <path d="M55 64 C44 65 40 76 43 85" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="43" cy="86" r="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+            <path d="M89 64 C100 65 104 76 101 85" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="101" cy="86" r="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+            <path d="M54 64 C54 57 62 55 72 55 C82 55 90 57 90 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M67 68 Q72 71 77 68" stroke="#b88b8b" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <!-- Steady head -->
+          <g>
+            <path d="M57 39 L53 22 L66 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="#cfa7a7"/>
+            <path d="M87 39 L91 22 L78 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="#cfa7a7"/>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M68 30.5 L69 34.5 M72 29.5 L72 34.5 M76 30.5 L75 34.5" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="65.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
+            <ellipse cx="78.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
+            <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
+            <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 4: CHEST OPENER (2-Pose Relaxed <-> Wide Open Arms) ===== -->
+        <g class="scene-chest-opener">
+          <!-- Torso & head -->
+          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- Pose A: Arms relaxed in front -->
+          <g class="co-pose-in">
+            <path d="M55 68 C52 76 58 82 66 82" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M89 68 C92 76 86 82 78 82" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="67" cy="82" r="3.6" fill="#ffffff" stroke="#231f20" stroke-width="2.3"/>
+            <circle cx="77" cy="82" r="3.6" fill="#ffffff" stroke="#231f20" stroke-width="2.3"/>
+          </g>
+          <!-- Pose B: Arms flung WIDE open + outward arrows! -->
+          <g class="co-pose-open">
+            <path d="M55 66 L26 60" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
+            <circle cx="24" cy="59.5" r="4" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+            <path d="M89 66 L118 60" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
+            <circle cx="120" cy="59.5" r="4" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+            <path d="M17 50 Q12 60 17 70" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M127 50 Q132 60 127 70" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+          <g>
+            <path d="M57 39 L53 22 L66 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="#cfa7a7"/>
+            <path d="M87 39 L91 22 L78 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="#cfa7a7"/>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M68 30.5 L69 34.5 M72 29.5 L72 34.5 M76 30.5 L75 34.5" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M62 44 Q65.5 40 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M75 44 Q78.5 40 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
+            <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 5: SEATED CAT-COW (2-Pose Cow Dip <-> High Cat Arch) ===== -->
+        <g class="scene-cat-cow">
+          <!-- Pose A: COW (belly dips low, chest lifts forward, head looks up!) -->
+          <g class="cc-pose-cow">
+            <path d="M98 76 L100 98 C100 100 103 100 106 99" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <path d="M107 75 L109 98 C109 100 112 100 115 99" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <path d="M109 64 C121 56 123 36 112 30" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <!-- Scooped down spine (Cow) -->
+            <path d="M46 72 C58 80 78 82 94 68 C104 62 112 67 110 79 C108 89 92 94 74 93 C58 92 48 92 42 86 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M74 79 L73 86 M81 78 L80 85" stroke="#b88b8b" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Front paws planted -->
+            <path d="M48 84 L26 98 C23 99 24 101 28 101 L52 95" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Head lifted UP -->
+            <g transform="translate(0,-6) rotate(8 44 64)">
+              <path d="M36 57 L34 44 L45 51 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M47 53 L54 43 L57 55 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <ellipse cx="44" cy="65" rx="14.5" ry="12" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+              <circle cx="38.5" cy="63.5" r="2" fill="#231f20"/>
+              <circle cx="48.5" cy="64.5" r="2" fill="#231f20"/>
+              <path d="M42 68 Q43.5 70 45 68 Z" fill="#231f20"/>
+              <path d="M40.5 70.5 Q43.5 73 46.5 70.5" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+            </g>
+            <!-- Down-arch cue arrow -->
+            <path d="M76 58 V70 M72 66 L76 70 L80 66" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Pose B: CAT (spine domes HIGH up, head tucks down!) -->
+          <g class="cc-pose-cat">
+            <path d="M98 76 L100 98 C100 100 103 100 106 99" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <path d="M107 75 L109 98 C109 100 112 100 115 99" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <path d="M109 70 C119 74 120 86 114 93" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <!-- High domed arched spine (Cat!) -->
+            <path d="M46 78 C54 44 86 38 106 60 C112 68 112 78 106 84 C94 84 82 78 72 78 C60 78 52 86 44 88 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M72 47 L71 55 M79 47 L78 55" stroke="#b88b8b" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M48 84 L30 98 C27 99 28 101 32 101 L52 95" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Head tucked DOWN -->
+            <g transform="translate(2,8) rotate(-14 44 74)">
+              <path d="M36 62 L34 49 L45 56 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M47 58 L54 48 L57 60 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <ellipse cx="44" cy="70" rx="14.5" ry="12" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+              <circle cx="38.5" cy="70.5" r="2" fill="#231f20"/>
+              <circle cx="48.5" cy="71.5" r="2" fill="#231f20"/>
+              <path d="M42 74 Q43.5 76 45 74 Z" fill="#231f20"/>
+            </g>
+            <!-- Up-arch cue arrow -->
+            <path d="M76 38 V26 M72 30 L76 26 L80 30" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 6: GENTLE NECK TILT (Full 24° Ear-to-Shoulder) ===== -->
+        <g class="scene-neck-tilt">
+          <path d="M35 30 Q29 40 34 50" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M109 30 Q115 40 110 50" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Anchored relaxed shoulders & torso -->
+          <path d="M55 66 C45 68 41 78 44 88" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+          <path d="M89 66 C99 68 103 78 100 88" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M67 67 Q72 70 77 67" stroke="#b88b8b" stroke-width="2" stroke-linecap="round"/>
+          <!-- Tilting head -->
+          <g class="nt-head">
+            <path d="M57 39 L53 22 L66 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="#cfa7a7"/>
+            <path d="M87 39 L91 22 L78 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="#cfa7a7"/>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M68 30.5 L69 34.5 M72 29.5 L72 34.5 M76 30.5 L75 34.5" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M62 44 Q65.5 41 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M75 44 Q78.5 41 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
+            <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 7: SEATED SPINAL TWIST (Left <-> Right) ===== -->
+        <g class="scene-spinal-twist">
+          <!-- Pose A: Twist Left -->
+          <g class="st-pose-l">
+            <path d="M108 42 Q115 54 106 66 M109 62 L105 66 L103 61" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M88 67 C78 76 66 80 54 78" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="52" cy="78" r="3.6" fill="#ffffff" stroke="#231f20" stroke-width="2.3"/>
+            <path d="M56 67 C46 72 44 82 47 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(-5,0)">
+              <path d="M57 39 L53 22 L66 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87 39 L91 22 L78 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+              <ellipse cx="61.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
+              <ellipse cx="73.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
+              <path d="M66 47 Q67.5 49 69 47 Z" fill="#231f20"/>
+              <path d="M64.5 49.5 Q67.5 52 70.5 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </g>
+          </g>
+          <!-- Pose B: Twist Right -->
+          <g class="st-pose-r">
+            <path d="M36 42 Q29 54 38 66 M35 62 L39 66 L41 61" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M56 67 C66 76 78 80 90 78" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="92" cy="78" r="3.6" fill="#ffffff" stroke="#231f20" stroke-width="2.3"/>
+            <path d="M88 67 C98 72 100 82 97 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <g transform="translate(5,0)">
+              <path d="M57 39 L53 22 L66 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87 39 L91 22 L78 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+              <ellipse cx="70.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
+              <ellipse cx="82.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
+              <path d="M75 47 Q76.5 49 78 47 Z" fill="#231f20"/>
+              <path d="M73.5 49.5 Q76.5 52 79.5 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 8: WRIST & FOREARM STRETCH (Flex Up <-> Flex Down) ===== -->
+        <g class="scene-wrist-stretch">
+          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- Pose A: Palms / Paws flexed UP -->
+          <g class="ws-pose-up">
+            <path d="M55 72 H32 L30 58" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="30" cy="56" r="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+            <path d="M89 72 H112 L114 58" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="114" cy="56" r="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+            <path d="M21 66 V54 M18 58 L21 54 L24 58" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M123 66 V54 M120 58 L123 54 L126 58" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Pose B: Palms / Paws flexed DOWN -->
+          <g class="ws-pose-down">
+            <path d="M55 72 H32 L30 86" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="30" cy="88" r="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+            <path d="M89 72 H112 L114 86" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="114" cy="88" r="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+            <path d="M21 76 V88 M18 84 L21 88 L24 84" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M123 76 V88 M120 84 L123 88 L126 84" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g>
+            <path d="M57 39 L53 22 L66 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="#cfa7a7"/>
+            <path d="M87 39 L91 22 L78 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="#cfa7a7"/>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+            <ellipse cx="65.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
+            <ellipse cx="78.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
+            <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
+            <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 9: OVERHEAD SIDE REACH (Arch Left <-> Arch Right) ===== -->
+        <g class="scene-side-reach">
+          <!-- Pose A: Reach Left -->
+          <g class="sreach-pose-l">
+            <path d="M98 22 Q112 36 110 56" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <g transform="rotate(-12 72 95)">
+              <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M88 64 C96 42 86 20 64 16" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+              <circle cx="62" cy="16" r="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+              <path d="M55 68 C48 75 48 84 52 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+              <path d="M57 39 L53 22 L66 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87 39 L91 22 L78 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+              <path d="M62 44 Q65.5 40 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <path d="M75 44 Q78.5 40 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
+              <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </g>
+          </g>
+          <!-- Pose B: Reach Right -->
+          <g class="sreach-pose-r">
+            <path d="M46 22 Q32 36 34 56" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <g transform="rotate(12 72 95)">
+              <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M56 64 C48 42 58 20 80 16" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+              <circle cx="82" cy="16" r="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+              <path d="M89 68 C96 75 96 84 92 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+              <path d="M57 39 L53 22 L66 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87 39 L91 22 L78 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+              <path d="M62 44 Q65.5 40 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <path d="M75 44 Q78.5 40 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
+              <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 10: CHAIR BACK EXTENSION (Upright <-> Gentle Arch Over Chair) ===== -->
+        <g class="scene-thoracic-ext">
+          <!-- Minimalist chair back -->
+          <path d="M98 62 V101" stroke="#d8c3c0" stroke-width="4" stroke-linecap="round"/>
+          <!-- Pose A: Upright hands behind head -->
+          <g class="te-pose-start">
+            <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M74 30 L79 14 L88 27 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <ellipse cx="72" cy="42" rx="17.5" ry="14.5" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+            <ellipse cx="62" cy="41" rx="2.2" ry="2.7" fill="#231f20"/>
+            <circle cx="55" cy="44.5" r="2" fill="#231f20"/>
+            <path d="M76 66 L87 52 L83 39" stroke="#231f20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </g>
+          <!-- Pose B: Gently arching back & gazing up over chair! -->
+          <g class="te-pose-arch">
+            <path d="M40 28 Q52 16 68 20 M63 17 L68 20 L64 24" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <g transform="rotate(18 88 76)">
+              <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M74 30 L79 14 L88 27 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <ellipse cx="72" cy="42" rx="17.5" ry="14.5" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+              <path d="M59 41 Q62 37.5 65 41" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <circle cx="55" cy="44.5" r="2" fill="#231f20"/>
+              <path d="M76 66 L87 52 L83 39" stroke="#231f20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 11: DEAD HANG (Hanging from Pull-Up Bar) ===== -->
+        <g class="scene-dead-hang">
+          <!-- Pull-up bar across top -->
+          <line x1="20" y1="18" x2="124" y2="18" stroke="#5c5050" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- Spine decompression downward arrows -->
+          <g class="dh-arrows">
+            <path d="M28 52 V74 M24 69 L28 74 L32 69" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M116 52 V74 M112 69 L116 74 L120 69" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Gently swaying hanging cat -->
+          <g class="dh-body">
+            <!-- Arms stretched straight up to the bar -->
+            <path d="M58 48 L52 19" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M86 48 L92 19" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Little paws gripping bar -->
+            <ellipse cx="52" cy="18" rx="4.2" ry="3.2" fill="#ffffff" stroke="#231f20" stroke-width="2.2"/>
+            <ellipse cx="92" cy="18" rx="4.2" ry="3.2" fill="#ffffff" stroke="#231f20" stroke-width="2.2"/>
+            <!-- Dangling tail & stretched legs -->
+            <path d="M84 82 C95 86 96 96 90 102" stroke="#231f20" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M64 85 L62 100" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <path d="M80 85 L82 100" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <!-- Elongated relaxed torso -->
+            <path d="M58 52 C58 46 64 44 72 44 C80 44 86 46 86 52 L85 84 C85 88 81 90 77 90 L67 90 C63 90 59 88 59 84 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M67 60 Q72 63 77 60" stroke="#b88b8b" stroke-width="2" stroke-linecap="round"/>
+            <!-- Relaxed smiling head between arms -->
+            <path d="M60 35 L57 22 L67 29 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M84 35 L87 22 L77 29 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+            <ellipse cx="72" cy="40" rx="15.5" ry="13" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M63 40 Q66 37 69 40" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+            <path d="M75 40 Q78 37 81 40" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+            <path d="M70.5 43 Q72 45 73.5 43 Z" fill="#231f20"/>
+            <path d="M69 45.5 Q72 48 75 45.5" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+
+        <!-- ===== MAIN CAT (Working, Paused/Sleeping, Dancing, Happy, Angry, Sad, Eye Rest) ===== -->
+        <g class="cat-body">
+          <path class="cat-tail" d="M88 86 C103 84 109 69 103 57" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+          <g class="cat-torso">
+            <path d="M55 66 C55 58 62 56 72 56 C82 56 89 58 89 66 L91 95 C91 99 87 101 82 101 L62 101 C57 101 53 99 53 95 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M67 68 Q72 71 77 68" stroke="#b88b8b" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g class="cat-arm-left">
+            <path d="M57 66 C47 67 41 73 44 80" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="44" cy="81" r="3.6" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+          </g>
+          <g class="cat-arm-right">
+            <path d="M87 66 C97 67 103 73 100 80" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="100" cy="81" r="3.6" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+          </g>
+          <g class="cat-head">
+            <g class="cat-ear-left">
+              <path d="M56 41 L52 23 L66 32 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M56.5 37 L55 28.5 L62.5 33.5 Z" fill="#cfa7a7"/>
+            </g>
+            <g class="cat-ear-right">
+              <path d="M88 41 L92 23 L78 32 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87.5 37 L89 28.5 L81.5 33.5 Z" fill="#cfa7a7"/>
+            </g>
+            <ellipse cx="72" cy="46" rx="19.5" ry="16" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M68 31.5 L69 35.5 M72 30.5 L72 35.5 M76 31.5 L75 35.5" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M54 47 L46 45.5 M54 50.5 L46 51.5" stroke="#231f20" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M90 47 L98 45.5 M90 50.5 L98 51.5" stroke="#231f20" stroke-width="1.8" stroke-linecap="round"/>
+
+            <g class="face-neutral">
+              <g class="eyes-blink">
+                <g class="eyes-scan">
+                  <ellipse cx="65" cy="45.5" rx="2.2" ry="2.8" fill="#231f20"/>
+                  <ellipse cx="79" cy="45.5" rx="2.2" ry="2.8" fill="#231f20"/>
+                  <circle cx="64.3" cy="44.4" r="0.7" fill="#ffffff"/>
+                  <circle cx="78.3" cy="44.4" r="0.7" fill="#ffffff"/>
+                </g>
+              </g>
+              <path d="M70.5 49.2 Q72 51.2 73.5 49.2 Q72 48.2 70.5 49.2 Z" fill="#231f20"/>
+              <path d="M69 51.8 Q72 54.2 75 51.8" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </g>
+
+            <!-- Sleepy Paused face -->
+            <g class="face-sleep">
+              <path d="M61.5 46 Q65 48.5 68.5 46" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <path d="M75.5 46 Q79 48.5 82.5 46" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <path d="M70.5 49.5 Q72 51.2 73.5 49.5 Z" fill="#231f20"/>
+              <path d="M69.5 52 Q72 53.8 74.5 52" stroke="#231f20" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            </g>
+
+            <g class="face-happy">
+              <path d="M61.5 46 Q65 41.2 68.5 46" stroke="#231f20" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+              <path d="M75.5 46 Q79 41.2 82.5 46" stroke="#231f20" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+              <ellipse cx="59.5" cy="49.5" rx="3.6" ry="2" fill="#f0b6b6"/>
+              <ellipse cx="84.5" cy="49.5" rx="3.6" ry="2" fill="#f0b6b6"/>
+              <path d="M70.5 49 Q72 51 73.5 49 Q72 48 70.5 49 Z" fill="#231f20"/>
+              <path d="M67.5 51.2 Q72 56 76.5 51.2" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+            </g>
+
+            <g class="face-angry">
+              <path d="M61 41.5 L68 44.2" stroke="#231f20" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M83 41.5 L76 44.2" stroke="#231f20" stroke-width="2.2" stroke-linecap="round"/>
+              <ellipse cx="65" cy="46.5" rx="2.1" ry="2.2" fill="#231f20"/>
+              <ellipse cx="79" cy="46.5" rx="2.1" ry="2.2" fill="#231f20"/>
+              <path d="M70.5 49.2 Q72 51 73.5 49.2 Z" fill="#231f20"/>
+              <path d="M68.5 53.2 Q72 50.5 75.5 53.2" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <g class="anger-mark">
+                <path d="M91 32 L95 36 M95 32 L91 36" stroke="#c96b6b" stroke-width="2" stroke-linecap="round"/>
+              </g>
+            </g>
+
+            <g class="face-sad">
+              <path d="M61 44 L67.5 42" stroke="#231f20" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M83 44 L76.5 42" stroke="#231f20" stroke-width="1.9" stroke-linecap="round"/>
+              <ellipse cx="65" cy="46.5" rx="2.2" ry="2.7" fill="#231f20"/>
+              <ellipse cx="79" cy="46.5" rx="2.2" ry="2.7" fill="#231f20"/>
+              <circle cx="64.3" cy="45.4" r="0.85" fill="#ffffff"/>
+              <circle cx="78.3" cy="45.4" r="0.85" fill="#ffffff"/>
+              <path class="teardrop" d="M82 50.5 C83.6 52.8 83.6 54.8 82 54.8 C80.4 54.8 80.4 52.8 82 50.5 Z" fill="#8fbce6"/>
+              <path d="M69 53.2 Q72 50.8 75 53.2" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </g>
+
+            <!-- Unlockable Hats & Accessories -->
+            <g class="hat-sprout">
+              <path d="M72 30 Q72 22 72 19" stroke="#4f9e73" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M72 21 C68 16 63 17 65 21 C67 23 70 22 72 21 Z" fill="#7fc498" stroke="#231f20" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M72 20 C76 14.5 81.5 16 79 20 C77 22.5 74 21.5 72 20 Z" fill="#9bd6af" stroke="#231f20" stroke-width="1.5" stroke-linejoin="round"/>
+            </g>
+            <g class="hat-glasses">
+              <circle cx="65" cy="45.5" r="5.3" fill="#ffffff" fill-opacity="0.28" stroke="#231f20" stroke-width="1.7"/>
+              <circle cx="79" cy="45.5" r="5.3" fill="#ffffff" fill-opacity="0.28" stroke="#231f20" stroke-width="1.7"/>
+              <line x1="70.3" y1="45.5" x2="73.7" y2="45.5" stroke="#231f20" stroke-width="1.6"/>
+              <line x1="59.7" y1="45" x2="54" y2="43.5" stroke="#231f20" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="84.3" y1="45" x2="90" y2="43.5" stroke="#231f20" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
+            <g class="hat-bow">
+              <path d="M84 31 L79 26 L77 33 Z" fill="#e89a9a" stroke="#231f20" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M84 31 L91 28 L89 35 Z" fill="#e89a9a" stroke="#231f20" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="84" cy="31" r="2.2" fill="#f5c6c6" stroke="#231f20" stroke-width="1.5"/>
+            </g>
+            <g class="hat-headphones">
+              <path d="M53 43 C53 26 91 26 91 43" stroke="#5c5050" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <rect x="49.5" y="39" width="5.5" height="11" rx="2.6" fill="#d99a94" stroke="#231f20" stroke-width="1.7"/>
+              <rect x="89" y="39" width="5.5" height="11" rx="2.6" fill="#d99a94" stroke="#231f20" stroke-width="1.7"/>
+            </g>
+            <g class="hat-crown">
+              <path d="M63 29 L61 19 L67.5 24 L72 17 L76.5 24 L83 19 L81 29 Z" fill="#f5d37d" stroke="#231f20" stroke-width="1.8" stroke-linejoin="round"/>
+              <circle cx="72" cy="25.5" r="1.4" fill="#e58a8a"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- Tiny Laptop -->
+        <g class="laptop-prop">
+          <ellipse class="screen-glow" cx="72" cy="74" rx="22" ry="9" fill="#f7e6e4"/>
+          <path d="M42 101 L102 101 L97 94 L47 94 Z" fill="#e8dedd" stroke="#231f20" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="54" y="78" width="36" height="22" rx="3.5" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+          <circle cx="72" cy="89" r="2.4" fill="#b88b8b"/>
+          <circle cx="68.5" cy="86" r="1.1" fill="#b88b8b"/>
+          <circle cx="72" cy="84.8" r="1.1" fill="#b88b8b"/>
+          <circle cx="75.5" cy="86" r="1.1" fill="#b88b8b"/>
+          <g class="type-paw-left">
+            <ellipse cx="50" cy="92" rx="5.2" ry="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.2"/>
+            <path class="tap-tick-l" d="M43 85 L40 82 M46 83 L45 79" stroke="#b88b8b" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+          <g class="type-paw-right">
+            <ellipse cx="94" cy="92" rx="5.2" ry="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.2"/>
+            <path class="tap-tick-r" d="M101 85 L104 82 M98 83 L99 79" stroke="#b88b8b" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- Fish Treat Bowl -->
+        <g class="treat-prop">
+          <path d="M104 100 L123 100 L120 93 L107 93 Z" fill="#f5ebeb" stroke="#231f20" stroke-width="2.1" stroke-linejoin="round"/>
+          <ellipse cx="113.5" cy="91.5" rx="4.5" ry="2.4" fill="#d99696" stroke="#231f20" stroke-width="1.6"/>
+          <path d="M118 91.5 L121.5 89.2 L121.5 93.8 Z" fill="#d99696" stroke="#231f20" stroke-width="1.4" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Fish being happily eaten during post-stretch celebration dance! -->
+        <g class="eat-fish-prop">
+          <ellipse cx="69" cy="63" rx="8.5" ry="4.6" fill="#e5968a" stroke="#231f20" stroke-width="2"/>
+          <path d="M77.5 63 L84 58.5 L84 67.5 Z" fill="#e5968a" stroke="#231f20" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle cx="64.5" cy="62" r="1.2" fill="#231f20"/>
+          <path d="M70 60.5 Q71.5 63 70 65.5" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          <!-- Yummy chomp ticks -->
+          <path d="M56 58 L52 55 M55 64 L51 65" stroke="#d98a7e" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+
+        <!-- 25-minute Pomodoro Tomato Buddy -->
+        <g class="pomo-prop">
+          <ellipse cx="24" cy="103" rx="9" ry="2.4" fill="#dfd0c9"/>
+          <g class="pomo-tomato">
+            <ellipse cx="24" cy="94" rx="8.8" ry="7.4" fill="#e36d5b" stroke="#231f20" stroke-width="2"/>
+            <!-- Cute highlight -->
+            <ellipse cx="20.6" cy="91.5" rx="2.1" ry="1.2" transform="rotate(-25 20.6 91.5)" fill="#f9b8ad"/>
+            <!-- Leafy green crown -->
+            <path d="M24 87 C21 85 19 86.5 21 88.5 M24 87 C27 85 29 86.5 27 88.5 M24 87 V83.5" stroke="#4f9e73" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Playful bat motion lines -->
+            <path class="pomo-spark" d="M35 88 L39 85 M36 93 L40 93" stroke="#d97b6c" stroke-width="1.7" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Compact Work Footer -->
+    <div class="work-foot">
+      <span class="timer" id="timer">20:00</span>
+      <div class="foot-btns">
+        <button class="pill-btn soft icon-only" id="pauseTimerBtn" type="button" title="Pause timer">⏸</button>
+        <button class="pill-btn" id="toggleWork" type="button" title="Start or end session">Start</button>
+      </div>
+    </div>
+
+    <!-- End Session Summary Panel -->
+    <div class="summary-panel">
+      <div class="summary-title">See you soon!</div>
+      <div class="summary-sub">You studied for</div>
+      <div class="summary-stat" id="summaryDuration">25m</div>
+      <div class="summary-meta" id="summaryMeta">Nice focus session</div>
+      <div class="actions">
+        <button class="btn btn-primary" id="sleepNowBtn" type="button">Goodnight</button>
+      </div>
+    </div>
+
+    <!-- Big Feeding Celebration Panel -->
+    <div class="celebrate-panel">
+      <div class="celebrate-title" id="celebrateTitle">Yum! Fish treat #1</div>
+      <div class="celebrate-sub" id="celebrateSub">Great posture reset — happy cat!</div>
+      <div class="unlock-badge" id="unlockBadge" hidden>New hat unlocked!</div>
+      <div class="actions">
+        <button class="btn btn-soft" id="skipCelebrateBtn" type="button" style="flex:1;">Back to work</button>
+      </div>
+    </div>
+
+    <!-- Break Panel -->
+    <div class="break-panel">
+      <div class="break-head">
+        <div>
+          <div class="break-tags">
+            <span class="b-pill">Break</span>
+            <span class="r-pill" id="repsPill">10 slow reps · 30s</span>
+          </div>
+          <div class="move-name" id="moveName">Chin Tucks</div>
+        </div>
+        <button class="tiny-btn" id="swapBtn" type="button" title="Next exercise">↻</button>
+      </div>
+      <p class="move-cue" id="moveCue">Glide your chin straight back gently.</p>
+
+      <div class="guide-wrap" id="guideWrap" hidden>
+        <div class="guide-row">
+          <span id="guidePace">Rep 1/10 · Glide chin back</span>
+          <b id="guideClock">30s</b>
+        </div>
+        <div class="track"><div class="fill" id="guideFill"></div></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-guide" id="guideBtn" type="button">30s reset</button>
+        <button class="btn btn-primary" id="feedBtn" type="button">Feed cat</button>
+        <button class="btn btn-soft" id="skipBtn" type="button">Skip</button>
+      </div>
+
+      <div class="stats-mini">
+        <span>Fed <b id="fedCount">0</b></span>
+        <span>Streak <b id="streakCount">0d</b></span>
+        <span>Mood <b id="moodText">Calm</b></span>
+      </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel">
+      <div class="s-tabs">
+        <button class="s-tab active" id="tabPrefs" type="button">Settings</button>
+        <button class="s-tab" id="tabStats" type="button">Daily Log</button>
+      </div>
+
+      <div id="settingsPrefsView">
+      <div class="group">
+        <div class="g-head">
+          <strong>Name your cat</strong>
+          <span id="nameSummary">Pawsture</span>
+        </div>
+        <div class="name-row">
+          <input class="name-input" id="catNameInput" type="text" maxlength="14" placeholder="Pawsture">
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="g-head">
+          <strong>Reminder frequency</strong>
+          <span id="freqSummary">Every 20m</span>
+        </div>
+        <div class="freq-grid" id="freqGrid">
+          <button class="chip" type="button" data-min="15">15m</button>
+          <button class="chip active" type="button" data-min="20">20m</button>
+          <button class="chip" type="button" data-min="25" title="Pomodoro mode with tomato!">25m 🍅</button>
+          <button class="chip" type="button" data-min="30">30m</button>
+          <button class="chip" type="button" data-min="45">45m</button>
+          <button class="chip" type="button" data-min="60">60m</button>
+        </div>
+        <div class="custom-row">
+          <span>Custom</span>
+          <div>
+            <input id="customMin" type="number" min="1" max="180" value="20">
+            <button class="btn btn-soft" id="applyCustom" type="button" style="padding:3.5px 7px;font-size:9.5px;">Set</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="g-head">
+          <strong>Window vibe</strong>
+          <span id="themeSummary">Sunny</span>
+        </div>
+        <div class="theme-grid" id="themeGrid">
+          <button class="chip active" type="button" data-theme="sunny">Sunny</button>
+          <button class="chip" type="button" data-theme="rainy">Rainy</button>
+          <button class="chip" type="button" data-theme="sunset">Sunset</button>
+          <button class="chip" type="button" data-theme="night">Night</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="g-head">
+          <strong>Cat accessories</strong>
+          <span id="hatSummary">0/5 unlocked</span>
+        </div>
+        <div class="hat-grid" id="hatGrid">
+          <button class="chip active" type="button" data-hat="none" data-req="0">None</button>
+          <button class="chip" type="button" data-hat="sprout" data-req="1">Sprout</button>
+          <button class="chip" type="button" data-hat="glasses" data-req="3">Glasses</button>
+          <button class="chip" type="button" data-hat="bow" data-req="6">Bow</button>
+          <button class="chip" type="button" data-hat="headphones" data-req="10">Lofi</button>
+          <button class="chip" type="button" data-hat="crown" data-req="15">Crown</button>
+        </div>
+      </div>
+
+      <div class="group toggles">
+        <label class="toggle-row">
+          <span>Meow &amp; chime sound</span>
+          <input class="switch" id="soundToggle" type="checkbox" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Soft rain ambience</span>
+          <input class="switch" id="rainAudioToggle" type="checkbox">
+        </label>
+        <label class="toggle-row">
+          <span>Auto-pause when away (3m)</span>
+          <input class="switch" id="idleToggle" type="checkbox" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Launch at login</span>
+          <input class="switch" id="loginToggle" type="checkbox">
+        </label>
+        <label class="toggle-row">
+          <span>Include 20-20-20 eye rest</span>
+          <input class="switch" id="extrasToggle" type="checkbox">
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-soft" id="testBreakBtn" type="button" style="flex:1;">Test break</button>
+        <button class="btn btn-soft" id="feedbackBtn" type="button">Feedback</button>
+        <button class="btn btn-danger" id="resetBtn" type="button">Reset</button>
+      </div>
+      </div>
+
+      <!-- Daily Work Log View -->
+      <div id="settingsStatsView" hidden>
+        <div class="stats-cards">
+          <div class="stat-box"><b id="statToday">0m</b><span>Today</span></div>
+          <div class="stat-box"><b id="statWeek">0m</b><span>7 days</span></div>
+          <div class="stat-box"><b id="statFed">0</b><span>Treats fed</span></div>
+        </div>
+        <div class="g-head" style="margin-bottom:5px;">
+          <strong>Last 7 days</strong>
+          <span id="statAvg">Avg 0m/day</span>
+        </div>
+        <div class="day-list" id="dayList"></div>
+      </div>
+
+      <div class="actions" style="margin-top:5px;">
+        <button class="btn btn-primary" id="closeSettingsBtn" type="button">Done</button>
+      </div>
+      <p class="note" id="settingsNote">Fed 0 · Streak 0d · Drag anywhere</p>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const STORAGE_KEY = 'pawsture_mac_v1';
+
+    const POSTURE_MOVES = [
+      { id: 'chin-tuck', name: 'Chin Tucks', cue: 'Glide your chin straight back toward an imaginary headrest. Keep eyes level.', repCount: 10, reps: '10 slow reps · 30s', durationSec: 30, pace: ['1. Glide chin back', '2. Hold aligned ✓', '3. Relax forward'], phaseMs: 1600 },
+      { id: 'dead-hang', name: 'Dead Hang', cue: 'Grab your pull-up bar, relax your shoulders, and let your spine decompress smoothly.', repCount: 1, reps: '20–30s hang · 30s', durationSec: 30, pace: ['Relax shoulders', 'Breathe & lengthen spine'], phaseMs: 2200 },
+      { id: 'wall-angels', name: 'Wall Angels', cue: 'Elbows bent in a W, slowly slide both arms straight up into a Y, then back down.', repCount: 8, reps: '8 slow reps · 30s', durationSec: 30, pace: ['1. Elbows in W', '2. Slide up to Y'], phaseMs: 1600 },
+      { id: 'thoracic-ext', name: 'Chair Back Extension', cue: 'Paws behind head, gently arch your upper back over your chair and look up.', repCount: 5, reps: '5 slow reps · 30s', durationSec: 30, pace: ['1. Sit tall', '2. Arch back & open chest'], phaseMs: 1800 },
+      { id: 'spinal-twist', name: 'Seated Spinal Twist', cue: 'Sit tall and gently rotate your torso to look over each shoulder.', repCount: 6, reps: '3 each side · 30s', durationSec: 30, pace: ['Twist left · Breathe', 'Twist right · Breathe'], phaseMs: 1900 },
+      { id: 'wrist-stretch', name: 'Wrist & Forearm Reset', cue: 'Extend arms forward, flex palms up then down gently to undo typing strain.', repCount: 8, reps: '15s each way · 30s', durationSec: 30, pace: ['Fingers up · Stretch', 'Fingers down · Stretch'], phaseMs: 1700 },
+      { id: 'side-reach', name: 'Overhead Side Reach', cue: 'Sweep one arm high overhead and lean gently to open your ribs and side.', repCount: 6, reps: '3 each side · 30s', durationSec: 30, pace: ['Reach left · Breathe', 'Reach right · Breathe'], phaseMs: 1900 },
+      { id: 'shoulder-rolls', name: 'Shoulder Rolls', cue: 'Lift shoulders up to your ears, roll them back, then melt them far down.', repCount: 10, reps: '10 smooth rolls · 30s', durationSec: 30, pace: ['1. Lift to ears', '2. Roll back & melt'], phaseMs: 1300 },
+      { id: 'chest-opener', name: 'Chest Opener', cue: 'Sweep both arms wide open, puff your chest gently, and take a slow deep breath.', repCount: 5, reps: '5 deep breaths · 30s', durationSec: 30, pace: ['1. Relax in front', '2. Open wide & inhale'], phaseMs: 1700 },
+      { id: 'cat-cow', name: 'Seated Cat-Cow', cue: 'Inhale to lift chest & gaze up (Cow), exhale to arch upper back & tuck chin (Cat).', repCount: 6, reps: '6 slow reps · 30s', durationSec: 30, pace: ['Cow · Inhale & lift', 'Cat · Exhale & arch'], phaseMs: 1800 },
+      { id: 'neck-tilt', name: 'Gentle Neck Tilt', cue: 'Drop your right ear gently toward your right shoulder, hold, then switch sides.', repCount: 6, reps: '3 each side · 30s', durationSec: 30, pace: ['Tilt right · Hold', 'Tilt left · Hold'], phaseMs: 2100 }
+    ];
+    const EXTRA_MOVES = [
+      { id: 'eye-rest', name: '20-20-20 Eye Rest', cue: 'Look at something 20 feet away, blink slowly, and let your shoulders relax.', repCount: 10, reps: '10 slow blinks · 30s', durationSec: 30, pace: ['Look far away', 'Blink softly'], phaseMs: 1500 }
+    ];
+
+    const MOOD_TAG = { neutral: '', happy: 'yum~', angry: 'hmph!', sad: 'hungry...' };
+    const MOOD_LABEL = { neutral: 'Calm', happy: 'Happy', angry: 'Angry', sad: 'Sad' };
+
+    const HATS = [
+      { id: 'none', name: 'None', req: 0 },
+      { id: 'sprout', name: 'Sprout', req: 1 },
+      { id: 'glasses', name: 'Glasses', req: 3 },
+      { id: 'bow', name: 'Bow', req: 6 },
+      { id: 'headphones', name: 'Lofi', req: 10 },
+      { id: 'crown', name: 'Crown', req: 15 }
+    ];
+    const THEME_LABEL = { sunny: 'Sunny', rainy: 'Rainy', sunset: 'Sunset', night: 'Night' };
+
+    const DEFAULTS = {
+      interval: 20,
+      working: true,
+      paused: false,
+      autoPausedIdle: false,
+      pausedRemainingMs: 0,
+      pausedAt: 0,
+      sessionPausedMs: 0,
+      due: false,
+      treatsFed: 0,
+      streak: 0,
+      lastDay: '',
+      missedCount: 0,
+      mood: 'neutral',
+      moveIndex: 0,
+      nextDueAt: Date.now() + 20 * 60000,
+      sessionStartedAt: Date.now(),
+      sessionBreaks: 0,
+      dailyLog: {},
+      catName: '',
+      theme: 'sunny',
+      hat: 'none',
+      rainAudio: false,
+      idleAutoPause: true,
+      launchAtLogin: false,
+      soundEnabled: true,
+      includeExtras: false
+    };
+
+    let state = loadState();
+    let settingsOpen = false;
+    let settingsTab = 'prefs'; // 'prefs' | 'stats'
+    let summaryOpen = false;
+    let celebrateOpen = false;
+    let minimized = false;
+    let rainNodes = null;
+    let secSaveCounter = 0;
+    let isGuiding = false;
+    let animPaused = false;
+    let introDancing = false;
+    let introDanceTimer = null;
+    let transitionMode = ''; // '' | 'waking' | 'goodbye'
+    let transitionTimer = null;
+    let moodCooldownTimer = null;
+    let petTimer = null;
+    let petIndex = 0;
+    const PET_LINES = ['hey!', 'mew~', 'purr~', 'hi!!'];
+    let guideTimer = null;
+    let phaseTimer = null;
+    let phaseIdx = 0;
+    let guideRemaining = 0;
+    let guideTotal = 30;
+    let resetArmed = false;
+    let resetArmTimer = null;
+
+    function postNative(payload) {
+      try {
+        if (window.webkit?.messageHandlers?.pawsture) {
+          window.webkit.messageHandlers.pawsture.postMessage(payload);
+        } else if (window.chrome?.webview) {
+          window.chrome.webview.postMessage(payload);
+        }
+      } catch {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...DEFAULTS, ...JSON.parse(raw) };
+      } catch {}
+      return { ...DEFAULTS };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function moveList() {
+      return state.includeExtras ? [...POSTURE_MOVES, ...EXTRA_MOVES] : POSTURE_MOVES;
+    }
+
+    function currentMove() {
+      const list = moveList();
+      return list[((state.moveIndex % list.length) + list.length) % list.length];
+    }
+
+    function todayKey() { return new Date().toLocaleDateString('en-CA'); }
+    function yesterdayKey() { return new Date(Date.now() - 86400000).toLocaleDateString('en-CA'); }
+
+    function playMeow() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+        o1.type = 'triangle'; o2.type = 'sawtooth';
+        [o1, o2].forEach(o => {
+          o.frequency.setValueAtTime(480, now);
+          o.frequency.exponentialRampToValueAtTime(760, now + 0.13);
+          o.frequency.exponentialRampToValueAtTime(640, now + 0.27);
+          o.frequency.exponentialRampToValueAtTime(420, now + 0.44);
+        });
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass'; f.Q.value = 2.6;
+        f.frequency.setValueAtTime(1100, now);
+        f.frequency.exponentialRampToValueAtTime(2200, now + 0.14);
+        f.frequency.exponentialRampToValueAtTime(950, now + 0.44);
+        const m1 = ctx.createGain(), m2 = ctx.createGain(), env = ctx.createGain();
+        m1.gain.value = 0.75; m2.gain.value = 0.25;
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.linearRampToValueAtTime(0.18, now + 0.06);
+        env.gain.setValueAtTime(0.16, now + 0.24);
+        env.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+        o1.connect(m1); o2.connect(m2); m1.connect(f); m2.connect(f); f.connect(env); env.connect(ctx.destination);
+        o1.start(now); o2.start(now); o1.stop(now + 0.48); o2.stop(now + 0.48);
+      } catch {}
+    }
+
+    function playChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.value = freq;
+          const t = ctx.currentTime + i * 0.08;
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(0.07, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 0.28);
+        });
+      } catch {}
+    }
+
+    function playWakeChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [587.33, 880].forEach((freq, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.value = freq;
+          const t = ctx.currentTime + i * 0.09;
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(0.08, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 0.26);
+        });
+      } catch {}
+    }
+
+    function playSleepChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [659.25, 493.88].forEach((freq, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.value = freq;
+          const t = ctx.currentTime + i * 0.13;
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(0.06, t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 0.36);
+        });
+      } catch {}
+    }
+
+    function syncPhaseLoop() {
+      clearInterval(phaseTimer);
+      phaseTimer = null;
+      const m = currentMove();
+      phaseIdx = 0;
+      $('phasePill').textContent = animPaused ? 'Paused' : m.pace[0];
+      if (!state.due || settingsOpen || animPaused) return;
+      phaseTimer = setInterval(() => {
+        if (animPaused) return;
+        phaseIdx = (phaseIdx + 1) % m.pace.length;
+        $('phasePill').textContent = m.pace[phaseIdx];
+      }, m.phaseMs || 1600);
+    }
+
+    function stopGuide() {
+      if (guideTimer) { clearInterval(guideTimer); guideTimer = null; }
+      isGuiding = false;
+      guideRemaining = 0;
+      $('guideWrap').hidden = true;
+      $('guideBtn').classList.remove('running');
+      $('guideBtn').textContent = '30s reset';
+    }
+
+    function updateGuide() {
+      const m = currentMove();
+      const elapsed = guideTotal - guideRemaining;
+      const curRep = Math.min(m.repCount, Math.floor((elapsed / guideTotal) * m.repCount) + 1);
+      $('guidePace').textContent = animPaused ? `Paused · Rep ${curRep}/${m.repCount}` : `Rep ${curRep}/${m.repCount} · Follow me`;
+      $('guideClock').textContent = `${guideRemaining}s`;
+      $('guideFill').style.width = `${Math.round((elapsed / guideTotal) * 100)}%`;
+      $('guideBtn').textContent = `Stop ${guideRemaining}s`;
+    }
+
+    function syncWindowSize() {
+      requestAnimationFrame(() => {
+        const rect = $('card').getBoundingClientRect();
+        postNative({ type: 'resize', width: Math.ceil(rect.width), height: Math.ceil(rect.height) });
+      });
+    }
+
+    function formatStudyDuration(ms) {
+      const totalSec = Math.max(1, Math.floor(ms / 1000));
+      if (totalSec < 60) return `${totalSec}s`;
+      const totalMin = Math.floor(totalSec / 60);
+      const hrs = Math.floor(totalMin / 60);
+      const mins = totalMin % 60;
+      if (hrs === 0) return `${totalMin} min`;
+      return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+    }
+
+    function formatShortTime(sec) {
+      if (!sec || sec < 60) return sec > 0 ? `${sec}s` : '—';
+      const totalMin = Math.floor(sec / 60);
+      const hrs = Math.floor(totalMin / 60);
+      const mins = totalMin % 60;
+      if (hrs === 0) return `${totalMin}m`;
+      return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+    }
+
+    function recordWorkSecond() {
+      if (!state.dailyLog || typeof state.dailyLog !== 'object') state.dailyLog = {};
+      const key = todayKey();
+      if (!state.dailyLog[key]) state.dailyLog[key] = { sec: 0, breaks: 0 };
+      state.dailyLog[key].sec += 1;
+      secSaveCounter += 1;
+      if (secSaveCounter >= 15) {
+        secSaveCounter = 0;
+        saveState();
+      }
+    }
+
+    function renderDailyLog() {
+      const log = (state.dailyLog && typeof state.dailyLog === 'object') ? state.dailyLog : {};
+      const days = [];
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(Date.now() - i * 86400000);
+        const key = d.toLocaleDateString('en-CA');
+        const entry = log[key] || { sec: 0, breaks: 0 };
+        days.push({
+          key,
+          label: i === 0 ? 'Today' : dayNames[d.getDay()],
+          isToday: i === 0,
+          sec: entry.sec || 0,
+          breaks: entry.breaks || 0
+        });
+      }
+      const todaySec = days[0].sec;
+      const weekSec = days.reduce((a, b) => a + b.sec, 0);
+      const activeDays = days.filter(d => d.sec > 0).length || 1;
+      const maxSec = Math.max(60, ...days.map(d => d.sec));
+
+      $('statToday').textContent = todaySec > 0 ? formatShortTime(todaySec) : '0m';
+      $('statWeek').textContent = weekSec > 0 ? formatShortTime(weekSec) : '0m';
+      $('statFed').textContent = String(state.treatsFed || 0);
+      $('statAvg').textContent = `Avg ${formatShortTime(Math.round(weekSec / activeDays))}/day`;
+
+      $('dayList').innerHTML = days.map(d => {
+        const pct = d.sec > 0 ? Math.max(6, Math.round((d.sec / maxSec) * 100)) : 0;
+        const valTxt = formatShortTime(d.sec);
+        return `<div class="day-row ${d.isToday ? 'is-today' : ''}">
+          <span>${d.label}</span>
+          <div class="day-bar-track"><div class="day-bar-fill" style="width:${pct}%"></div></div>
+          <span class="day-val ${d.sec === 0 ? 'zero' : ''}">${valTxt}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function syncRainAudio() {
+      const shouldPlay = state.rainAudio && state.working && !state.paused;
+      if (shouldPlay && !rainNodes) {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const bufLen = ctx.sampleRate * 3;
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufLen; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + w * 0.029;
+            b1 = 0.985 * b1 + w * 0.032;
+            b2 = 0.950 * b2 + w * 0.048;
+            data[i] = (b0 + b1 + b2 + w * 0.04) * 0.6;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 950;
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 180;
+          const gain = ctx.createGain();
+          gain.gain.value = 0.09;
+          src.connect(lp); lp.connect(hp); hp.connect(gain); gain.connect(ctx.destination);
+          src.start();
+          rainNodes = { ctx, src, gain };
+        } catch {}
+      } else if (!shouldPlay && rainNodes) {
+        try { rainNodes.src.stop(); rainNodes.ctx.close(); } catch {}
+        rainNodes = null;
+      }
+    }
+
+    function render() {
+      const card = $('card');
+      const m = currentMove();
+      const isMin = minimized;
+      const showBreak = !isMin && state.due && !settingsOpen && !summaryOpen && !celebrateOpen;
+      const showSettings = !isMin && settingsOpen;
+      const showSummary = !isMin && summaryOpen && !settingsOpen;
+      const showCelebrate = !isMin && celebrateOpen && !settingsOpen && !summaryOpen;
+
+      card.classList.toggle('minimized', isMin);
+      card.classList.toggle('expanded', !isMin && (showSettings || showBreak));
+      card.classList.toggle('mode-summary', showSummary);
+      card.classList.toggle('mode-celebrate', showCelebrate);
+      card.classList.toggle('is-due', state.due);
+      card.classList.toggle('mode-break', showBreak);
+      card.classList.toggle('mode-settings', showSettings);
+
+      const dotCls = 'dot ' + (state.due ? 'due' : (state.working && !state.paused ? 'on' : ''));
+      $('dot').className = dotCls;
+      $('miniDot').className = dotCls;
+      $('miniPauseBtn').textContent = (state.working && !state.paused) ? '⏸' : '▶';
+
+      let mode = state.working ? (state.paused ? 'paused' : 'working') : 'idle';
+      if (transitionMode && !showBreak) mode = transitionMode;
+      if (showBreak) mode = introDancing && !isGuiding ? 'dancing' : 'exercise';
+
+      const mood = MOOD_TAG[state.mood] !== undefined ? state.mood : 'neutral';
+      const stage = $('catStage');
+      const isPomo = state.interval === 25;
+      const theme = THEME_LABEL[state.theme] ? state.theme : 'sunny';
+      const hat = state.hat || 'none';
+      const prevKey = `${stage.dataset.mode}|${stage.dataset.move}|${stage.dataset.pomo}|${stage.dataset.theme}`;
+      stage.dataset.mode = mode;
+      stage.dataset.mood = showBreak ? (mood === 'angry' || mood === 'sad' ? mood : 'neutral') : mood;
+      stage.dataset.move = m.id;
+      stage.dataset.pomo = isPomo ? 'true' : 'false';
+      stage.dataset.theme = theme;
+      stage.dataset.hat = hat;
+      stage.classList.toggle('paused', showBreak && animPaused);
+      // Force WebKit to cleanly start SVG animations when switching mode/exercise
+      if (prevKey !== `${mode}|${m.id}|${stage.dataset.pomo}|${theme}`) {
+        const svg = stage.querySelector('.cat-svg');
+        if (svg) {
+          svg.style.display = 'none';
+          void svg.getBoundingClientRect();
+          svg.style.display = '';
+        }
+      }
+
+      $('animPauseBtn').textContent = animPaused ? '▶ Play' : '⏸ Pause';
+
+      if (mode === 'waking') {
+        $('speechTag').textContent = "let's go~";
+      } else if (mode === 'celebrate') {
+        $('speechTag').textContent = 'nom nom~ ♥';
+      } else if (mode === 'goodbye') {
+        $('speechTag').textContent = 'see you soon!';
+      } else if (mode === 'paused') {
+        $('speechTag').textContent = state.autoPausedIdle ? 'away...' : 'paused';
+      } else if (mode === 'idle') {
+        $('speechTag').textContent = 'sleeping...';
+      } else if (mode === 'dancing') {
+        $('speechTag').textContent = 'mew~';
+      } else if (mode === 'exercise') {
+        $('speechTag').textContent = animPaused ? 'paused' : 'follow me~';
+      } else {
+        $('speechTag').textContent = MOOD_TAG[mood];
+      }
+
+      const pBtn = $('pauseTimerBtn');
+      pBtn.style.display = state.working ? 'inline-block' : 'none';
+      pBtn.textContent = state.paused ? '▶' : '⏸';
+      pBtn.title = state.paused ? 'Resume timer' : 'Pause timer';
+
+      const tBtn = $('toggleWork');
+      tBtn.textContent = state.working ? 'End' : 'Start';
+      tBtn.title = state.working ? 'End session (cat sleeps)' : 'Start session (wake cat up)';
+      tBtn.classList.toggle('soft', state.working);
+
+      const displayName = (state.catName || '').trim() || 'Pawsture';
+      $('brandName').textContent = displayName;
+      $('nameSummary').textContent = displayName;
+      if (document.activeElement !== $('catNameInput')) {
+        $('catNameInput').value = state.catName || '';
+      }
+      $('feedBtn').textContent = state.catName?.trim() ? `Feed ${displayName}` : 'Feed cat';
+
+      $('repsPill').textContent = m.reps;
+      $('moveName').textContent = m.name;
+      $('moveCue').textContent = m.cue;
+      $('fedCount').textContent = state.treatsFed;
+      $('streakCount').textContent = `${state.streak}d`;
+      $('moodText').textContent = MOOD_LABEL[mood];
+
+      $('freqSummary').textContent = `Every ${state.interval}m`;
+      $('customMin').value = String(state.interval);
+      document.querySelectorAll('#freqGrid .chip').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.min) === state.interval);
+      });
+      $('soundToggle').checked = state.soundEnabled;
+      $('rainAudioToggle').checked = !!state.rainAudio;
+      $('idleToggle').checked = state.idleAutoPause !== false;
+      $('loginToggle').checked = !!state.launchAtLogin;
+      $('extrasToggle').checked = state.includeExtras;
+
+      $('themeSummary').textContent = THEME_LABEL[theme] || 'Sunny';
+      document.querySelectorAll('#themeGrid .chip').forEach(b => {
+        b.classList.toggle('active', b.dataset.theme === theme);
+      });
+
+      const unlockedCount = HATS.filter(h => h.req > 0 && state.treatsFed >= h.req).length;
+      $('hatSummary').textContent = `${unlockedCount}/5 unlocked`;
+      document.querySelectorAll('#hatGrid .chip').forEach(b => {
+        const req = Number(b.dataset.req || 0);
+        const locked = state.treatsFed < req;
+        const hObj = HATS.find(h => h.id === b.dataset.hat);
+        b.classList.toggle('locked', locked);
+        b.classList.toggle('active', !locked && b.dataset.hat === hat);
+        b.textContent = locked ? `🔒 ${req}` : (hObj ? hObj.name : b.dataset.hat);
+        b.title = locked ? `Feed ${req} treats to unlock ${hObj ? hObj.name : ''}` : `Equip ${hObj ? hObj.name : ''}`;
+      });
+
+      $('tabPrefs').classList.toggle('active', settingsTab === 'prefs');
+      $('tabStats').classList.toggle('active', settingsTab === 'stats');
+      $('settingsPrefsView').hidden = settingsTab !== 'prefs';
+      $('settingsStatsView').hidden = settingsTab !== 'stats';
+      if (showSettings && settingsTab === 'stats') renderDailyLog();
+
+      if (!resetArmed) {
+        $('settingsNote').textContent = `Fed ${state.treatsFed} · Streak ${state.streak}d · Drag anywhere`;
+      }
+
+      syncRainAudio();
+      syncPhaseLoop();
+      syncWindowSize();
+    }
+
+    function tick() {
+      if (!state.working) {
+        $('timer').classList.add('asleep');
+        $('timer').classList.remove('paused');
+        if (transitionMode === 'goodbye') {
+          $('timer').textContent = 'Bye~';
+          $('miniTimer').textContent = 'Bye~';
+        } else {
+          $('timer').textContent = 'Asleep';
+          $('miniTimer').textContent = 'zZz';
+        }
+        postNative({ type: 'status', text: '' });
+        return;
+      }
+      $('timer').classList.remove('asleep');
+      if (state.paused) {
+        $('timer').classList.add('paused');
+        const left = Math.max(0, Math.ceil((state.pausedRemainingMs || state.interval * 60000) / 1000));
+        const txt = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+        $('timer').textContent = txt;
+        $('miniTimer').textContent = txt;
+        postNative({ type: 'status', text: '' });
+        return;
+      }
+      $('timer').classList.remove('paused');
+      if (state.due) {
+        $('timer').textContent = 'NOW';
+        $('miniTimer').textContent = 'NOW';
+        postNative({ type: 'status', text: 'DUE' });
+        return;
+      }
+      const left = Math.max(0, Math.ceil((state.nextDueAt - Date.now()) / 1000));
+      if (left <= 0) {
+        triggerBreak();
+        return;
+      }
+      recordWorkSecond();
+      if (settingsOpen && settingsTab === 'stats') renderDailyLog();
+      const txt = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+      $('timer').textContent = txt;
+      $('miniTimer').textContent = txt;
+      postNative({ type: 'status', text: txt });
+    }
+
+    function togglePauseTimer() {
+      if (!state.working) return;
+      if (state.paused) {
+        // Resume
+        const extraPaused = state.pausedAt ? (Date.now() - state.pausedAt) : 0;
+        state.sessionPausedMs = (state.sessionPausedMs || 0) + extraPaused;
+        state.paused = false;
+        state.pausedAt = 0;
+        state.nextDueAt = Date.now() + (state.pausedRemainingMs || state.interval * 60000);
+        state.pausedRemainingMs = 0;
+      } else {
+        // Pause
+        state.paused = true;
+        state.pausedAt = Date.now();
+        state.pausedRemainingMs = Math.max(1000, state.nextDueAt - Date.now());
+      }
+      saveState();
+      render();
+      tick();
+    }
+
+    function startWorking() {
+      clearTimeout(transitionTimer);
+      clearTimeout(moodCooldownTimer);
+      summaryOpen = false;
+      state.working = true;
+      state.paused = false;
+      state.pausedAt = 0;
+      state.pausedRemainingMs = 0;
+      state.sessionPausedMs = 0;
+      state.due = false;
+      if (state.mood === 'angry' || state.mood === 'sad') state.mood = 'neutral';
+      state.sessionStartedAt = Date.now();
+      state.sessionBreaks = 0;
+      state.nextDueAt = Date.now() + state.interval * 60000;
+      transitionMode = 'waking';
+      saveState();
+      playWakeChime();
+      render();
+      tick();
+      transitionTimer = setTimeout(() => {
+        transitionMode = '';
+        render();
+        tick();
+      }, 1700);
+    }
+
+    function finishSleep() {
+      clearTimeout(transitionTimer);
+      summaryOpen = false;
+      transitionMode = '';
+      render();
+      tick();
+    }
+
+    function stopWorking() {
+      clearTimeout(transitionTimer);
+      clearTimeout(introDanceTimer);
+      stopGuide();
+      animPaused = false;
+      introDancing = false;
+      settingsOpen = false;
+      minimized = false;
+
+      const extraPaused = (state.paused && state.pausedAt) ? (Date.now() - state.pausedAt) : 0;
+      const totalPaused = (state.sessionPausedMs || 0) + extraPaused;
+      const elapsedMs = state.sessionStartedAt ? Math.max(1000, Date.now() - state.sessionStartedAt - totalPaused) : 0;
+      $('summaryDuration').textContent = formatStudyDuration(elapsedMs);
+      const b = state.sessionBreaks || 0;
+      $('summaryMeta').textContent = b > 0
+        ? `${b} posture ${b === 1 ? 'break' : 'breaks'} completed`
+        : 'Rest up — I’ll nap until you’re back';
+
+      state.working = false;
+      state.paused = false;
+      state.pausedAt = 0;
+      state.pausedRemainingMs = 0;
+      state.sessionPausedMs = 0;
+      state.due = false;
+      state.sessionStartedAt = 0;
+      state.sessionBreaks = 0;
+      summaryOpen = true;
+      transitionMode = 'goodbye';
+      saveState();
+      playSleepChime();
+      render();
+      tick();
+      transitionTimer = setTimeout(() => {
+        finishSleep();
+      }, 6500);
+    }
+
+    function triggerBreak(force = false) {
+      if (!force && (!state.working || state.paused)) return;
+      clearTimeout(transitionTimer);
+      transitionMode = '';
+      settingsOpen = false;
+      minimized = false;
+      animPaused = false;
+      state.due = true;
+      introDancing = true;
+      clearTimeout(introDanceTimer);
+      saveState();
+      postNative({ type: 'show' });
+      render();
+      tick();
+      playMeow();
+      introDanceTimer = setTimeout(() => {
+        introDancing = false;
+        if (state.due) render();
+      }, 1500);
+    }
+
+    function finishCelebrate() {
+      clearTimeout(transitionTimer);
+      celebrateOpen = false;
+      transitionMode = '';
+      render();
+      tick();
+    }
+
+    function feedCat() {
+      stopGuide();
+      animPaused = false;
+      clearTimeout(transitionTimer);
+      const prevTreats = state.treatsFed;
+      const today = todayKey();
+      const yday = yesterdayKey();
+      state.streak = state.lastDay === today ? Math.max(1, state.streak) : (state.lastDay === yday ? state.streak + 1 : 1);
+      state.lastDay = today;
+      state.treatsFed += 1;
+      state.sessionBreaks = (state.sessionBreaks || 0) + 1;
+      if (!state.dailyLog || typeof state.dailyLog !== 'object') state.dailyLog = {};
+      if (!state.dailyLog[today]) state.dailyLog[today] = { sec: 0, breaks: 0 };
+      state.dailyLog[today].breaks += 1;
+      state.missedCount = 0;
+      state.mood = 'happy';
+      state.due = false;
+      state.moveIndex += 1;
+      if (state.working && !state.paused) state.nextDueAt = Date.now() + state.interval * 60000;
+
+      // Check if a new accessory was just unlocked!
+      const newlyUnlocked = HATS.find(h => h.req > 0 && prevTreats < h.req && state.treatsFed >= h.req);
+      if (newlyUnlocked) {
+        state.hat = newlyUnlocked.id;
+        $('unlockBadge').textContent = `Unlocked: ${newlyUnlocked.name}!`;
+        $('unlockBadge').hidden = false;
+      } else {
+        const nextHat = HATS.find(h => h.req > state.treatsFed);
+        if (nextHat) {
+          $('unlockBadge').textContent = `${nextHat.req - state.treatsFed} more to unlock ${nextHat.name}`;
+          $('unlockBadge').hidden = false;
+        } else {
+          $('unlockBadge').hidden = true;
+        }
+      }
+
+      const displayName = (state.catName || '').trim() || 'Pawsture';
+      $('celebrateTitle').textContent = `Yum! Fish treat #${state.treatsFed}`;
+      $('celebrateSub').textContent = newlyUnlocked
+        ? `${displayName} put on his new ${newlyUnlocked.name.toLowerCase()}!`
+        : `${displayName} loved that stretch!`;
+
+      // Bigger screen + longer joyful fish-eating dance!
+      celebrateOpen = true;
+      transitionMode = 'celebrate';
+      saveState();
+      playChime();
+      render();
+      tick();
+      transitionTimer = setTimeout(() => {
+        finishCelebrate();
+      }, 5500);
+    }
+
+    function skipBreak() {
+      stopGuide();
+      animPaused = false;
+      clearTimeout(moodCooldownTimer);
+      state.missedCount += 1;
+      if (state.missedCount >= 5) {
+        state.mood = state.missedCount >= 7 ? 'sad' : 'angry';
+        // Only stay pouty/angry briefly (~30s), then cool off back to calm
+        moodCooldownTimer = setTimeout(() => {
+          if (state.mood === 'angry' || state.mood === 'sad') {
+            state.mood = 'neutral';
+            saveState();
+            render();
+          }
+        }, 30000);
+      }
+      state.due = false;
+      state.nextDueAt = Date.now() + 5 * 60000;
+      saveState();
+      render();
+      tick();
+    }
+
+    function setIntervalMin(raw) {
+      const mins = Math.max(1, Math.min(180, Math.round(Number(raw) || 20)));
+      state.interval = mins;
+      if (state.working && !state.due) state.nextDueAt = Date.now() + mins * 60000;
+      saveState();
+      render();
+      tick();
+    }
+
+    // UI Handlers
+    $('minBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      settingsOpen = false;
+      minimized = true;
+      render();
+    });
+
+    $('expandBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      minimized = false;
+      render();
+    });
+
+    $('hideBtn').addEventListener('click', () => {
+      postNative({ type: 'hide' });
+    });
+
+    $('miniHideBtn').addEventListener('click', () => {
+      postNative({ type: 'hide' });
+    });
+
+    $('miniPauseBtn').addEventListener('click', () => {
+      if (state.working) togglePauseTimer();
+      else startWorking();
+    });
+
+    $('pauseTimerBtn').addEventListener('click', togglePauseTimer);
+
+    $('toggleWork').addEventListener('click', () => {
+      if (state.working) stopWorking();
+      else startWorking();
+    });
+
+    $('sleepNowBtn').addEventListener('click', finishSleep);
+    $('skipCelebrateBtn').addEventListener('click', finishCelebrate);
+
+    $('catNameInput').addEventListener('input', (e) => {
+      state.catName = e.target.value.slice(0, 14);
+      saveState();
+      const displayName = state.catName.trim() || 'Pawsture';
+      $('brandName').textContent = displayName;
+      $('nameSummary').textContent = displayName;
+      $('feedBtn').textContent = state.catName.trim() ? `Feed ${displayName}` : 'Feed cat';
+    });
+
+    $('themeGrid').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b || !b.dataset.theme) return;
+      state.theme = b.dataset.theme;
+      saveState();
+      render();
+    });
+
+    $('hatGrid').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b || b.classList.contains('locked')) return;
+      state.hat = b.dataset.hat;
+      saveState();
+      render();
+    });
+
+    $('rainAudioToggle').addEventListener('change', (e) => {
+      state.rainAudio = e.target.checked;
+      saveState();
+      syncRainAudio();
+    });
+
+    $('idleToggle').addEventListener('change', (e) => {
+      state.idleAutoPause = e.target.checked;
+      saveState();
+    });
+
+    $('loginToggle').addEventListener('change', (e) => {
+      state.launchAtLogin = e.target.checked;
+      saveState();
+      postNative({ type: 'setLaunchAtLogin', enabled: state.launchAtLogin });
+    });
+
+    $('animPauseBtn').addEventListener('click', () => {
+      animPaused = !animPaused;
+      render();
+      if (isGuiding) updateGuide();
+    });
+
+    $('settingsBtn').addEventListener('click', () => {
+      minimized = false;
+      settingsOpen = !settingsOpen;
+      if (settingsOpen) {
+        saveState();
+        postNative({ type: 'focus' });
+      }
+      render();
+    });
+
+    $('tabPrefs').addEventListener('click', () => {
+      settingsTab = 'prefs';
+      render();
+    });
+
+    $('tabStats').addEventListener('click', () => {
+      settingsTab = 'stats';
+      saveState();
+      render();
+    });
+
+    $('closeSettingsBtn').addEventListener('click', () => {
+      settingsOpen = false;
+      render();
+    });
+
+    $('swapBtn').addEventListener('click', () => {
+      stopGuide();
+      animPaused = false;
+      introDancing = false;
+      clearTimeout(introDanceTimer);
+      state.moveIndex += 1;
+      saveState();
+      render();
+    });
+
+    $('guideBtn').addEventListener('click', () => {
+      if (isGuiding) {
+        stopGuide();
+        render();
+        return;
+      }
+      animPaused = false;
+      introDancing = false;
+      clearTimeout(introDanceTimer);
+      guideTotal = currentMove().durationSec || 30;
+      guideRemaining = guideTotal;
+      isGuiding = true;
+      $('guideWrap').hidden = false;
+      $('guideBtn').classList.add('running');
+      render();
+      updateGuide();
+      guideTimer = setInterval(() => {
+        if (animPaused) return;
+        guideRemaining -= 1;
+        if (guideRemaining <= 0) {
+          feedCat();
+        } else {
+          updateGuide();
+        }
+      }, 1000);
+    });
+
+    $('feedBtn').addEventListener('click', feedCat);
+    $('skipBtn').addEventListener('click', skipBreak);
+
+    $('freqGrid').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (b) setIntervalMin(b.dataset.min);
+    });
+    $('applyCustom').addEventListener('click', () => setIntervalMin($('customMin').value));
+    $('customMin').addEventListener('keydown', (e) => { if (e.key === 'Enter') setIntervalMin($('customMin').value); });
+
+    $('soundToggle').addEventListener('change', (e) => {
+      state.soundEnabled = e.target.checked;
+      saveState();
+      if (state.soundEnabled) playMeow();
+    });
+
+    $('extrasToggle').addEventListener('change', (e) => {
+      state.includeExtras = e.target.checked;
+      saveState();
+    });
+
+    $('testBreakBtn').addEventListener('click', () => triggerBreak(true));
+
+    $('feedbackBtn').addEventListener('click', () => {
+      postNative({ type: 'openURL', url: 'https://github.com/noahlimjj/pawsture-chrome-extension/issues/new?title=Pawsture%20Feedback' });
+    });
+
+    $('resetBtn').addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        $('resetBtn').textContent = 'Confirm?';
+        $('settingsNote').textContent = 'Tap Confirm? to reset stats & timer';
+        clearTimeout(resetArmTimer);
+        resetArmTimer = setTimeout(() => {
+          resetArmed = false;
+          $('resetBtn').textContent = 'Reset';
+          render();
+        }, 4000);
+        return;
+      }
+      clearTimeout(resetArmTimer);
+      resetArmed = false;
+      $('resetBtn').textContent = 'Reset';
+      stopGuide();
+      animPaused = false;
+      state = { ...DEFAULTS, working: false, nextDueAt: 0, interval: state.interval, soundEnabled: state.soundEnabled, includeExtras: state.includeExtras };
+      saveState();
+      $('settingsNote').textContent = 'Stats & timer reset ✓';
+      render();
+      tick();
+    });
+
+    // Interactive click-to-play / pet the cat
+    $('catStage').addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      const stage = $('catStage');
+      if (stage.dataset.mode === 'exercise') return;
+      clearTimeout(petTimer);
+      stage.classList.remove('petted');
+      void stage.offsetWidth;
+      stage.classList.add('petted');
+
+      if (stage.dataset.mode === 'idle') {
+        $('speechTag').textContent = 'mrrp... zZ';
+      } else {
+        $('speechTag').textContent = PET_LINES[petIndex % PET_LINES.length];
+        petIndex += 1;
+        playMeow();
+      }
+
+      petTimer = setTimeout(() => {
+        stage.classList.remove('petted');
+        render();
+      }, 1100);
+    });
+
+    // Native drag anywhere on the card
+    $('card').addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest('button, input, label, select, a')) return;
+      postNative({ type: 'dragStart' });
+    });
+
+    // Hooks called from native Mac menu bar & system monitors
+    window.pawstureToggleWork = () => {
+      if (state.working) stopWorking();
+      else startWorking();
+    };
+    window.pawstureTriggerBreak = () => triggerBreak(true);
+    window.pawstureOpenSettings = () => { minimized = false; settingsOpen = true; render(); };
+    window.pawstureSyncNative = (info) => {
+      if (info && typeof info.launchAtLogin === 'boolean') {
+        state.launchAtLogin = info.launchAtLogin;
+        saveState();
+        render();
+      }
+    };
+    window.pawstureSetSystemIdle = (isIdle) => {
+      if (!state.idleAutoPause || !state.working || state.due) return;
+      if (isIdle && !state.paused) {
+        state.autoPausedIdle = true;
+        togglePauseTimer();
+      } else if (!isIdle && state.paused && state.autoPausedIdle) {
+        state.autoPausedIdle = false;
+        togglePauseTimer();
+      }
+    };
+
+    // On app launch: cool off any leftover angry/sad mood, and play a brief cute wake-up intro if working!
+    if (state.mood === 'angry' || state.mood === 'sad') {
+      state.mood = 'neutral';
+      saveState();
+    }
+    if (state.working) {
+      if (!state.sessionStartedAt) state.sessionStartedAt = Date.now();
+      if (!state.nextDueAt || state.nextDueAt < Date.now()) {
+        state.nextDueAt = Date.now() + state.interval * 60000;
+      }
+      transitionMode = 'waking';
+      transitionTimer = setTimeout(() => {
+        transitionMode = '';
+        render();
+        tick();
+      }, 1600);
+    }
+    render();
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>

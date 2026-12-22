@@ -1,0 +1,342 @@
+using System.Diagnostics;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+using Microsoft.Win32;
+
+namespace PawstureWin;
+
+internal static class Program
+{
+    [STAThread]
+    private static void Main()
+    {
+        ApplicationConfiguration.Initialize();
+        Application.Run(new FloatingCatForm());
+    }
+}
+
+internal sealed class FloatingCatForm : Form
+{
+    private const int WM_NCLBUTTONDOWN = 0xA1;
+    private const int HTCAPTION = 0x2;
+    private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string AppRunName = "Pawsture";
+
+    [DllImport("user32.dll")]
+    private static extern bool ReleaseCapture();
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("gdi32.dll")]
+    private static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom, int widthEllipse, int heightEllipse);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct LASTINPUTINFO
+    {
+        public uint cbSize;
+        public uint dwTime;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
+
+    private readonly WebView2 _webView = new() { Dock = DockStyle.Fill };
+    private readonly NotifyIcon _trayIcon = new();
+    private readonly ToolStripMenuItem _toggleItem;
+    private readonly System.Windows.Forms.Timer _idleTimer = new() { Interval = 5000 };
+    private readonly string _posFile;
+    private bool _wasIdle;
+    private bool _isReady;
+
+    public FloatingCatForm()
+    {
+        Text = "Pawsture";
+        FormBorderStyle = FormBorderStyle.None;
+        StartPosition = FormStartPosition.Manual;
+        TopMost = true;
+        ShowInTaskbar = false;
+        BackColor = Color.FromArgb(253, 248, 247);
+        Size = new Size(134, 136);
+
+        var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Pawsture");
+        Directory.CreateDirectory(dataDir);
+        _posFile = Path.Combine(dataDir, "pos.txt");
+
+        Location = LoadOrDefaultLocation(Size);
+        UpdateRoundedRegion();
+
+        Controls.Add(_webView);
+
+        _toggleItem = new ToolStripMenuItem("Hide Corner Cat", null, (_, _) => ToggleVisibility());
+        SetupTrayIcon();
+
+        Move += (_, _) => SaveLocation();
+        Resize += (_, _) => UpdateRoundedRegion();
+        Load += async (_, _) => await InitWebViewAsync(dataDir);
+
+        _idleTimer.Tick += (_, _) => CheckIdle();
+        _idleTimer.Start();
+    }
+
+    private void SetupTrayIcon()
+    {
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "cat-face.png");
+        if (File.Exists(iconPath))
+        {
+            using var bmp = new Bitmap(iconPath);
+            using var resized = new Bitmap(bmp, new Size(32, 32));
+            _trayIcon.Icon = Icon.FromHandle(resized.GetHicon());
+        }
+        else
+        {
+            _trayIcon.Icon = SystemIcons.Application;
+        }
+
+        _trayIcon.Text = "Pawsture — Desk Cat";
+        _trayIcon.Visible = true;
+        _trayIcon.MouseClick += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left) ToggleVisibility();
+        };
+
+        var menu = new ContextMenuStrip();
+        menu.Items.Add(_toggleItem);
+        menu.Items.Add(new ToolStripMenuItem("Start / End Session", null, (_, _) => RunJs("window.pawstureToggleWork && window.pawstureToggleWork()")));
+        menu.Items.Add(new ToolStripMenuItem("Take a Break Now", null, (_, _) =>
+        {
+            ShowPanel();
+            RunJs("window.pawstureTriggerBreak && window.pawstureTriggerBreak()");
+        }));
+        menu.Items.Add(new ToolStripMenuItem("Settings…", null, (_, _) =>
+        {
+            ShowPanel();
+            Activate();
+            RunJs("window.pawstureOpenSettings && window.pawstureOpenSettings()");
+        }));
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(new ToolStripMenuItem("Snap to Top-Right Corner", null, (_, _) =>
+        {
+            Location = TopRightLocation(Size);
+            SaveLocation();
+            ShowPanel();
+        }));
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(new ToolStripMenuItem("Quit Pawsture", null, (_, _) =>
+        {
+            _trayIcon.Visible = false;
+            Application.Exit();
+        }));
+        _trayIcon.ContextMenuStrip = menu;
+    }
+
+    private async Task InitWebViewAsync(string userDataFolder)
+    {
+        var env = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
+        await _webView.EnsureCoreWebView2Async(env);
+        _webView.DefaultBackgroundColor = Color.Transparent;
+        _webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+        _webView.CoreWebView2.Settings.IsZoomControlEnabled = false;
+        _webView.CoreWebView2.WebMessageReceived += OnWebMessage;
+        _webView.CoreWebView2.NavigationCompleted += (_, _) =>
+        {
+            _isReady = true;
+            var launch = IsLaunchAtLoginEnabled() ? "true" : "false";
+            RunJs($"window.pawstureSyncNative && window.pawstureSyncNative({{ launchAtLogin: {launch} }})");
+        };
+
+        var uiPath = Path.Combine(AppContext.BaseDirectory, "ui.html");
+        _webView.CoreWebView2.Navigate(new Uri(uiPath).AbsoluteUri);
+    }
+
+    private void OnWebMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(e.WebMessageAsJson);
+            var root = doc.RootElement;
+            if (!root.TryGetProperty("type", out var typeEl)) return;
+            var type = typeEl.GetString();
+
+            switch (type)
+            {
+                case "resize":
+                    if (root.TryGetProperty("width", out var wEl) && root.TryGetProperty("height", out var hEl))
+                    {
+                        var newW = Math.Max(90, (int)Math.Ceiling(wEl.GetDouble()));
+                        var newH = Math.Max(26, (int)Math.Ceiling(hEl.GetDouble()));
+                        ResizeAnchored(new Size(newW, newH));
+                    }
+                    break;
+
+                case "status":
+                    var txt = root.TryGetProperty("text", out var tEl) ? tEl.GetString() ?? "" : "";
+                    _trayIcon.Text = string.IsNullOrEmpty(txt) ? "Pawsture — Desk Cat" : $"Pawsture · {txt}";
+                    break;
+
+                case "show":
+                    ShowPanel();
+                    break;
+
+                case "hide":
+                    HidePanel();
+                    break;
+
+                case "dragStart":
+                    ReleaseCapture();
+                    SendMessage(Handle, WM_NCLBUTTONDOWN, (IntPtr)HTCAPTION, IntPtr.Zero);
+                    break;
+
+                case "focus":
+                    ShowPanel();
+                    Activate();
+                    break;
+
+                case "openURL":
+                    if (root.TryGetProperty("url", out var uEl))
+                    {
+                        var url = uEl.GetString();
+                        if (!string.IsNullOrWhiteSpace(url))
+                        {
+                            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+                        }
+                    }
+                    break;
+
+                case "setLaunchAtLogin":
+                    if (root.TryGetProperty("enabled", out var enEl))
+                    {
+                        SetLaunchAtLogin(enEl.GetBoolean());
+                    }
+                    break;
+            }
+        }
+        catch { }
+    }
+
+    private void ResizeAnchored(Size newSize)
+    {
+        var screen = Screen.FromControl(this).WorkingArea;
+        var anchorLeft = (Left + Width / 2) < (screen.Left + screen.Width / 2);
+        var newX = anchorLeft ? Left : (Right - newSize.Width);
+        var newY = Top;
+
+        newX = Math.Clamp(newX, screen.Left + 8, screen.Right - newSize.Width - 8);
+        newY = Math.Clamp(newY, screen.Top + 4, screen.Bottom - newSize.Height - 8);
+
+        SetBounds(newX, newY, newSize.Width, newSize.Height);
+        UpdateRoundedRegion();
+    }
+
+    private void UpdateRoundedRegion()
+    {
+        var radius = Height <= 40 ? Height : 32;
+        Region = Region.FromHrgn(CreateRoundRectRgn(0, 0, Width + 1, Height + 1, radius, radius));
+    }
+
+    private void ToggleVisibility()
+    {
+        if (Visible) HidePanel();
+        else ShowPanel();
+    }
+
+    private void ShowPanel()
+    {
+        Visible = true;
+        TopMost = true;
+        _toggleItem.Text = "Hide Corner Cat";
+    }
+
+    private void HidePanel()
+    {
+        Visible = false;
+        _toggleItem.Text = "Show Corner Cat";
+    }
+
+    private Point TopRightLocation(Size size)
+    {
+        var area = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1920, 1080);
+        return new Point(area.Right - size.Width - 14, area.Top + 12);
+    }
+
+    private Point LoadOrDefaultLocation(Size size)
+    {
+        try
+        {
+            if (File.Exists(_posFile))
+            {
+                var parts = File.ReadAllText(_posFile).Trim().Split(',');
+                if (parts.Length == 2 && int.TryParse(parts[0], out var x) && int.TryParse(parts[1], out var y))
+                {
+                    var pt = new Point(x, y);
+                    if (Screen.AllScreens.Any(s => Rectangle.Inflate(s.WorkingArea, 40, 40).Contains(pt)))
+                        return pt;
+                }
+            }
+        }
+        catch { }
+        return TopRightLocation(size);
+    }
+
+    private void SaveLocation()
+    {
+        try { File.WriteAllText(_posFile, $"{Left},{Top}"); } catch { }
+    }
+
+    private void CheckIdle()
+    {
+        if (!_isReady) return;
+        var info = new LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf<LASTINPUTINFO>() };
+        if (!GetLastInputInfo(ref info)) return;
+        var idleMs = unchecked((uint)Environment.TickCount - info.dwTime);
+        var idleSec = idleMs / 1000.0;
+        if (!_wasIdle && idleSec >= 180.0)
+        {
+            _wasIdle = true;
+            RunJs("window.pawstureSetSystemIdle && window.pawstureSetSystemIdle(true)");
+        }
+        else if (_wasIdle && idleSec < 10.0)
+        {
+            _wasIdle = false;
+            RunJs("window.pawstureSetSystemIdle && window.pawstureSetSystemIdle(false)");
+        }
+    }
+
+    private static bool IsLaunchAtLoginEnabled()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, false);
+        return key?.GetValue(AppRunName) is string;
+    }
+
+    private static void SetLaunchAtLogin(bool enabled)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, true);
+        if (key == null) return;
+        if (enabled)
+        {
+            var exe = Environment.ProcessPath;
+            if (!string.IsNullOrEmpty(exe)) key.SetValue(AppRunName, $"\"{exe}\"");
+        }
+        else
+        {
+            key.DeleteValue(AppRunName, false);
+        }
+    }
+
+    private void RunJs(string script)
+    {
+        if (!_isReady || _webView.CoreWebView2 == null) return;
+        try { _ = _webView.CoreWebView2.ExecuteScriptAsync(script); } catch { }
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        _idleTimer.Stop();
+        _trayIcon.Visible = false;
+        _trayIcon.Dispose();
+        base.OnFormClosed(e);
+    }
+}

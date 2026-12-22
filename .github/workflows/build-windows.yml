@@ -1,0 +1,45 @@
+name: Build Windows App
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish single-file Pawsture.exe
+        run: >
+          dotnet publish Pawsture.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o publish
+
+      - name: Package Pawsture-Windows.zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/Pawsture | Out-Null
+          Copy-Item publish/Pawsture.exe dist/Pawsture/
+          Copy-Item ui.html dist/Pawsture/
+          Copy-Item cat-face.png dist/Pawsture/
+          Compress-Archive -Path dist/Pawsture -DestinationPath Pawsture-Windows.zip -Force
+
+      - name: Upload GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v1.0.0 --yes 2>$null; $LASTEXITCODE = 0
+          gh release create v1.0.0 Pawsture-Windows.zip --title "Pawsture for Windows" --notes "Native Windows 10/11 floating desk cat app (WebView2, self-contained)."
