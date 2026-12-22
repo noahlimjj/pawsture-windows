@@ -1931,9 +1931,10 @@
     <div class="notes-panel">
       <input class="note-title-input" id="noteTitleInput" type="text" placeholder="Study Notes" value="Study Notes">
       <div class="note-toolbar">
-        <button class="fmt-btn" id="fmtBold" type="button" title="Bold (⌘B)"><b>B</b></button>
-        <button class="fmt-btn" id="fmtUnderline" type="button" title="Underline (⌘U)"><u>U</u></button>
-        <button class="fmt-btn" id="fmtBullet" type="button" title="Bullet list">• List</button>
+        <button class="fmt-btn" id="fmtBold" type="button" title="Bold (⌘B / Ctrl+B)"><b>B</b></button>
+        <button class="fmt-btn" id="fmtItalic" type="button" title="Italic (⌘I / Ctrl+I)"><i>I</i></button>
+        <button class="fmt-btn" id="fmtUnderline" type="button" title="Underline (⌘U / Ctrl+U)"><u>U</u></button>
+        <button class="fmt-btn" id="fmtBullet" type="button" title="Bullet list (or type '- ')">• List</button>
         <button class="fmt-btn" id="fmtClear" type="button" style="margin-left:auto;color:#9c6e6e;" title="Clear note">Clear</button>
       </div>
       <div class="note-editor" id="noteEditor" contenteditable="true" spellcheck="true"></div>
@@ -2994,8 +2995,41 @@
       saveState();
     }
     $('fmtBold').addEventListener('mousedown', (e) => { e.preventDefault(); applyFormat('bold'); });
+    $('fmtItalic').addEventListener('mousedown', (e) => { e.preventDefault(); applyFormat('italic'); });
     $('fmtUnderline').addEventListener('mousedown', (e) => { e.preventDefault(); applyFormat('underline'); });
     $('fmtBullet').addEventListener('mousedown', (e) => { e.preventDefault(); applyFormat('insertUnorderedList'); });
+
+    // Keyboard shortcuts (⌘/Ctrl + B, I, U, Shift+8) & auto-bullet on "- " or "* "
+    $('noteEditor').addEventListener('keydown', (e) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod) {
+        const k = e.key.toLowerCase();
+        if (k === 'b') { e.preventDefault(); applyFormat('bold'); return; }
+        if (k === 'i') { e.preventDefault(); applyFormat('italic'); return; }
+        if (k === 'u') { e.preventDefault(); applyFormat('underline'); return; }
+        if (e.shiftKey && (k === '8' || k === '*')) { e.preventDefault(); applyFormat('insertUnorderedList'); return; }
+      }
+      if (e.key === ' ') {
+        const sel = window.getSelection();
+        if (sel && sel.isCollapsed && sel.rangeCount > 0) {
+          const range = sel.getRangeAt(0);
+          const node = range.startContainer;
+          if (node.nodeType === Node.TEXT_NODE) {
+            const before = node.textContent.slice(0, range.startOffset);
+            if (before === '-' || before === '*') {
+              e.preventDefault();
+              node.textContent = node.textContent.slice(range.startOffset);
+              const r = document.createRange();
+              r.setStart(node, 0);
+              r.collapse(true);
+              sel.removeAllRanges();
+              sel.addRange(r);
+              applyFormat('insertUnorderedList');
+            }
+          }
+        }
+      }
+    });
     $('fmtClear').addEventListener('click', () => {
       $('noteEditor').innerHTML = '';
       state.noteHtml = '';
