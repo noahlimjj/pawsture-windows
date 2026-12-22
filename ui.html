@@ -3715,8 +3715,8 @@
         if (!wasNotesOpen) {
           wasNotesOpen = true;
           const def = defaultNotesSize();
-          const w = Math.max(220, state.noteWidth || def.w);
-          const h = Math.max(320, state.noteHeight || def.h);
+          const w = Math.max(230, state.noteWidth || def.w);
+          const h = Math.max(380, state.noteHeight || def.h);
           postNative({ type: 'resize', width: w, height: h });
         }
         return;
