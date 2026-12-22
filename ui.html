@@ -127,24 +127,15 @@
       pointer-events: none;
     }
     .card.mode-notes .cat-stage {
-      height: 76px;
       flex-shrink: 0;
-    }
-    .card.mode-notes .cat-svg {
-      width: 88px;
-      height: 74px;
     }
     .card.mode-notes .work-foot {
       flex-shrink: 0;
-      padding-bottom: 7px;
-      margin-bottom: 7px;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
       border-bottom: 1px solid #f2e8e6;
     }
-    .card.mode-notes[data-size="md"] .cat-stage { height: 92px; }
-    .card.mode-notes[data-size="md"] .cat-svg { width: 106px; height: 88px; }
     .card.mode-notes[data-size="md"] .note-editor { font-size: 12px; }
-    .card.mode-notes[data-size="lg"] .cat-stage { height: 108px; }
-    .card.mode-notes[data-size="lg"] .cat-svg { width: 124px; height: 104px; }
     .card.mode-notes[data-size="lg"] .note-editor { font-size: 13px; }
     .card.mode-notes .notes-panel {
       display: flex;
@@ -3322,8 +3313,8 @@
       catName: '',
       noteTitle: 'Study Notes',
       noteHtml: '',
-      noteWidth: 0,
-      noteHeight: 0,
+      noteWidthV2: 0,
+      noteHeightV2: 0,
       notesFolderName: '',
       saveTarget: 'local', // 'local' | 'gdrive'
       gdriveTrail: [{ id: 'root', name: 'My Drive', resourceKey: '' }],
@@ -3723,8 +3714,8 @@
         if (!wasNotesOpen) {
           wasNotesOpen = true;
           const def = defaultNotesSize();
-          const w = Math.max(148, state.noteWidth || def.w);
-          const h = Math.max(280, state.noteHeight || def.h);
+          const w = Math.max(148, state.noteWidthV2 || def.w);
+          const h = Math.max(280, state.noteHeightV2 || def.h);
           postNative({ type: 'resize', width: w, height: h });
         }
         return;
@@ -3738,8 +3729,8 @@
 
     window.addEventListener('resize', () => {
       if (notesOpen && !minimized && !settingsOpen && window.innerWidth >= 148 && window.innerHeight >= 240) {
-        state.noteWidth = Math.round(window.innerWidth);
-        state.noteHeight = Math.round(window.innerHeight);
+        state.noteWidthV2 = Math.round(window.innerWidth);
+        state.noteHeightV2 = Math.round(window.innerHeight);
         saveState();
       }
     });
@@ -4331,8 +4322,8 @@
       const b = e.target.closest('.chip');
       if (!b || !b.dataset.size) return;
       state.uiSize = b.dataset.size;
-      state.noteWidth = 0;
-      state.noteHeight = 0;
+      state.noteWidthV2 = 0;
+      state.noteHeightV2 = 0;
       saveState();
       render();
     });
