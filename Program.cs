@@ -53,6 +53,7 @@ internal sealed class FloatingCatForm : Form
     private readonly System.Windows.Forms.Timer _idleTimer = new() { Interval = 5000 };
     private readonly string _posFile;
     private readonly string _notesDirFile;
+    private readonly string _notesPersistFile;
     private bool _wasIdle;
     private bool _isReady;
 
@@ -70,6 +71,7 @@ internal sealed class FloatingCatForm : Form
         Directory.CreateDirectory(dataDir);
         _posFile = Path.Combine(dataDir, "pos.txt");
         _notesDirFile = Path.Combine(dataDir, "notes_dir.txt");
+        _notesPersistFile = Path.Combine(dataDir, "notes.json");
 
         Location = LoadOrDefaultLocation(Size);
         UpdateRoundedRegion();
@@ -149,11 +151,24 @@ internal sealed class FloatingCatForm : Form
         _webView.CoreWebView2.NavigationCompleted += (_, _) =>
         {
             _isReady = true;
-            var launch = IsLaunchAtLoginEnabled() ? "true" : "false";
             var folder = LoadNotesFolder();
             var folderName = string.IsNullOrEmpty(folder) ? "" : Path.GetFileName(folder.TrimEnd('\\', '/'));
-            var escaped = JsonSerializer.Serialize(folderName);
-            RunJs($"window.pawstureSyncNative && window.pawstureSyncNative({{ launchAtLogin: {launch}, notesFolderName: {escaped} }})");
+            var payload = new Dictionary<string, object?>
+            {
+                ["launchAtLogin"] = IsLaunchAtLoginEnabled(),
+                ["notesFolderName"] = folderName
+            };
+            try
+            {
+                if (File.Exists(_notesPersistFile))
+                {
+                    using var doc = JsonDocument.Parse(File.ReadAllText(_notesPersistFile));
+                    if (doc.RootElement.TryGetProperty("title", out var t)) payload["noteTitle"] = t.GetString();
+                    if (doc.RootElement.TryGetProperty("html", out var h)) payload["noteHtml"] = h.GetString();
+                }
+            }
+            catch { }
+            RunJs($"window.pawstureSyncNative && window.pawstureSyncNative({JsonSerializer.Serialize(payload)})");
         };
 
         var uiPath = Path.Combine(AppContext.BaseDirectory, "ui.html");
@@ -228,7 +243,14 @@ internal sealed class FloatingCatForm : Form
                 case "saveNote":
                     var nTitle = root.TryGetProperty("title", out var ntEl) ? ntEl.GetString() ?? "Pawsture Note" : "Pawsture Note";
                     var nHtml = root.TryGetProperty("html", out var nhEl) ? nhEl.GetString() ?? "" : "";
+                    PersistNoteToDisk(nTitle, nHtml);
                     SaveNoteFile(nTitle, nHtml);
+                    break;
+
+                case "persistNote":
+                    var pTitle = root.TryGetProperty("title", out var ptEl) ? ptEl.GetString() ?? "Study Notes" : "Study Notes";
+                    var pHtml = root.TryGetProperty("html", out var phEl) ? phEl.GetString() ?? "" : "";
+                    PersistNoteToDisk(pTitle, pHtml);
                     break;
 
                 case "setResizable":
@@ -309,6 +331,16 @@ internal sealed class FloatingCatForm : Form
     private void SaveLocation()
     {
         try { File.WriteAllText(_posFile, $"{Left},{Top}"); } catch { }
+    }
+
+    private void PersistNoteToDisk(string title, string html)
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(new Dictionary<string, string> { ["title"] = title, ["html"] = html });
+            File.WriteAllText(_notesPersistFile, json);
+        }
+        catch { }
     }
 
     private string LoadNotesFolder()

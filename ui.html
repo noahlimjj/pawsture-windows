@@ -3065,7 +3065,20 @@
       render();
     });
 
+    let noteSaveTimer = null;
+    function persistNoteSoon(immediate = false) {
+      clearTimeout(noteSaveTimer);
+      const send = () => postNative({
+        type: 'persistNote',
+        title: state.noteTitle || 'Study Notes',
+        html: state.noteHtml || ''
+      });
+      if (immediate) send();
+      else noteSaveTimer = setTimeout(send, 250);
+    }
+
     $('closeNotesBtn').addEventListener('click', () => {
+      persistNoteSoon(true);
       notesOpen = false;
       render();
     });
@@ -3073,11 +3086,13 @@
     $('noteTitleInput').addEventListener('input', (e) => {
       state.noteTitle = e.target.value;
       saveState();
+      persistNoteSoon();
     });
 
     $('noteEditor').addEventListener('input', () => {
       state.noteHtml = $('noteEditor').innerHTML;
       saveState();
+      persistNoteSoon();
     });
 
     function applyFormat(cmd) {
@@ -3085,6 +3100,7 @@
       document.execCommand(cmd, false, null);
       state.noteHtml = $('noteEditor').innerHTML;
       saveState();
+      persistNoteSoon();
     }
     $('fmtBold').addEventListener('mousedown', (e) => { e.preventDefault(); applyFormat('bold'); });
     $('fmtItalic').addEventListener('mousedown', (e) => { e.preventDefault(); applyFormat('italic'); });
@@ -3126,6 +3142,7 @@
       $('noteEditor').innerHTML = '';
       state.noteHtml = '';
       saveState();
+      persistNoteSoon(true);
       $('noteStatus').textContent = 'Cleared';
     });
 
@@ -3327,6 +3344,14 @@
       if (!info) return;
       if (typeof info.launchAtLogin === 'boolean') state.launchAtLogin = info.launchAtLogin;
       if (typeof info.notesFolderName === 'string') state.notesFolderName = info.notesFolderName;
+      if (typeof info.noteTitle === 'string' && info.noteTitle) {
+        state.noteTitle = info.noteTitle;
+        if (document.activeElement !== $('noteTitleInput')) $('noteTitleInput').value = info.noteTitle;
+      }
+      if (typeof info.noteHtml === 'string') {
+        state.noteHtml = info.noteHtml;
+        if (document.activeElement !== $('noteEditor')) $('noteEditor').innerHTML = info.noteHtml;
+      }
       saveState();
       render();
     };
