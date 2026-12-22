@@ -1034,8 +1034,7 @@
     .note-1 { animation: noteDrift 1.6s ease-in-out infinite; }
     .note-2 { animation: noteDrift 1.6s ease-in-out 0.5s infinite; }
 
-    /* ============ DEDICATED ULTRA-CLEAR EXERCISE SCENES ============ */
-    /* Hide default cat-body whenever a bespoke exercise scene is active */
+    /* ============ DEDICATED STUDIO-GRADE EXERCISE SCENES ============ */
     .cat-stage[data-mode="exercise"][data-move="chin-tuck"] .cat-body,
     .cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-body,
     .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .cat-body,
@@ -1049,66 +1048,727 @@
     .cat-stage[data-mode="exercise"][data-move="dead-hang"] .cat-body,
     .cat-stage[data-mode="exercise"][data-move="scap-retract"] .cat-body { display: none; }
 
-    /* 1. CHIN TUCKS: dramatic horizontal slide from forward -> headrest alignment with ✓ */
-    .cat-stage[data-mode="exercise"][data-move="chin-tuck"] .scene-chin-tuck { display: block; }
-    .ct-head { animation: ctSlide 3.2s cubic-bezier(0.45,0.05,0.55,0.95) infinite; }
-    .ct-arrow { animation: ctArrow 3.2s ease-in-out infinite; }
-    .ct-check { animation: ctCheck 3.2s ease-in-out infinite; }
-
-    /* 2. WALL ANGELS: crisp 2-pose W <-> Y snow-angel crossfade + slide arrows */
-    .cat-stage[data-mode="exercise"][data-move="wall-angels"] .scene-wall-angels { display: block; }
-    .wa-pose-w { animation: poseA 3.2s ease-in-out infinite; }
-    .wa-pose-y { animation: poseB 3.2s ease-in-out infinite; }
-    .wa-arrows { animation: waSlide 3.2s ease-in-out infinite; }
-
-    /* 3. SHOULDER ROLLS: dramatic lift to ears -> back -> melt far down with circular arrows */
-    .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .scene-shoulder-rolls { display: block; }
-    .sr-shoulders { animation: srOrbit 2.6s ease-in-out infinite; }
-    .sr-arrows { animation: srPulse 2.6s ease-in-out infinite; }
-
-    /* 4. CHEST OPENER: crisp 2-pose hands-front <-> wide-open chest stretch */
-    .cat-stage[data-mode="exercise"][data-move="chest-opener"] .scene-chest-opener { display: block; }
-    .co-pose-in { animation: poseA 3.4s ease-in-out infinite; }
-    .co-pose-open { animation: poseB 3.4s ease-in-out infinite; }
-
-    /* 5. SEATED CAT-COW: unmistakable 2-pose Cow (scooped belly, gaze up) <-> Cat (high arched dome, chin tucked) */
-    .cat-stage[data-mode="exercise"][data-move="cat-cow"] .scene-cat-cow { display: block; }
-    .cc-pose-cow { animation: poseA 3.6s ease-in-out infinite; }
-    .cc-pose-cat { animation: poseB 3.6s ease-in-out infinite; }
-
-    /* 6. GENTLE NECK TILT: full 24° right hold -> center -> 24° left hold with guide arcs */
-    .cat-stage[data-mode="exercise"][data-move="neck-tilt"] .scene-neck-tilt { display: block; }
-    .nt-head { animation: ntTilt 4.2s ease-in-out infinite; }
-
-    /* 7. SEATED SPINAL TWIST: 2-pose twist left <-> twist right */
-    .cat-stage[data-mode="exercise"][data-move="spinal-twist"] .scene-spinal-twist { display: block; }
-    .st-pose-l { animation: poseA 3.8s ease-in-out infinite; }
-    .st-pose-r { animation: poseB 3.8s ease-in-out infinite; }
-
-    /* 8. WRIST & FOREARM STRETCH: 2-pose fingers up <-> fingers down */
-    .cat-stage[data-mode="exercise"][data-move="wrist-stretch"] .scene-wrist-stretch { display: block; }
-    .ws-pose-up { animation: poseA 3.4s ease-in-out infinite; }
-    .ws-pose-down { animation: poseB 3.4s ease-in-out infinite; }
-
-    /* 9. OVERHEAD SIDE REACH: 2-pose arch left <-> arch right */
+    .cat-stage[data-mode="exercise"][data-move="chin-tuck"] .scene-chin-tuck,
+    .cat-stage[data-mode="exercise"][data-move="scap-retract"] .scene-scap-retract,
+    .cat-stage[data-mode="exercise"][data-move="dead-hang"] .scene-dead-hang,
+    .cat-stage[data-mode="exercise"][data-move="wall-angels"] .scene-wall-angels,
+    .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .scene-shoulder-rolls,
+    .cat-stage[data-mode="exercise"][data-move="chest-opener"] .scene-chest-opener,
+    .cat-stage[data-mode="exercise"][data-move="cat-cow"] .scene-cat-cow,
+    .cat-stage[data-mode="exercise"][data-move="neck-tilt"] .scene-neck-tilt,
+    .cat-stage[data-mode="exercise"][data-move="thoracic-ext"] .scene-thoracic-ext,
+    .cat-stage[data-mode="exercise"][data-move="spinal-twist"] .scene-spinal-twist,
+    .cat-stage[data-mode="exercise"][data-move="wrist-stretch"] .scene-wrist-stretch,
     .cat-stage[data-mode="exercise"][data-move="side-reach"] .scene-side-reach { display: block; }
-    .sreach-pose-l { animation: poseA 3.8s ease-in-out infinite; }
-    .sreach-pose-r { animation: poseB 3.8s ease-in-out infinite; }
 
-    /* 10. CHAIR BACK EXTENSION: 2-pose upright <-> open chest arch back */
+    /* === STUDIO-GRADE ARTICULATED EXERCISE ANIMATIONS (BATCH A + B) === */
+/* ============ UPGRADED STUDIO-GRADE EXERCISE SCENES (1-6) ============ */
+
+/* --- 1. CHIN TUCKS (ct-) --- */
+.cat-stage[data-mode="exercise"][data-move="chin-tuck"] .scene-chin-tuck { display: block; }
+.ct-torso { transform-origin: 76px 101px; animation: ctTorso 3.8s cubic-bezier(0.45, 0.05, 0.35, 1) infinite; }
+.ct-tail { transform-origin: 92px 87px; animation: ctTail 3.8s ease-in-out infinite; }
+.ct-neck { transform-origin: 76px 56px; animation: ctNeck 3.8s cubic-bezier(0.45, 0.05, 0.35, 1) infinite; }
+.ct-head { transform-origin: 74px 44px; animation: ctHead 3.8s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.ct-ear { transform-origin: 81px 28px; animation: ctEar 3.8s ease-in-out infinite; }
+.ct-arrow { transform-origin: 26px 44px; animation: ctArrow 3.8s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.ct-glow-line { transform-origin: 98px 42px; animation: ctGlow 3.8s ease-in-out infinite; }
+.ct-check { transform-origin: 114px 34px; animation: ctCheck 3.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+
+@keyframes ctTorso {
+  0%, 14%, 100% { transform: scaleY(0.99); }
+  42%, 72% { transform: scaleY(1.032); }
+}
+@keyframes ctTail {
+  0%, 100% { transform: rotate(-3deg); }
+  45%, 70% { transform: rotate(5deg); }
+}
+@keyframes ctNeck {
+  0%, 14%, 100% { transform: translate(-4px, 1px) scaleY(0.96); }
+  42%, 72% { transform: translate(3px, -1.5px) scaleY(1.08); }
+}
+@keyframes ctHead {
+  0%, 14%, 100% { transform: translate(-9px, 1.5px) rotate(-2deg); }
+  42%, 72% { transform: translate(6.5px, -1.5px) rotate(1deg); }
+}
+@keyframes ctEar {
+  0%, 16%, 100% { transform: rotate(0deg); }
+  36% { transform: rotate(-6deg); }
+  52%, 72% { transform: rotate(2deg); }
+}
+@keyframes ctArrow {
+  0%, 12%, 100% { opacity: 0.35; transform: translateX(-4px); }
+  38%, 72% { opacity: 1; transform: translateX(5px); }
+  88% { opacity: 0.35; transform: translateX(-2px); }
+}
+@keyframes ctGlow {
+  0%, 34%, 80%, 100% { opacity: 0; }
+  44%, 70% { opacity: 0.72; }
+}
+@keyframes ctCheck {
+  0%, 36%, 80%, 100% { opacity: 0; transform: scale(0.55); }
+  46% { opacity: 1; transform: scale(1.08); }
+  52%, 70% { opacity: 1; transform: scale(1); }
+}
+
+/* --- 2. SCAPULAR RETRACTIONS (sr2-) --- */
+.cat-stage[data-mode="exercise"][data-move="scap-retract"] .scene-scap-retract { display: block; }
+.sr2-torso { transform-origin: 72px 101px; animation: sr2Torso 3.8s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.sr2-tail { transform-origin: 72px 94px; animation: sr2Tail 3.8s ease-in-out infinite; }
+.sr2-arm-l { transform-origin: 55px 65px; animation: sr2ArmL 3.8s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.sr2-arm-r { transform-origin: 89px 65px; animation: sr2ArmR 3.8s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.sr2-forearm-l { transform-origin: 43px 77px; animation: sr2ForearmL 3.8s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.sr2-forearm-r { transform-origin: 101px 77px; animation: sr2ForearmR 3.8s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.sr2-scap-l { transform-origin: 62px 73px; animation: sr2ScapL 3.8s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.sr2-scap-r { transform-origin: 82px 73px; animation: sr2ScapR 3.8s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.sr2-glow { transform-origin: 72px 73px; animation: sr2Glow 3.8s ease-in-out infinite; }
+.sr2-arrow-l { transform-origin: 31px 73px; animation: sr2ArrowL 3.8s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.sr2-arrow-r { transform-origin: 113px 73px; animation: sr2ArrowR 3.8s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.sr2-check { transform-origin: 114px 32px; animation: sr2Check 3.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+.sr2-head { transform-origin: 72px 54px; animation: sr2Head 3.8s ease-in-out infinite; }
+.sr2-ear-l { transform-origin: 60px 35px; animation: sr2EarL 3.8s ease-in-out infinite; }
+.sr2-ear-r { transform-origin: 84px 35px; animation: sr2EarR 3.8s ease-in-out infinite; }
+
+@keyframes sr2Torso {
+  0%, 14%, 100% { transform: scale(1, 1); }
+  44%, 72% { transform: scale(0.965, 1.028); }
+}
+@keyframes sr2Tail {
+  0%, 100% { transform: rotate(-4deg); }
+  46%, 70% { transform: rotate(6deg); }
+}
+@keyframes sr2ArmL {
+  0%, 14%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  44%, 72% { transform: translate(3px, 2.5px) rotate(-14deg); }
+}
+@keyframes sr2ArmR {
+  0%, 14%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  44%, 72% { transform: translate(-3px, 2.5px) rotate(14deg); }
+}
+@keyframes sr2ForearmL {
+  0%, 14%, 100% { transform: rotate(0deg); }
+  44%, 72% { transform: rotate(-24deg); }
+}
+@keyframes sr2ForearmR {
+  0%, 14%, 100% { transform: rotate(0deg); }
+  44%, 72% { transform: rotate(24deg); }
+}
+@keyframes sr2ScapL {
+  0%, 14%, 100% { transform: translate(0px, 0px) scaleY(1); }
+  44%, 72% { transform: translate(5px, 1.5px) scaleY(0.94); }
+}
+@keyframes sr2ScapR {
+  0%, 14%, 100% { transform: translate(0px, 0px) scaleY(1); }
+  44%, 72% { transform: translate(-5px, 1.5px) scaleY(0.94); }
+}
+@keyframes sr2Glow {
+  0%, 32%, 82%, 100% { opacity: 0; transform: scale(0.7); }
+  46%, 70% { opacity: 0.58; transform: scale(1.08); }
+}
+@keyframes sr2ArrowL {
+  0%, 14%, 100% { opacity: 0.35; transform: translateX(-3px); }
+  44%, 72% { opacity: 1; transform: translateX(5px); }
+}
+@keyframes sr2ArrowR {
+  0%, 14%, 100% { opacity: 0.35; transform: translateX(3px); }
+  44%, 72% { opacity: 1; transform: translateX(-5px); }
+}
+@keyframes sr2Check {
+  0%, 36%, 80%, 100% { opacity: 0; transform: scale(0.55); }
+  46% { opacity: 1; transform: scale(1.08); }
+  52%, 70% { opacity: 1; transform: scale(1); }
+}
+@keyframes sr2Head {
+  0%, 14%, 100% { transform: translateY(0px); }
+  44%, 72% { transform: translateY(-1.5px); }
+}
+@keyframes sr2EarL {
+  0%, 18%, 100% { transform: rotate(0deg); }
+  46%, 70% { transform: rotate(-4deg); }
+}
+@keyframes sr2EarR {
+  0%, 18%, 100% { transform: rotate(0deg); }
+  46%, 70% { transform: rotate(4deg); }
+}
+
+/* --- 3. DEAD HANG (dh-) --- */
+.cat-stage[data-mode="exercise"][data-move="dead-hang"] .scene-dead-hang { display: block; }
+.dh-hang { transform-origin: 72px 16px; animation: dhSway 4.2s ease-in-out infinite; }
+.dh-arm-l { transform-origin: 54px 16px; animation: dhArmStretch 4.2s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.dh-arm-r { transform-origin: 90px 16px; animation: dhArmStretch 4.2s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.dh-body-drop { transform-origin: 72px 46px; animation: dhDecompress 4.2s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.dh-glow { transform-origin: 72px 66px; animation: dhGlow 4.2s ease-in-out infinite; }
+.dh-ear-l { transform-origin: 62px 32px; animation: dhEarL 4.2s ease-in-out infinite; }
+.dh-ear-r { transform-origin: 82px 32px; animation: dhEarR 4.2s ease-in-out infinite; }
+.dh-leg-l { transform-origin: 65px 83px; animation: dhLegSwing 4.2s ease-in-out infinite; }
+.dh-leg-r { transform-origin: 79px 83px; animation: dhLegSwing 4.2s ease-in-out 0.14s infinite; }
+.dh-tail { transform-origin: 83px 80px; animation: dhTailSwing 4.2s ease-in-out infinite; }
+.dh-arrows-l { transform-origin: 26px 64px; animation: dhArrowDrop 4.2s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.dh-arrows-r { transform-origin: 118px 64px; animation: dhArrowDrop 4.2s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+
+@keyframes dhSway {
+  0%, 100% { transform: rotate(-2.8deg); }
+  50% { transform: rotate(2.8deg); }
+}
+@keyframes dhArmStretch {
+  0%, 12%, 100% { transform: scaleY(1); }
+  42%, 68% { transform: scaleY(1.12); }
+}
+@keyframes dhDecompress {
+  0%, 12%, 100% { transform: translateY(0px) scaleY(1); }
+  42%, 68% { transform: translateY(3.6px) scaleY(1.06); }
+}
+@keyframes dhGlow {
+  0%, 28%, 82%, 100% { opacity: 0; transform: scaleY(0.8); }
+  45%, 66% { opacity: 0.52; transform: scaleY(1.12); }
+}
+@keyframes dhEarL {
+  0%, 14%, 100% { transform: rotate(0deg); }
+  44%, 68% { transform: rotate(-8deg); }
+}
+@keyframes dhEarR {
+  0%, 14%, 100% { transform: rotate(0deg); }
+  44%, 68% { transform: rotate(8deg); }
+}
+@keyframes dhLegSwing {
+  0%, 100% { transform: rotate(4.5deg); }
+  50% { transform: rotate(-4.5deg); }
+}
+@keyframes dhTailSwing {
+  0%, 100% { transform: rotate(9deg); }
+  50% { transform: rotate(-9deg); }
+}
+@keyframes dhArrowDrop {
+  0%, 12%, 100% { opacity: 0.35; transform: translateY(-2px); }
+  44%, 68% { opacity: 1; transform: translateY(7px); }
+}
+
+/* --- 4. WALL ANGELS (wa-) --- */
+.cat-stage[data-mode="exercise"][data-move="wall-angels"] .scene-wall-angels { display: block; }
+.wa-torso { transform-origin: 72px 101px; animation: waTorso 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.wa-uarm-l { transform-origin: 56px 65px; animation: waUarmL 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.wa-farm-l { transform-origin: 38px 72px; animation: waFarmL 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.wa-uarm-r { transform-origin: 88px 65px; animation: waUarmR 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.wa-farm-r { transform-origin: 106px 72px; animation: waFarmR 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.wa-arrow-l { transform-origin: 18px 54px; animation: waArrowSlide 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.wa-arrow-r { transform-origin: 126px 54px; animation: waArrowSlide 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.wa-glow-l { transform-origin: 34px 31px; animation: waGlow 4.0s ease-in-out infinite; }
+.wa-glow-r { transform-origin: 110px 31px; animation: waGlow 4.0s ease-in-out infinite; }
+.wa-ear-l { transform-origin: 60px 36px; animation: waEarL 4.0s ease-in-out infinite; }
+.wa-ear-r { transform-origin: 84px 36px; animation: waEarR 4.0s ease-in-out infinite; }
+.wa-tail { transform-origin: 88px 88px; animation: waTail 4.0s ease-in-out infinite; }
+
+@keyframes waTorso {
+  0%, 14%, 100% { transform: scaleY(1); }
+  44%, 68% { transform: scaleY(1.028); }
+}
+@keyframes waUarmL {
+  0%, 14%, 100% { transform: rotate(0deg); }
+  44%, 68% { transform: rotate(74deg); }
+}
+@keyframes waFarmL {
+  0%, 14%, 100% { transform: rotate(0deg); }
+  44%, 68% { transform: rotate(-92deg); }
+}
+@keyframes waUarmR {
+  0%, 14%, 100% { transform: rotate(0deg); }
+  44%, 68% { transform: rotate(-74deg); }
+}
+@keyframes waFarmR {
+  0%, 14%, 100% { transform: rotate(0deg); }
+  44%, 68% { transform: rotate(92deg); }
+}
+@keyframes waArrowSlide {
+  0%, 14%, 100% { opacity: 0.45; transform: translateY(10px); }
+  44%, 68% { opacity: 1; transform: translateY(-18px); }
+}
+@keyframes waGlow {
+  0%, 34%, 78%, 100% { opacity: 0; transform: scale(0.6); }
+  46%, 66% { opacity: 0.65; transform: scale(1.1); }
+}
+@keyframes waEarL {
+  0%, 16%, 100% { transform: rotate(0deg); }
+  46%, 68% { transform: rotate(-4deg); }
+}
+@keyframes waEarR {
+  0%, 16%, 100% { transform: rotate(0deg); }
+  46%, 68% { transform: rotate(4deg); }
+}
+@keyframes waTail {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(6deg); }
+}
+
+/* --- 5. SHOULDER ROLLS (sr-) --- */
+.cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .scene-shoulder-rolls { display: block; }
+.sr-yoke { transform-origin: 72px 66px; animation: srYoke 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+.sr-arm-l { transform-origin: 56px 65px; animation: srArmL 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+.sr-arm-r { transform-origin: 88px 65px; animation: srArmR 3.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+.sr-orbit-l { transform-origin: 29px 63px; animation: srSpinL 3.4s linear infinite; }
+.sr-orbit-r { transform-origin: 115px 63px; animation: srSpinR 3.4s linear infinite; }
+.sr-glow { transform-origin: 72px 65px; animation: srGlow 3.4s ease-in-out infinite; }
+.sr-head { transform-origin: 72px 46px; animation: srHead 3.4s ease-in-out infinite; }
+.sr-ear-l { transform-origin: 60px 36px; animation: srEarL 3.4s ease-in-out infinite; }
+.sr-ear-r { transform-origin: 84px 36px; animation: srEarR 3.4s ease-in-out infinite; }
+.sr-tail { transform-origin: 88px 88px; animation: srTail 3.4s ease-in-out infinite; }
+
+@keyframes srYoke {
+  0%, 100% { transform: translateY(0px) scaleX(1.01); }
+  24% { transform: translateY(-6.5px) scaleX(0.98); }
+  48% { transform: translateY(-2px) scaleX(0.93); }
+  72% { transform: translateY(4px) scaleX(1.03); }
+  88% { transform: translateY(2px) scaleX(1.02); }
+}
+@keyframes srArmL {
+  0%, 100% { transform: translate(2px, 0px) rotate(-4deg); }
+  24% { transform: translate(1.5px, -9.5px) rotate(9deg); }
+  48% { transform: translate(-3.5px, -4px) rotate(13deg); }
+  72% { transform: translate(-2px, 5.5px) rotate(-5deg); }
+  88% { transform: translate(2px, 3px) rotate(-6deg); }
+}
+@keyframes srArmR {
+  0%, 100% { transform: translate(-2px, 0px) rotate(4deg); }
+  24% { transform: translate(-1.5px, -9.5px) rotate(-9deg); }
+  48% { transform: translate(3.5px, -4px) rotate(-13deg); }
+  72% { transform: translate(2px, 5.5px) rotate(5deg); }
+  88% { transform: translate(-2px, 3px) rotate(6deg); }
+}
+@keyframes srSpinL {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+@keyframes srSpinR {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes srGlow {
+  0%, 54%, 92%, 100% { opacity: 0; transform: scale(0.8); }
+  72%, 82% { opacity: 0.55; transform: scale(1.06); }
+}
+@keyframes srHead {
+  0%, 100% { transform: translateY(0px); }
+  24% { transform: translateY(1px); }
+  72% { transform: translateY(-1.2px); }
+}
+@keyframes srEarL {
+  0%, 100% { transform: rotate(0deg); }
+  24% { transform: rotate(4deg); }
+  72% { transform: rotate(-4deg); }
+}
+@keyframes srEarR {
+  0%, 100% { transform: rotate(0deg); }
+  24% { transform: rotate(-4deg); }
+  72% { transform: rotate(4deg); }
+}
+@keyframes srTail {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(6deg); }
+}
+
+/* --- 6. CHEST OPENER (co-) --- */
+.cat-stage[data-mode="exercise"][data-move="chest-opener"] .scene-chest-opener { display: block; }
+.co-torso { transform-origin: 72px 101px; animation: coTorso 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.co-uarm-l { transform-origin: 56px 66px; animation: coUarmL 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.co-farm-l { transform-origin: 40px 64px; animation: coFarmL 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.co-uarm-r { transform-origin: 88px 66px; animation: coUarmR 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.co-farm-r { transform-origin: 104px 64px; animation: coFarmR 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.co-glow { transform-origin: 72px 72px; animation: coGlow 4.0s ease-in-out infinite; }
+.co-wave-l1 { transform-origin: 17px 60px; animation: coWaveL 4.0s ease-out infinite; }
+.co-wave-l2 { transform-origin: 12px 60px; animation: coWaveL 4.0s ease-out 0.22s infinite; }
+.co-wave-r1 { transform-origin: 127px 60px; animation: coWaveR 4.0s ease-out infinite; }
+.co-wave-r2 { transform-origin: 132px 60px; animation: coWaveR 4.0s ease-out 0.22s infinite; }
+.co-head { transform-origin: 72px 54px; animation: coHead 4.0s cubic-bezier(0.42, 0.04, 0.3, 1) infinite; }
+.co-ear-l { transform-origin: 60px 36px; animation: coEarL 4.0s ease-in-out infinite; }
+.co-ear-r { transform-origin: 84px 36px; animation: coEarR 4.0s ease-in-out infinite; }
+.co-tail { transform-origin: 88px 88px; animation: coTail 4.0s ease-in-out infinite; }
+
+@keyframes coTorso {
+  0%, 14%, 100% { transform: scale(0.985, 0.99); }
+  42%, 70% { transform: scale(1.05, 1.04); }
+}
+@keyframes coUarmL {
+  0%, 14%, 100% { transform: rotate(-62deg); }
+  42%, 70% { transform: rotate(5deg); }
+}
+@keyframes coFarmL {
+  0%, 14%, 100% { transform: rotate(-108deg); }
+  42%, 70% { transform: rotate(5deg); }
+}
+@keyframes coUarmR {
+  0%, 14%, 100% { transform: rotate(62deg); }
+  42%, 70% { transform: rotate(-5deg); }
+}
+@keyframes coFarmR {
+  0%, 14%, 100% { transform: rotate(108deg); }
+  42%, 70% { transform: rotate(-5deg); }
+}
+@keyframes coGlow {
+  0%, 30%, 80%, 100% { opacity: 0; transform: scale(0.7); }
+  46%, 68% { opacity: 0.56; transform: scale(1.14); }
+}
+@keyframes coWaveL {
+  0%, 28%, 84%, 100% { opacity: 0; transform: translateX(4px) scale(0.85); }
+  44% { opacity: 0.95; transform: translateX(-1px) scale(1); }
+  74% { opacity: 0; transform: translateX(-8px) scale(1.12); }
+}
+@keyframes coWaveR {
+  0%, 28%, 84%, 100% { opacity: 0; transform: translateX(-4px) scale(0.85); }
+  44% { opacity: 0.95; transform: translateX(1px) scale(1); }
+  74% { opacity: 0; transform: translateX(8px) scale(1.12); }
+}
+@keyframes coHead {
+  0%, 14%, 100% { transform: translateY(0.5px); }
+  42%, 70% { transform: translateY(-2px); }
+}
+@keyframes coEarL {
+  0%, 16%, 100% { transform: rotate(2deg); }
+  44%, 70% { transform: rotate(-5deg); }
+}
+@keyframes coEarR {
+  0%, 16%, 100% { transform: rotate(-2deg); }
+  44%, 70% { transform: rotate(5deg); }
+}
+@keyframes coTail {
+  0%, 100% { transform: rotate(-3deg); }
+  46%, 70% { transform: rotate(7deg); }
+}
+    /* ============ 7. SEATED CAT-COW (Continuous Articulated Spine: Cow Dip <-> High Cat Arch) ============ */
+    .cat-stage[data-mode="exercise"][data-move="cat-cow"] .scene-cat-cow { display: block; }
+    .cc-front-half { transform-origin: 50px 80px; animation: ccFrontHalf 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .cc-back-half { transform-origin: 96px 80px; animation: ccBackHalf 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .cc-mid-bridge { transform-origin: 73px 78px; animation: ccMidBridge 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .cc-head { transform-origin: 48px 72px; animation: ccHead 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .cc-ear { transform-origin: 44px 52px; animation: ccEar 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .cc-tail { transform-origin: 100px 74px; animation: ccTail 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .cc-arrow-cow { transform-origin: 73px 56px; animation: ccArrowCow 4.8s ease-in-out infinite; }
+    .cc-arrow-cat { transform-origin: 73px 34px; animation: ccArrowCat 4.8s ease-in-out infinite; }
+
+    @keyframes ccFrontHalf {
+      0%, 6%, 94%, 100% { transform: rotate(0deg) translateY(0px); }
+      18%, 38% { transform: rotate(15deg) translateY(-1.5px); }
+      58%, 78% { transform: rotate(-21deg) translateY(2px); }
+    }
+    @keyframes ccBackHalf {
+      0%, 6%, 94%, 100% { transform: rotate(0deg) translateY(0px); }
+      18%, 38% { transform: rotate(-15deg) translateY(-1.5px); }
+      58%, 78% { transform: rotate(21deg) translateY(2px); }
+    }
+    @keyframes ccMidBridge {
+      0%, 6%, 94%, 100% { transform: translateY(0px) scale(1, 1); }
+      18%, 38% { transform: translateY(6px) scale(1.06, 0.9); }
+      58%, 78% { transform: translateY(-11px) scale(1.03, 1.15); }
+    }
+    @keyframes ccHead {
+      0%, 6%, 94%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      18%, 38% { transform: translate(-2px, -8px) rotate(17deg); }
+      58%, 78% { transform: translate(3px, 7px) rotate(-20deg); }
+    }
+    @keyframes ccEar {
+      0%, 8%, 96%, 100% { transform: rotate(0deg); }
+      16% { transform: rotate(-8deg); }
+      24%, 40% { transform: rotate(4deg); }
+      56% { transform: rotate(10deg); }
+      64%, 80% { transform: rotate(-6deg); }
+    }
+    @keyframes ccTail {
+      0%, 8%, 96%, 100% { transform: rotate(0deg); }
+      20%, 40% { transform: rotate(-24deg); }
+      60%, 80% { transform: rotate(46deg); }
+    }
+    @keyframes ccArrowCow {
+      0%, 10%, 46%, 100% { opacity: 0; transform: translateY(-4px); }
+      20%, 36% { opacity: 0.95; transform: translateY(3px); }
+    }
+    @keyframes ccArrowCat {
+      0%, 50%, 88%, 100% { opacity: 0; transform: translateY(4px); }
+      60%, 76% { opacity: 0.95; transform: translateY(-3px); }
+    }
+
+    /* ============ 8. GENTLE NECK TILT (26deg Right Hold -> Center -> 26deg Left Hold + Stretch Glow) ============ */
+    .cat-stage[data-mode="exercise"][data-move="neck-tilt"] .scene-neck-tilt { display: block; }
+    .nt-torso { transform-origin: 72px 101px; animation: ntBreathe 5.4s ease-in-out infinite; }
+    .nt-tail { transform-origin: 88px 86px; animation: ntTailSway 5.4s ease-in-out infinite; }
+    .nt-arm-l { transform-origin: 55px 66px; animation: ntArmL 5.4s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .nt-arm-r { transform-origin: 89px 66px; animation: ntArmR 5.4s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .nt-head { transform-origin: 72px 58px; animation: ntHeadTilt 5.4s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .nt-ear-l { transform-origin: 60px 36px; animation: ntEarLag 5.4s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .nt-ear-r { transform-origin: 84px 36px; animation: ntEarLag 5.4s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .nt-glow-l { transform-origin: 50px 52px; animation: ntGlowL 5.4s ease-in-out infinite; }
+    .nt-glow-r { transform-origin: 94px 52px; animation: ntGlowR 5.4s ease-in-out infinite; }
+
+    @keyframes ntBreathe {
+      0%, 50%, 100% { transform: scaleY(1); }
+      25%, 75% { transform: scaleY(1.022); }
+    }
+    @keyframes ntTailSway {
+      0%, 50%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(7deg); }
+      75% { transform: rotate(-6deg); }
+    }
+    @keyframes ntArmL {
+      0%, 6%, 44%, 56%, 94%, 100% { transform: translateY(0px); }
+      16%, 35% { transform: translateY(1.8px); }
+    }
+    @keyframes ntArmR {
+      0%, 6%, 44%, 56%, 94%, 100% { transform: translateY(0px); }
+      65%, 84% { transform: translateY(1.8px); }
+    }
+    @keyframes ntHeadTilt {
+      0%, 6%, 46%, 54%, 94%, 100% { transform: rotate(0deg); }
+      16%, 35% { transform: rotate(26deg); }
+      65%, 84% { transform: rotate(-26deg); }
+    }
+    @keyframes ntEarLag {
+      0%, 8%, 48%, 56%, 96%, 100% { transform: rotate(0deg); }
+      14% { transform: rotate(-7deg); }
+      22%, 37% { transform: rotate(4deg); }
+      63% { transform: rotate(7deg); }
+      71%, 86% { transform: rotate(-4deg); }
+    }
+    @keyframes ntGlowL {
+      0%, 10%, 44%, 100% { opacity: 0; transform: scale(0.92); }
+      20%, 34% { opacity: 1; transform: scale(1.04); }
+    }
+    @keyframes ntGlowR {
+      0%, 58%, 92%, 100% { opacity: 0; transform: scale(0.92); }
+      68%, 82% { opacity: 1; transform: scale(1.04); }
+    }
+
+    /* ============ 9. CHAIR BACK EXTENSION (Smooth Thoracic Hinge Over Chair Back) ============ */
     .cat-stage[data-mode="exercise"][data-move="thoracic-ext"] .scene-thoracic-ext { display: block; }
-    .te-pose-start { animation: poseA 3.6s ease-in-out infinite; }
-    .te-pose-arch { animation: poseB 3.6s ease-in-out infinite; }
+    .te-tail { transform-origin: 92px 90px; animation: teTail 4.6s ease-in-out infinite; }
+    .te-upper { transform-origin: 86px 76px; animation: teUpperArch 4.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .te-head { transform-origin: 76px 54px; animation: teHeadLift 4.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .te-ear { transform-origin: 80px 28px; animation: teEarLag 4.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .te-arm { transform-origin: 77px 64px; animation: teArmOpen 4.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .te-face-rest { transform-origin: 62px 41px; animation: teFaceRest 4.6s ease-in-out infinite; }
+    .te-face-inhale { transform-origin: 62px 41px; animation: teFaceInhale 4.6s ease-in-out infinite; }
+    .te-arc-arrow { transform-origin: 62px 22px; animation: teArcArrow 4.6s ease-in-out infinite; }
+    .te-chest-rays { transform-origin: 50px 58px; animation: teChestRays 4.6s ease-in-out infinite; }
 
-    /* 11. DEAD HANG: cat hanging from pull-up bar, gently swaying & decompressing spine */
-    .cat-stage[data-mode="exercise"][data-move="dead-hang"] .scene-dead-hang { display: block; }
-    .dh-body { animation: dhSway 3.4s ease-in-out infinite; }
-    .dh-arrows { animation: dhStretch 3.4s ease-in-out infinite; }
+    @keyframes teTail {
+      0%, 14%, 88%, 100% { transform: rotate(0deg); }
+      38%, 68% { transform: rotate(12deg); }
+    }
+    @keyframes teUpperArch {
+      0%, 14%, 88%, 100% { transform: rotate(0deg) scale(1, 1); }
+      38%, 68% { transform: rotate(25deg) scale(1.03, 1.02); }
+    }
+    @keyframes teHeadLift {
+      0%, 14%, 88%, 100% { transform: rotate(0deg); }
+      40%, 68% { transform: rotate(14deg); }
+    }
+    @keyframes teEarLag {
+      0%, 16%, 90%, 100% { transform: rotate(0deg); }
+      32% { transform: rotate(-8deg); }
+      44%, 70% { transform: rotate(4deg); }
+    }
+    @keyframes teArmOpen {
+      0%, 14%, 88%, 100% { transform: rotate(0deg); }
+      38%, 68% { transform: rotate(9deg); }
+    }
+    @keyframes teFaceRest {
+      0%, 24%, 82%, 100% { opacity: 1; }
+      38%, 68% { opacity: 0; }
+    }
+    @keyframes teFaceInhale {
+      0%, 24%, 82%, 100% { opacity: 0; }
+      38%, 68% { opacity: 1; }
+    }
+    @keyframes teArcArrow {
+      0%, 12%, 88%, 100% { opacity: 0.18; transform: translate(-3px, 3px); }
+      38%, 68% { opacity: 1; transform: translate(3px, -2px); }
+    }
+    @keyframes teChestRays {
+      0%, 26%, 80%, 100% { opacity: 0; transform: scale(0.8); }
+      42%, 66% { opacity: 0.9; transform: scale(1.06); }
+    }
 
-    /* 12. SCAPULAR RETRACTIONS: 2-pose relaxed <-> shoulder blades pinched together */
-    .cat-stage[data-mode="exercise"][data-move="scap-retract"] .scene-scap-retract { display: block; }
-    .sr2-pose-rest { animation: poseA 3.4s ease-in-out infinite; }
-    .sr2-pose-pinch { animation: poseB 3.4s ease-in-out infinite; }
+    /* ============ 10. SEATED SPINAL TWIST (Continuous 2.5D Rotation Left <-> Center <-> Right) ============ */
+    .cat-stage[data-mode="exercise"][data-move="spinal-twist"] .scene-spinal-twist { display: block; }
+    .st-tail { transform-origin: 88px 88px; animation: stTail 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .st-torso { transform-origin: 72px 88px; animation: stTorso 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .st-chest-mark { transform-origin: 72px 74px; animation: stChestShift 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .st-arm-l { transform-origin: 56px 66px; animation: stArmL 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .st-arm-r { transform-origin: 88px 66px; animation: stArmR 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .st-head { transform-origin: 72px 56px; animation: stHead 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .st-face { transform-origin: 72px 45px; animation: stFaceShift 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .st-ear-l { transform-origin: 60px 36px; animation: stEarL 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .st-ear-r { transform-origin: 84px 36px; animation: stEarR 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .st-arrow-l { transform-origin: 108px 56px; animation: stArrowL 5.6s ease-in-out infinite; }
+    .st-arrow-r { transform-origin: 36px 56px; animation: stArrowR 5.6s ease-in-out infinite; }
+
+    @keyframes stTail {
+      0%, 7%, 46%, 54%, 93%, 100% { transform: rotate(0deg); }
+      18%, 36% { transform: rotate(12deg); }
+      65%, 83% { transform: rotate(-10deg); }
+    }
+    @keyframes stTorso {
+      0%, 7%, 46%, 54%, 93%, 100% { transform: rotate(0deg) scaleX(1); }
+      18%, 36% { transform: rotate(-6deg) scaleX(0.94); }
+      65%, 83% { transform: rotate(6deg) scaleX(0.94); }
+    }
+    @keyframes stChestShift {
+      0%, 7%, 46%, 54%, 93%, 100% { transform: translateX(0px); }
+      18%, 36% { transform: translateX(-6.5px); }
+      65%, 83% { transform: translateX(6.5px); }
+    }
+    @keyframes stArmL {
+      0%, 7%, 46%, 54%, 93%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      18%, 36% { transform: translate(-3px, 2px) rotate(16deg); }
+      65%, 83% { transform: translate(23px, 3px) rotate(-42deg); }
+    }
+    @keyframes stArmR {
+      0%, 7%, 46%, 54%, 93%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      18%, 36% { transform: translate(-23px, 3px) rotate(42deg); }
+      65%, 83% { transform: translate(3px, 2px) rotate(-16deg); }
+    }
+    @keyframes stHead {
+      0%, 7%, 46%, 54%, 93%, 100% { transform: translateX(0px) rotate(0deg); }
+      18%, 36% { transform: translateX(-3.5px) rotate(-6deg); }
+      65%, 83% { transform: translateX(3.5px) rotate(6deg); }
+    }
+    @keyframes stFaceShift {
+      0%, 7%, 46%, 54%, 93%, 100% { transform: translateX(0px); }
+      18%, 36% { transform: translateX(-6.8px); }
+      65%, 83% { transform: translateX(6.8px); }
+    }
+    @keyframes stEarL {
+      0%, 7%, 46%, 54%, 93%, 100% { transform: translateX(0px) rotate(0deg); }
+      18%, 36% { transform: translateX(-2px) rotate(-5deg); }
+      65%, 83% { transform: translateX(3px) rotate(4deg); }
+    }
+    @keyframes stEarR {
+      0%, 7%, 46%, 54%, 93%, 100% { transform: translateX(0px) rotate(0deg); }
+      18%, 36% { transform: translateX(-3px) rotate(-4deg); }
+      65%, 83% { transform: translateX(2px) rotate(5deg); }
+    }
+    @keyframes stArrowL {
+      0%, 10%, 44%, 100% { opacity: 0; transform: translateX(4px); }
+      20%, 35% { opacity: 0.95; transform: translateX(0px); }
+    }
+    @keyframes stArrowR {
+      0%, 56%, 90%, 100% { opacity: 0; transform: translateX(-4px); }
+      66%, 81% { opacity: 0.95; transform: translateX(0px); }
+    }
+
+    /* ============ 11. WRIST & FOREARM RESET (Articulated Wrists Flex Up <-> Flex Down) ============ */
+    .cat-stage[data-mode="exercise"][data-move="wrist-stretch"] .scene-wrist-stretch { display: block; }
+    .ws-torso { transform-origin: 72px 101px; animation: wsBreathe 4.6s ease-in-out infinite; }
+    .ws-tail { transform-origin: 88px 86px; animation: wsTail 4.6s ease-in-out infinite; }
+    .ws-eyes { transform-origin: 72px 44px; animation: wsBlink 4.6s ease-in-out infinite; }
+    .ws-forearm-l { transform-origin: 55px 72px; animation: wsForearmL 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .ws-forearm-r { transform-origin: 89px 72px; animation: wsForearmR 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .ws-paw-l { transform-origin: 31px 72px; animation: wsPawL 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .ws-paw-r { transform-origin: 113px 72px; animation: wsPawR 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .ws-arrows-up { transform-origin: 72px 58px; animation: wsArrowsUp 4.6s ease-in-out infinite; }
+    .ws-arrows-down { transform-origin: 72px 86px; animation: wsArrowsDown 4.6s ease-in-out infinite; }
+
+    @keyframes wsBreathe {
+      0%, 50%, 100% { transform: scaleY(1); }
+      25%, 75% { transform: scaleY(1.022); }
+    }
+    @keyframes wsTail {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(8deg); }
+    }
+    @keyframes wsBlink {
+      0%, 90%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+    @keyframes wsForearmL {
+      0%, 6%, 48%, 54%, 94%, 100% { transform: rotate(0deg); }
+      16%, 38% { transform: rotate(3deg); }
+      64%, 86% { transform: rotate(-3deg); }
+    }
+    @keyframes wsForearmR {
+      0%, 6%, 48%, 54%, 94%, 100% { transform: rotate(0deg); }
+      16%, 38% { transform: rotate(-3deg); }
+      64%, 86% { transform: rotate(3deg); }
+    }
+    @keyframes wsPawL {
+      0%, 6%, 48%, 54%, 94%, 100% { transform: rotate(0deg); }
+      16%, 38% { transform: rotate(78deg); }
+      64%, 86% { transform: rotate(-78deg); }
+    }
+    @keyframes wsPawR {
+      0%, 6%, 48%, 54%, 94%, 100% { transform: rotate(0deg); }
+      16%, 38% { transform: rotate(-78deg); }
+      64%, 86% { transform: rotate(78deg); }
+    }
+    @keyframes wsArrowsUp {
+      0%, 10%, 45%, 100% { opacity: 0; transform: translateY(4px); }
+      18%, 36% { opacity: 1; transform: translateY(-2px); }
+    }
+    @keyframes wsArrowsDown {
+      0%, 58%, 92%, 100% { opacity: 0; transform: translateY(-4px); }
+      66%, 84% { opacity: 1; transform: translateY(2px); }
+    }
+
+    /* ============ 12. OVERHEAD SIDE REACH (Articulated Lateral Arc + Sweeping Overhead Arm) ============ */
+    .cat-stage[data-mode="exercise"][data-move="side-reach"] .scene-side-reach { display: block; }
+    .sreach-tail { transform-origin: 88px 88px; animation: sreachTail 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .sreach-torso { transform-origin: 72px 96px; animation: sreachTorso 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .sreach-head { transform-origin: 72px 56px; animation: sreachHead 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .sreach-ear-l { transform-origin: 60px 36px; animation: sreachEarLag 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .sreach-ear-r { transform-origin: 84px 36px; animation: sreachEarLag 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .sreach-uarm-r { transform-origin: 87px 64px; animation: sreachUarmR 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .sreach-farm-r { transform-origin: 101px 76px; animation: sreachFarmR 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .sreach-uarm-l { transform-origin: 57px 64px; animation: sreachUarmL 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .sreach-farm-l { transform-origin: 43px 76px; animation: sreachFarmL 5.6s cubic-bezier(0.42, 0, 0.58, 1) infinite; }
+    .sreach-ribs-r { transform-origin: 104px 52px; animation: sreachRibsR 5.6s ease-in-out infinite; }
+    .sreach-ribs-l { transform-origin: 40px 52px; animation: sreachRibsL 5.6s ease-in-out infinite; }
+
+    @keyframes sreachTail {
+      0%, 7%, 47%, 53%, 93%, 100% { transform: rotate(0deg); }
+      19%, 37% { transform: rotate(12deg); }
+      65%, 83% { transform: rotate(-10deg); }
+    }
+    @keyframes sreachTorso {
+      0%, 7%, 47%, 53%, 93%, 100% { transform: rotate(0deg); }
+      19%, 37% { transform: rotate(-15deg); }
+      65%, 83% { transform: rotate(15deg); }
+    }
+    @keyframes sreachHead {
+      0%, 7%, 47%, 53%, 93%, 100% { transform: rotate(0deg); }
+      19%, 37% { transform: rotate(-5deg); }
+      65%, 83% { transform: rotate(5deg); }
+    }
+    @keyframes sreachEarLag {
+      0%, 9%, 49%, 55%, 95%, 100% { transform: rotate(0deg); }
+      16% { transform: rotate(6deg); }
+      24%, 39% { transform: rotate(-3deg); }
+      62% { transform: rotate(-6deg); }
+      70%, 85% { transform: rotate(3deg); }
+    }
+    @keyframes sreachUarmR {
+      0%, 7%, 47%, 53%, 93%, 100% { transform: rotate(0deg); }
+      19%, 37% { transform: rotate(-108deg); }
+      65%, 83% { transform: rotate(8deg); }
+    }
+    @keyframes sreachFarmR {
+      0%, 7%, 47%, 53%, 93%, 100% { transform: rotate(0deg); }
+      19%, 37% { transform: rotate(-114deg); }
+      65%, 83% { transform: rotate(12deg); }
+    }
+    @keyframes sreachUarmL {
+      0%, 7%, 47%, 53%, 93%, 100% { transform: rotate(0deg); }
+      19%, 37% { transform: rotate(-8deg); }
+      65%, 83% { transform: rotate(108deg); }
+    }
+    @keyframes sreachFarmL {
+      0%, 7%, 47%, 53%, 93%, 100% { transform: rotate(0deg); }
+      19%, 37% { transform: rotate(-12deg); }
+      65%, 83% { transform: rotate(114deg); }
+    }
+    @keyframes sreachRibsR {
+      0%, 11%, 45%, 100% { opacity: 0; transform: scale(0.92); }
+      21%, 36% { opacity: 0.95; transform: scale(1.03); }
+    }
+    @keyframes sreachRibsL {
+      0%, 57%, 91%, 100% { opacity: 0; transform: scale(0.92); }
+      67%, 82% { opacity: 0.95; transform: scale(1.03); }
+    }
 
     /* 13. EYE REST: slow calm blink */
     .cat-stage[data-mode="exercise"][data-move="eye-rest"] .eyes-blink { animation: slowBlink 3s ease-in-out infinite; }
@@ -1345,428 +2005,800 @@
           <circle cx="118" cy="40" r="2" fill="#cfa7a7"/>
         </g>
 
-        <!-- ===== EXERCISE 1: CHIN TUCKS (Side Profile: Forward -> Retracted to Wall Line) ===== -->
+        <!-- ===== EXERCISE 1: CHIN TUCKS (Side Profile: Smooth Horizontal Glide to Headrest) ===== -->
         <g class="scene-chin-tuck">
           <!-- Vertical headrest posture wall line -->
-          <line x1="100" y1="14" x2="100" y2="100" stroke="#d8c3c0" stroke-width="2.2" stroke-dasharray="4 3"/>
-          <!-- Green/rose checkmark when aligned! -->
+          <line x1="98" y1="14" x2="98" y2="100" stroke="#d8c3c0" stroke-width="2.2" stroke-dasharray="4 3" stroke-linecap="round"/>
+          <!-- Soft green alignment glow along headrest during hold -->
+          <line class="ct-glow-line" x1="98" y1="22" x2="98" y2="62" stroke="#5cb88a" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.45"/>
+          <!-- Crisp green checkmark when aligned -->
           <g class="ct-check">
             <circle cx="114" cy="34" r="7.5" fill="#e7f5ee" stroke="#5cb88a" stroke-width="1.8"/>
-            <path d="M110.5 34.2 L113 36.8 L117.8 31.5" stroke="#5cb88a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M110.5 34.2 L113 36.8 L117.8 31.5" stroke="#5cb88a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
-          <!-- Bold horizontal push-back arrow -->
+          <!-- Horizontal push-back guide arrow -->
           <g class="ct-arrow">
-            <path d="M16 44 H35 M29 38 L36 44 L29 50" stroke="#b88b8b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 44 H35 M29 38.5 L35.5 44 L29 49.5" stroke="#b88b8b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 40.5 L26 44 L22 47.5" stroke="#cfa7a7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
-          <!-- Tail -->
-          <path class="cat-tail" d="M92 88 C107 86 112 72 107 60" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+          <!-- Tail with follow-through -->
+          <g class="ct-tail">
+            <path d="M92 87 C106 85 112 71 107 59" stroke="#231f20" stroke-width="4.6" stroke-linecap="round"/>
+            <path d="M92 87 C106 85 112 71 107 59" stroke="var(--fur-tail)" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M100 81 L103 83 M105 73 L108 74 M106 64 L109 63" stroke="var(--stripe)" stroke-width="1.9" stroke-linecap="round"/>
+          </g>
           <!-- Upright side torso -->
-          <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-          <path d="M68 69 C62 76 60 84 62 92" stroke="#231f20" stroke-width="2.8" stroke-linecap="round"/>
-          <!-- Sliding side-profile head -->
+          <g class="ct-torso">
+            <path d="M62 61 C62 54 70 52 79 52 C88 52 94 58 94 67 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M61 68 C65 73 66 86 63 97 C60 96 58 92 59 85 Z" fill="var(--muzzle)"/>
+            <path d="M84 65 L92 66.5 M83 72 L92 73.5 M84 79 L93 80" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M68 70 C62 77 60 85 63 93" stroke="#231f20" stroke-width="2.8" stroke-linecap="round"/>
+            <ellipse cx="63.5" cy="94" rx="4.2" ry="3.2" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+          </g>
+          <!-- Subtle lengthening neck connector -->
+          <g class="ct-neck">
+            <path d="M68 58 C68 50 70 46 76 46 C82 46 84 51 84 58 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.4" stroke-linejoin="round"/>
+          </g>
+          <!-- Smoothly gliding side-profile head -->
           <g class="ct-head">
-            <path d="M74 30 L79 14 L88 27 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M77.5 27 L79.5 20 L84.5 26 Z" fill="var(--ear-in)"/>
-            <ellipse cx="72" cy="42" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M74 28 L73 33 M79 29.5 L77 34" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
-            <ellipse cx="62" cy="41" rx="2.3" ry="2.8" fill="#231f20"/>
-            <circle cx="61.2" cy="40" r="0.8" fill="#ffffff"/>
-            <circle cx="54.5" cy="44.5" r="2.1" fill="#231f20"/>
-            <path d="M56 48 Q59.5 49.8 62.5 47.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
-            <path d="M59 46 L50 45 M59 49 L51 50.5" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
+            <g class="ct-ear">
+              <path d="M75 30 L80 14 L89 27 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.7" stroke-linejoin="round"/>
+              <path d="M78.5 27 L80.5 20 L85.5 26 Z" fill="var(--ear-in)"/>
+            </g>
+            <ellipse cx="74" cy="42" rx="17.5" ry="14.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <ellipse cx="60.5" cy="47.2" rx="5.5" ry="4.2" fill="var(--muzzle)"/>
+            <path d="M75 28.5 L74 33.5 M80 30 L78 34.5 M85 33 L82 36.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="64" cy="40.5" rx="2.2" ry="2.7" fill="#231f20"/>
+            <circle cx="63.3" cy="39.5" r="0.8" fill="#ffffff"/>
+            <ellipse cx="62" cy="44.8" rx="2.5" ry="1.4" fill="#e8a49c" fill-opacity="0.55"/>
+            <circle cx="56.5" cy="44" r="2.1" fill="var(--nose)"/>
+            <path d="M58 47.6 Q61.2 49.4 64 47.2" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+            <path d="M60.5 45.8 L51.5 44.8 M60.5 48.6 L52.5 50.2" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
           </g>
         </g>
 
-        <!-- ===== EXERCISE 2: WALL ANGELS (2-Pose W <-> Y Snow Angel) ===== -->
+        <!-- ===== EXERCISE 2: SCAPULAR RETRACTIONS (Back View: Articulated Shoulder-Blade Pinch) ===== -->
+        <g class="scene-scap-retract">
+          <!-- Inward squeeze guide arrows -->
+          <g class="sr2-arrow-l">
+            <path d="M22 73 H38 M33.5 68.5 L38.5 73 L33.5 77.5" stroke="#b88b8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g class="sr2-arrow-r">
+            <path d="M122 73 H106 M110.5 68.5 L105.5 73 L110.5 77.5" stroke="#b88b8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Alignment check badge at peak squeeze -->
+          <g class="sr2-check">
+            <circle cx="114" cy="32" r="7.2" fill="#e7f5ee" stroke="#5cb88a" stroke-width="1.8"/>
+            <path d="M110.5 32.2 L113 34.8 L117.6 29.6" stroke="#5cb88a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Tail curving behind -->
+          <g class="sr2-tail">
+            <path d="M72 94 C88 97 104 91 107 78" stroke="#231f20" stroke-width="4.6" stroke-linecap="round"/>
+            <path d="M72 94 C88 97 104 91 107 78" stroke="var(--fur-tail)" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M90 94 L92 91 M99 90 L101 87 M104 84 L107 83" stroke="var(--stripe)" stroke-width="1.9" stroke-linecap="round"/>
+          </g>
+          <!-- Left articulated shoulder + elbow + paw -->
+          <g class="sr2-arm-l">
+            <path d="M55 65 L43 77" stroke="#231f20" stroke-width="3.6" stroke-linecap="round"/>
+            <g class="sr2-forearm-l">
+              <path d="M43 77 L46 89" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
+              <circle cx="46.5" cy="90" r="3.8" fill="var(--paw)" stroke="#231f20" stroke-width="2.3"/>
+            </g>
+          </g>
+          <!-- Right articulated shoulder + elbow + paw -->
+          <g class="sr2-arm-r">
+            <path d="M89 65 L101 77" stroke="#231f20" stroke-width="3.6" stroke-linecap="round"/>
+            <g class="sr2-forearm-r">
+              <path d="M101 77 L98 89" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
+              <circle cx="97.5" cy="90" r="3.8" fill="var(--paw)" stroke="#231f20" stroke-width="2.3"/>
+            </g>
+          </g>
+          <!-- Back-view torso with spine guide & animated shoulder blades -->
+          <g class="sr2-torso">
+            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M55 71 H60 M89 71 H84 M54.5 81 H60.5 M89.5 81 H83.5 M55 89 H61 M89 89 H83" stroke="var(--stripe)" stroke-width="2.1" stroke-linecap="round"/>
+            <!-- Subtle vertical spine axis -->
+            <line x1="72" y1="62" x2="72" y2="87" stroke="#231f20" stroke-width="1.4" stroke-dasharray="2.5 2.5" stroke-opacity="0.25" stroke-linecap="round"/>
+            <!-- Peak squeeze soft green glow between blades -->
+            <ellipse class="sr2-glow" cx="72" cy="73" rx="9" ry="11" fill="#5cb88a" fill-opacity="0.38"/>
+            <!-- Articulated left & right shoulder-blade contours -->
+            <path class="sr2-scap-l" d="M61 65 Q58.5 73 62 81" stroke="var(--stripe)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path class="sr2-scap-r" d="M83 65 Q85.5 73 82 81" stroke="var(--stripe)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          </g>
+          <!-- Back-of-head tabby view -->
+          <g class="sr2-head">
+            <g class="sr2-ear-l">
+              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            </g>
+            <g class="sr2-ear-r">
+              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            </g>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M64 32 L66.5 39 M72 30 L72 39.5 M80 32 L77.5 39" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M56.5 43.5 L63 45 M87.5 43.5 L81 45" stroke="var(--stripe)" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M54 46 L48 45.5 M54.5 49 L48.5 50" stroke="#231f20" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M90 46 L96 45.5 M89.5 49 L95.5 50" stroke="#231f20" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 3: DEAD HANG (Pull-Up Bar at y=16: Gentle Pendulum & Decompression) ===== -->
+        <g class="scene-dead-hang">
+          <!-- Overhead pull-up bar with subtle brackets -->
+          <path d="M22 6 V16 M122 6 V16" stroke="#c8b6b2" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="18" y1="16" x2="126" y2="16" stroke="#5c5050" stroke-width="4.4" stroke-linecap="round"/>
+          <line x1="22" y1="15" x2="122" y2="15" stroke="#857777" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.6"/>
+          <!-- Downward spine-decompression arrows -->
+          <g class="dh-arrows-l">
+            <path d="M26 48 V72 M22 67 L26 72 L30 67" stroke="#b88b8b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23 57 L26 60.5 L29 57" stroke="#cfa7a7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g class="dh-arrows-r">
+            <path d="M118 48 V72 M114 67 L118 72 L122 67" stroke="#b88b8b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M115 57 L118 60.5 L121 57" stroke="#cfa7a7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Gently swaying hanging cat anchored to bar -->
+          <g class="dh-hang">
+            <!-- Stretched arms gripping overhead bar -->
+            <path class="dh-arm-l" d="M54 16 L59 47" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
+            <path class="dh-arm-r" d="M90 16 L85 47" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
+            <!-- Paws firmly wrapped around bar -->
+            <ellipse cx="54" cy="16" rx="4.5" ry="3.3" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+            <ellipse cx="90" cy="16" rx="4.5" ry="3.3" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+            <!-- Decompressing torso + head + dangling legs & tail -->
+            <g class="dh-body-drop">
+              <!-- Dangling tail with follow-through -->
+              <g class="dh-tail">
+                <path d="M83 80 C93 84 95 94 89 101" stroke="#231f20" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M83 80 C93 84 95 94 89 101" stroke="var(--fur-tail)" stroke-width="1.9" stroke-linecap="round"/>
+              </g>
+              <!-- Dangling relaxed legs -->
+              <g class="dh-leg-l">
+                <path d="M65 83 L63 97" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+                <ellipse cx="63" cy="98.5" rx="3.4" ry="2.4" fill="var(--paw)" stroke="#231f20" stroke-width="2"/>
+              </g>
+              <g class="dh-leg-r">
+                <path d="M79 83 L81 97" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+                <ellipse cx="81" cy="98.5" rx="3.4" ry="2.4" fill="var(--paw)" stroke="#231f20" stroke-width="2"/>
+              </g>
+              <!-- Elongated relaxed torso -->
+              <path d="M58 51 C58 45 64 43 72 43 C80 43 86 45 86 51 L85 81 C85 85 81 87 77 87 L67 87 C63 87 59 85 59 81 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <ellipse cx="72" cy="67" rx="8.5" ry="12" fill="var(--muzzle)"/>
+              <!-- Soft green spine-decompression glow -->
+              <ellipse class="dh-glow" cx="72" cy="66" rx="5.5" ry="13" fill="#5cb88a" fill-opacity="0.34"/>
+              <path d="M59 57 L65 58.5 M85 57 L79 58.5 M59 65 L65 66 M85 65 L79 66 M59.5 73 L65 74 M84.5 73 L79 74" stroke="var(--stripe)" stroke-width="2.1" stroke-linecap="round"/>
+              <!-- Relaxed smiling head between arms -->
+              <g class="dh-ear-l">
+                <path d="M60 35 L56.5 21.5 L67 28.5 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M60.5 32 L59 25.5 L64.5 29.5 Z" fill="var(--ear-in)"/>
+              </g>
+              <g class="dh-ear-r">
+                <path d="M84 35 L87.5 21.5 L77 28.5 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M83.5 32 L85 25.5 L79.5 29.5 Z" fill="var(--ear-in)"/>
+              </g>
+              <ellipse cx="72" cy="39.5" rx="15.5" ry="13" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+              <ellipse cx="72" cy="44.8" rx="7.5" ry="4.8" fill="var(--muzzle)"/>
+              <path d="M67.5 28.5 L69 33 M72 27.5 L72 33 M76.5 28.5 L75 33" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
+              <path d="M63 39.5 Q66 36.2 69 39.5" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+              <path d="M75 39.5 Q78 36.2 81 39.5" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+              <ellipse cx="62" cy="42.5" rx="2.3" ry="1.2" fill="#e8a49c" fill-opacity="0.55"/>
+              <ellipse cx="82" cy="42.5" rx="2.3" ry="1.2" fill="#e8a49c" fill-opacity="0.55"/>
+              <path d="M70.6 42.4 Q72 44.2 73.4 42.4 Q72 41.6 70.6 42.4 Z" fill="var(--nose)"/>
+              <path d="M69 44.8 Q72 47.4 75 44.8" stroke="#231f20" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 4: WALL ANGELS (Front View: Articulated W -> Y Overhead Glide) ===== -->
         <g class="scene-wall-angels">
-          <!-- Vertical slide tracks -->
-          <line x1="28" y1="16" x2="28" y2="96" stroke="#eadbd9" stroke-width="2" stroke-dasharray="4 4"/>
-          <line x1="116" y1="16" x2="116" y2="96" stroke="#eadbd9" stroke-width="2" stroke-dasharray="4 4"/>
-          <g class="wa-arrows">
-            <path d="M20 56 V44 M17 48 L20 44 L23 48" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M124 56 V44 M121 48 L124 44 L127 48" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Subtle vertical wall guide tracks -->
+          <line x1="26" y1="16" x2="26" y2="96" stroke="#eadbd9" stroke-width="2.2" stroke-dasharray="4 4" stroke-linecap="round"/>
+          <line x1="118" y1="16" x2="118" y2="96" stroke="#eadbd9" stroke-width="2.2" stroke-dasharray="4 4" stroke-linecap="round"/>
+          <!-- Soft green peak-Y hold halos -->
+          <circle class="wa-glow-l" cx="34" cy="31" r="8.5" fill="#5cb88a" fill-opacity="0.32"/>
+          <circle class="wa-glow-r" cx="110" cy="31" r="8.5" fill="#5cb88a" fill-opacity="0.32"/>
+          <!-- Smoothly sliding wall-track arrows -->
+          <g class="wa-arrow-l">
+            <path d="M18 62 V46 M14.5 50.5 L18 46 L21.5 50.5" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
-          <!-- Pose A: W position (elbows bent down & out, forearms up) -->
-          <g class="wa-pose-w">
-            <path d="M56 66 L38 72 L34 49" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="34" cy="47" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.5"/>
-            <path d="M88 66 L106 72 L110 49" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="110" cy="47" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.5"/>
+          <g class="wa-arrow-r">
+            <path d="M126 62 V46 M122.5 50.5 L126 46 L129.5 50.5" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
-          <!-- Pose B: Y position (arms stretched high overhead!) -->
-          <g class="wa-pose-y">
-            <path d="M56 64 L41 44 L33 21" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="32" cy="19" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.5"/>
-            <path d="M88 64 L103 44 L111 21" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="112" cy="19" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.5"/>
+          <!-- Tail behind torso -->
+          <g class="wa-tail">
+            <path d="M88 88 C101 86 106 74 102 64" stroke="#231f20" stroke-width="4.4" stroke-linecap="round"/>
+            <path d="M88 88 C101 86 106 74 102 64" stroke="var(--fur-tail)" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <!-- Articulated Left Arm (Upper Arm -> Forearm + Paw: W <-> Y) -->
+          <g class="wa-uarm-l">
+            <path d="M56 65 L38 72" stroke="#231f20" stroke-width="3.6" stroke-linecap="round"/>
+            <g class="wa-farm-l">
+              <path d="M38 72 L34 51" stroke="#231f20" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="34" cy="49" r="4" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+            </g>
+          </g>
+          <!-- Articulated Right Arm (Upper Arm -> Forearm + Paw: W <-> Y) -->
+          <g class="wa-uarm-r">
+            <path d="M88 65 L106 72" stroke="#231f20" stroke-width="3.6" stroke-linecap="round"/>
+            <g class="wa-farm-r">
+              <path d="M106 72 L110 51" stroke="#231f20" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="110" cy="49" r="4" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+            </g>
           </g>
           <!-- Tall torso & head -->
-          <path d="M56 64 C56 57 62 55 72 55 C82 55 88 57 88 64 L90 95 C90 99 86 101 81 101 L63 101 C58 101 54 99 54 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-          <path d="M67 67 Q72 70 77 67" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
+          <g class="wa-torso">
+            <path d="M56 64 C56 57 62 55 72 55 C82 55 88 57 88 64 L90 95 C90 99 86 101 81 101 L63 101 C58 101 54 99 54 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <ellipse cx="72" cy="80" rx="9.5" ry="12.5" fill="var(--muzzle)"/>
+            <path d="M56 69 L63 70.5 M88 69 L81 70.5 M55.5 77 L62.5 78.5 M88.5 77 L81.5 78.5 M55 85 L62 86 M89 85 L82 86" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M65 66 Q72 70 79 66" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
           <g>
-            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
+            <g class="wa-ear-l">
+              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
+            </g>
+            <g class="wa-ear-r">
+              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
+            </g>
             <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="72" cy="50.2" rx="8.5" ry="5.5" fill="var(--muzzle)"/>
+            <path d="M66.5 30 L68.5 35.5 M72 29.2 L72 35.5 M77.5 30 L75.5 35.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
             <ellipse cx="65.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
             <ellipse cx="78.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
-            <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
-            <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <circle cx="64.8" cy="42.5" r="0.75" fill="#ffffff"/>
+            <circle cx="77.8" cy="42.5" r="0.75" fill="#ffffff"/>
+            <ellipse cx="60.5" cy="47.5" rx="2.5" ry="1.3" fill="#e8a49c" fill-opacity="0.5"/>
+            <ellipse cx="83.5" cy="47.5" rx="2.5" ry="1.3" fill="#e8a49c" fill-opacity="0.5"/>
+            <path d="M70.5 47 Q72 48.8 73.5 47 Q72 46.2 70.5 47 Z" fill="var(--nose)"/>
+            <path d="M68.8 49.4 Q72 52 75.2 49.4" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+            <path d="M55 46 L48 45 M55 49 L48 50" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M89 46 L96 45 M89 49 L96 50" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
           </g>
         </g>
 
-        <!-- ===== EXERCISE 3: SHOULDER ROLLS (Circular Lift -> Back -> Melt Down) ===== -->
+        <!-- ===== EXERCISE 5: SHOULDER ROLLS (Front View: Smooth 360° Circular Orbit) ===== -->
         <g class="scene-shoulder-rolls">
-          <!-- Circular roll arrows -->
-          <g class="sr-arrows">
-            <path d="M36 59 A11 11 0 1 1 46 69" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-            <path d="M33 56 L36 61 L40 57" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M108 59 A11 11 0 1 0 98 69" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-            <path d="M111 56 L108 61 L104 57" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Rotating 360° circular flow arrows -->
+          <g class="sr-orbit-l">
+            <path d="M29 53 A10 10 0 1 0 38.5 66" stroke="#b88b8b" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+            <path d="M26 50.5 L29.5 53 L26.5 56.5" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
-          <!-- Animated shoulders + arms -->
-          <g class="sr-shoulders">
-            <path d="M55 64 C44 65 40 76 43 85" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="43" cy="86" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
-            <path d="M89 64 C100 65 104 76 101 85" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="101" cy="86" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
-            <path d="M54 64 C54 57 62 55 72 55 C82 55 90 57 90 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M67 68 Q72 71 77 68" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
+          <g class="sr-orbit-r">
+            <path d="M115 53 A10 10 0 1 1 105.5 66" stroke="#b88b8b" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+            <path d="M118 50.5 L114.5 53 L117.5 56.5" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
-          <!-- Steady head -->
-          <g>
-            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
+          <!-- Tail -->
+          <g class="sr-tail">
+            <path d="M88 88 C101 86 106 74 102 64" stroke="#231f20" stroke-width="4.4" stroke-linecap="round"/>
+            <path d="M88 88 C101 86 106 74 102 64" stroke="var(--fur-tail)" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <!-- Soft green melt-down release glow -->
+          <ellipse class="sr-glow" cx="72" cy="65" rx="22" ry="11" fill="#5cb88a" fill-opacity="0.28"/>
+          <!-- Orbiting Left & Right Shoulders + Arms -->
+          <g class="sr-arm-l">
+            <path d="M56 65 C45 66 41 76 44 85" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
+            <circle cx="44" cy="86" r="3.9" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+          </g>
+          <g class="sr-arm-r">
+            <path d="M88 65 C99 66 103 76 100 85" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
+            <circle cx="100" cy="86" r="3.9" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+          </g>
+          <!-- Grounded lower torso -->
+          <path d="M54 66 C54 59 62 57 72 57 C82 57 90 59 90 66 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <ellipse cx="72" cy="81" rx="9.5" ry="12" fill="var(--muzzle)"/>
+          <path d="M54.5 72 L62 73.5 M89.5 72 L82 73.5 M54 80 L61.5 81.5 M90 80 L82.5 81.5 M54.5 88 L61 89 M89.5 88 L83 89" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Articulated upper shoulder yoke shrugging & melting -->
+          <g class="sr-yoke">
+            <path d="M54 66 C54 57 62 54.5 72 54.5 C82 54.5 90 57 90 66" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M64 66 Q72 70 80 66" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+          <!-- Steady relaxed head -->
+          <g class="sr-head">
+            <g class="sr-ear-l">
+              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
+            </g>
+            <g class="sr-ear-r">
+              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
+            </g>
             <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="72" cy="50.2" rx="8.5" ry="5.5" fill="var(--muzzle)"/>
+            <path d="M66.5 30 L68.5 35.5 M72 29.2 L72 35.5 M77.5 30 L75.5 35.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
             <ellipse cx="65.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
             <ellipse cx="78.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
-            <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
-            <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <circle cx="64.8" cy="42.5" r="0.75" fill="#ffffff"/>
+            <circle cx="77.8" cy="42.5" r="0.75" fill="#ffffff"/>
+            <ellipse cx="60.5" cy="47.5" rx="2.5" ry="1.3" fill="#e8a49c" fill-opacity="0.5"/>
+            <ellipse cx="83.5" cy="47.5" rx="2.5" ry="1.3" fill="#e8a49c" fill-opacity="0.5"/>
+            <path d="M70.5 47 Q72 48.8 73.5 47 Q72 46.2 70.5 47 Z" fill="var(--nose)"/>
+            <path d="M68.8 49.4 Q72 52 75.2 49.4" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+            <path d="M55 46 L48 45 M55 49 L48 50" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M89 46 L96 45 M89 49 L96 50" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
           </g>
         </g>
 
-        <!-- ===== EXERCISE 4: CHEST OPENER (2-Pose Relaxed <-> Wide Open Arms) ===== -->
+        <!-- ===== EXERCISE 6: CHEST OPENER (Front View: Smooth Articulated Wingspan & Breath Waves) ===== -->
         <g class="scene-chest-opener">
-          <!-- Torso & head -->
-          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-          <!-- Pose A: Arms relaxed in front -->
-          <g class="co-pose-in">
-            <path d="M55 68 C52 76 58 82 66 82" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M89 68 C92 76 86 82 78 82" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="67" cy="82" r="3.6" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
-            <circle cx="77" cy="82" r="3.6" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
+          <!-- Outward breath arc waves -->
+          <path class="co-wave-l1" d="M18 50 Q12.5 60 18 70" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <path class="co-wave-l2" d="M13 53 Q8.5 60 13 67" stroke="#cfa7a7" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <path class="co-wave-r1" d="M126 50 Q131.5 60 126 70" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <path class="co-wave-r2" d="M131 53 Q135.5 60 131 67" stroke="#cfa7a7" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <!-- Tail -->
+          <g class="co-tail">
+            <path d="M88 88 C101 86 106 74 102 64" stroke="#231f20" stroke-width="4.4" stroke-linecap="round"/>
+            <path d="M88 88 C101 86 106 74 102 64" stroke="var(--fur-tail)" stroke-width="2" stroke-linecap="round"/>
           </g>
-          <!-- Pose B: Arms flung WIDE open + outward arrows! -->
-          <g class="co-pose-open">
-            <path d="M55 66 L26 60" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
-            <circle cx="24" cy="59.5" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
-            <path d="M89 66 L118 60" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
-            <circle cx="120" cy="59.5" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
-            <path d="M17 50 Q12 60 17 70" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M127 50 Q132 60 127 70" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Inhale-expanding torso -->
+          <g class="co-torso">
+            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <ellipse cx="72" cy="80" rx="10" ry="12.5" fill="var(--muzzle)"/>
+            <!-- Soft green heart/chest expansion glow on inhale hold -->
+            <ellipse class="co-glow" cx="72" cy="72" rx="11" ry="9" fill="#5cb88a" fill-opacity="0.34"/>
+            <path d="M55.5 69 L63 70.5 M88.5 69 L81 70.5 M55 77 L62.5 78.5 M89 77 L81.5 78.5 M55 85 L62 86 M89 85 L82 86" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M64 66 Q72 70 80 66" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round" fill="none"/>
           </g>
-          <g>
-            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
+          <!-- Articulated Left Arm sweeping smoothly from front -> wide wingspan -->
+          <g class="co-uarm-l">
+            <path d="M56 66 L40 64" stroke="#231f20" stroke-width="3.6" stroke-linecap="round"/>
+            <g class="co-farm-l">
+              <path d="M40 64 L24 59" stroke="#231f20" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="23" cy="59" r="4" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+            </g>
+          </g>
+          <!-- Articulated Right Arm sweeping smoothly from front -> wide wingspan -->
+          <g class="co-uarm-r">
+            <path d="M88 66 L104 64" stroke="#231f20" stroke-width="3.6" stroke-linecap="round"/>
+            <g class="co-farm-r">
+              <path d="M104 64 L120 59" stroke="#231f20" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="121" cy="59" r="4" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+            </g>
+          </g>
+          <!-- Blissful inhale head -->
+          <g class="co-head">
+            <g class="co-ear-l">
+              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
+            </g>
+            <g class="co-ear-r">
+              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
+            </g>
             <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="72" cy="50.2" rx="8.5" ry="5.5" fill="var(--muzzle)"/>
+            <path d="M66.5 30 L68.5 35.5 M72 29.2 L72 35.5 M77.5 30 L75.5 35.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
             <path d="M62 44 Q65.5 40 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
             <path d="M75 44 Q78.5 40 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-            <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
-            <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <ellipse cx="60.5" cy="47.5" rx="2.7" ry="1.4" fill="#e89a92" fill-opacity="0.65"/>
+            <ellipse cx="83.5" cy="47.5" rx="2.7" ry="1.4" fill="#e89a92" fill-opacity="0.65"/>
+            <path d="M70.5 47 Q72 48.8 73.5 47 Q72 46.2 70.5 47 Z" fill="var(--nose)"/>
+            <path d="M68.8 49.4 Q72 52 75.2 49.4" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+            <path d="M55 46 L48 45 M55 49 L48 50" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M89 46 L96 45 M89 49 L96 50" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
           </g>
         </g>
 
-        <!-- ===== EXERCISE 5: SEATED CAT-COW (2-Pose Cow Dip <-> High Cat Arch) ===== -->
+        <!-- ===== EXERCISE 7: SEATED CAT-COW (Continuous Articulated Spine: Cow Dip <-> High Cat Arch) ===== -->
         <g class="scene-cat-cow">
-          <!-- Pose A: COW (belly dips low, chest lifts forward, head looks up!) -->
-          <g class="cc-pose-cow">
-            <path d="M98 76 L100 98 C100 100 103 100 106 99" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <path d="M107 75 L109 98 C109 100 112 100 115 99" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <path d="M109 64 C121 56 123 36 112 30" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <!-- Scooped down spine (Cow) -->
-            <path d="M46 72 C58 80 78 82 94 68 C104 62 112 67 110 79 C108 89 92 94 74 93 C58 92 48 92 42 86 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M74 79 L73 86 M81 78 L80 85" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
-            <!-- Front paws planted -->
-            <path d="M48 84 L26 98 C23 99 24 101 28 101 L52 95" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Head lifted UP -->
-            <g transform="translate(0,-6) rotate(8 44 64)">
-              <path d="M36 57 L34 44 L45 51 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-              <path d="M47 53 L54 43 L57 55 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-              <ellipse cx="44" cy="65" rx="14.5" ry="12" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-              <circle cx="38.5" cy="63.5" r="2" fill="#231f20"/>
-              <circle cx="48.5" cy="64.5" r="2" fill="#231f20"/>
-              <path d="M42 68 Q43.5 70 45 68 Z" fill="#231f20"/>
-              <path d="M40.5 70.5 Q43.5 73 46.5 70.5" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" fill="none"/>
-            </g>
-            <!-- Down-arch cue arrow -->
-            <path d="M76 58 V70 M72 66 L76 70 L80 66" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Breathing directional cues -->
+          <g class="cc-arrow-cow">
+            <path d="M73 47 V61 M69 57 L73 61 L77 57" stroke="#b88b8b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g class="cc-arrow-cat">
+            <path d="M73 41 V27 M69 31 L73 27 L77 31" stroke="#b88b8b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
 
-          <!-- Pose B: CAT (spine domes HIGH up, head tucks down!) -->
-          <g class="cc-pose-cat">
-            <path d="M98 76 L100 98 C100 100 103 100 106 99" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <path d="M107 75 L109 98 C109 100 112 100 115 99" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <path d="M109 70 C119 74 120 86 114 93" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <!-- High domed arched spine (Cat!) -->
-            <path d="M46 78 C54 44 86 38 106 60 C112 68 112 78 106 84 C94 84 82 78 72 78 C60 78 52 86 44 88 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M72 47 L71 55 M79 47 L78 55" stroke="var(--stripe)" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M48 84 L30 98 C27 99 28 101 32 101 L52 95" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Head tucked DOWN -->
-            <g transform="translate(2,8) rotate(-14 44 74)">
-              <path d="M36 62 L34 49 L45 56 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-              <path d="M47 58 L54 48 L57 60 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-              <ellipse cx="44" cy="70" rx="14.5" ry="12" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-              <circle cx="38.5" cy="70.5" r="2" fill="#231f20"/>
-              <circle cx="48.5" cy="71.5" r="2" fill="#231f20"/>
-              <path d="M42 74 Q43.5 76 45 74 Z" fill="#231f20"/>
+          <!-- Articulated two-tone tail -->
+          <g class="cc-tail">
+            <path d="M100 74 C113 70 118 54 111 43" stroke="#231f20" stroke-width="4.8" stroke-linecap="round" fill="none"/>
+            <path d="M100 74 C113 70 118 54 111 43" stroke="var(--fur-tail)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M108 67 L111 69 M113 58 L116 59 M113 50 L116 49" stroke="var(--stripe)" stroke-width="1.9" stroke-linecap="round"/>
+          </g>
+
+          <!-- Grounded hind legs -->
+          <path d="M95 82 L97 99 C97 101 100 101 103 100" stroke="#231f20" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M103 80 L105 99 C105 101 108 101 111 100" stroke="#231f20" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <ellipse cx="100" cy="100" rx="4" ry="2.4" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+          <ellipse cx="108" cy="100" rx="4" ry="2.4" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+
+          <!-- Grounded front legs -->
+          <path d="M46 82 L41 99" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M52 83 L48 99" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+          <ellipse cx="40" cy="100" rx="4.2" ry="2.4" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+          <ellipse cx="47" cy="100" rx="4.2" ry="2.4" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+
+          <!-- Seamless Articulated Spine: Pass 1 (Outer Contour Stroke) -->
+          <g class="cc-back-half">
+            <path d="M104 78 C104 67 93 65 71 67 C67 67 67 89 71 89 C93 91 104 89 104 78 Z" fill="#231f20" stroke="#231f20" stroke-width="5.6" stroke-linejoin="round"/>
+          </g>
+          <g class="cc-front-half">
+            <path d="M42 78 C42 67 53 65 75 67 C79 67 79 89 75 89 C53 91 42 89 42 78 Z" fill="#231f20" stroke="#231f20" stroke-width="5.6" stroke-linejoin="round"/>
+          </g>
+          <g class="cc-mid-bridge">
+            <ellipse cx="73" cy="78" rx="16" ry="11.5" fill="#231f20" stroke="#231f20" stroke-width="5.6"/>
+          </g>
+
+          <!-- Seamless Articulated Spine: Pass 2 (Fur Fill & Stripes) -->
+          <g class="cc-back-half">
+            <path d="M104 78 C104 67 93 65 71 67 C67 67 67 89 71 89 C93 91 104 89 104 78 Z" fill="var(--fur)"/>
+          </g>
+          <g class="cc-front-half">
+            <path d="M42 78 C42 67 53 65 75 67 C79 67 79 89 75 89 C53 91 42 89 42 78 Z" fill="var(--fur)"/>
+          </g>
+          <g class="cc-mid-bridge">
+            <ellipse cx="73" cy="78" rx="16" ry="11.5" fill="var(--fur)"/>
+            <ellipse cx="73" cy="85" rx="12" ry="4" fill="var(--muzzle)"/>
+            <path d="M67 68 L66 76 M73 67.5 L72.5 76 M79 68 L79 76" stroke="var(--stripe)" stroke-width="2.3" stroke-linecap="round"/>
+          </g>
+
+          <!-- Articulated Side-Profile Head -->
+          <g class="cc-head">
+            <g class="cc-ear">
+              <path d="M42 54 L46 39 L55 51 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M45.5 52 L47 44.5 L52 50.5 Z" fill="var(--ear-in)"/>
             </g>
-            <!-- Up-arch cue arrow -->
-            <path d="M76 38 V26 M72 30 L76 26 L80 30" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="42" cy="64" rx="15.5" ry="13" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <ellipse cx="33.5" cy="68" rx="6" ry="4.5" fill="var(--muzzle)"/>
+            <path d="M41 52 L40 57 M46 53 L44.5 58" stroke="var(--stripe)" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M33 62.5 Q36 59.5 39 62.5" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <ellipse cx="38.5" cy="66.5" rx="2.6" ry="1.4" fill="#e8a49c" fill-opacity="0.55"/>
+            <circle cx="27.5" cy="65.5" r="2" fill="var(--nose)"/>
+            <path d="M29 69 Q32 71 35 68.8" stroke="#231f20" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            <path d="M31 67 L22 66 M31 70 L23 71.5" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
           </g>
         </g>
 
-        <!-- ===== EXERCISE 6: GENTLE NECK TILT (Full 24° Ear-to-Shoulder) ===== -->
+        <!-- ===== EXERCISE 8: GENTLE NECK TILT (26deg Right Hold -> Center -> 26deg Left Hold + Stretch Glow) ===== -->
         <g class="scene-neck-tilt">
-          <path d="M35 30 Q29 40 34 50" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M109 30 Q115 40 110 50" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Glowing stretch arcs on lengthening side of neck -->
+          <g class="nt-glow-l">
+            <path d="M44 37 Q37 49 44 61" stroke="#e59c9c" stroke-width="5.5" stroke-opacity="0.28" stroke-linecap="round" fill="none"/>
+            <path d="M44 37 Q37 49 44 61" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M41 58 L44.5 62 L46.5 57.5" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </g>
+          <g class="nt-glow-r">
+            <path d="M100 37 Q107 49 100 61" stroke="#e59c9c" stroke-width="5.5" stroke-opacity="0.28" stroke-linecap="round" fill="none"/>
+            <path d="M100 37 Q107 49 100 61" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M103 58 L99.5 62 L97.5 57.5" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </g>
+
+          <!-- Calm tail -->
+          <g class="nt-tail">
+            <path d="M88 86 C103 84 109 69 103 57" stroke="#231f20" stroke-width="4.8" stroke-linecap="round" fill="none"/>
+            <path d="M88 86 C103 84 109 69 103 57" stroke="var(--fur-tail)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M97 80 L100 82 M103 72 L106 73" stroke="var(--stripe)" stroke-width="1.9" stroke-linecap="round"/>
+          </g>
+
           <!-- Anchored relaxed shoulders & torso -->
-          <path d="M55 66 C45 68 41 78 44 88" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-          <path d="M89 66 C99 68 103 78 100 88" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-          <path d="M67 67 Q72 70 77 67" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
-          <!-- Tilting head -->
+          <g class="nt-torso">
+            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <ellipse cx="72" cy="80" rx="9.5" ry="12.5" fill="var(--muzzle)"/>
+            <path d="M55.5 68 L63 69.5 M55 75 L62.5 76.5 M54.5 82 L62 83 M88.5 68 L81 69.5 M89 75 L81.5 76.5 M89.5 82 L82 83" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M62 66 Q72 71 82 66" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round" fill="none"/>
+          </g>
+          <g class="nt-arm-l">
+            <path d="M55 66 C45 69 41 78 44 87" stroke="#231f20" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <circle cx="44" cy="88" r="3.6" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+          </g>
+          <g class="nt-arm-r">
+            <path d="M89 66 C99 69 103 78 100 87" stroke="#231f20" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <circle cx="100" cy="88" r="3.6" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+          </g>
+
+          <!-- Smoothly tilting head with ear follow-through -->
           <g class="nt-head">
-            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
-            <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M62 44 Q65.5 41 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-            <path d="M75 44 Q78.5 41 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-            <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
-            <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <g class="nt-ear-l">
+              <path d="M56 40 L52 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M56.5 36 L55 27.5 L62.5 32.5 Z" fill="var(--ear-in)"/>
+            </g>
+            <g class="nt-ear-r">
+              <path d="M88 40 L92 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87.5 36 L89 27.5 L81.5 32.5 Z" fill="var(--ear-in)"/>
+            </g>
+            <ellipse cx="72" cy="44.5" rx="18.5" ry="15.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <ellipse cx="72" cy="50.8" rx="9" ry="5.8" fill="var(--muzzle)"/>
+            <path d="M64 31 L67 37 L70 32.5 M72 29.8 L72 37 M80 31 L77 37 L74 32.5" stroke="var(--stripe)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M54.5 43 L60.5 44.5 M54 47.5 L60 48.2 M89.5 43 L83.5 44.5 M90 47.5 L84 48.2" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M55 46.5 L47 45 M55 50 L47 51 M89 46.5 L97 45 M89 50 L97 51" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M62 44.5 Q65.5 40.8 69 44.5" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M75 44.5 Q78.5 40.8 82 44.5" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <ellipse cx="60" cy="48.5" rx="2.8" ry="1.5" fill="#e8a49c" fill-opacity="0.6"/>
+            <ellipse cx="84" cy="48.5" rx="2.8" ry="1.5" fill="#e8a49c" fill-opacity="0.6"/>
+            <path d="M70.5 47.8 Q72 49.6 73.5 47.8 Q72 47 70.5 47.8 Z" fill="var(--nose)"/>
+            <path d="M68.5 50.2 Q70.2 52.2 72 50.4 Q73.8 52.2 75.5 50.2" stroke="#231f20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </g>
         </g>
 
-        <!-- ===== EXERCISE 7: SEATED SPINAL TWIST (Left <-> Right) ===== -->
-        <g class="scene-spinal-twist">
-          <!-- Pose A: Twist Left -->
-          <g class="st-pose-l">
-            <path d="M108 42 Q115 54 106 66 M109 62 L105 66 L103 61" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M88 67 C78 76 66 80 54 78" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="52" cy="78" r="3.6" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
-            <path d="M56 67 C46 72 44 82 47 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <g transform="translate(-5,0)">
-              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-              <ellipse cx="61.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
-              <ellipse cx="73.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
-              <path d="M66 47 Q67.5 49 69 47 Z" fill="#231f20"/>
-              <path d="M64.5 49.5 Q67.5 52 70.5 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
-            </g>
-          </g>
-          <!-- Pose B: Twist Right -->
-          <g class="st-pose-r">
-            <path d="M36 42 Q29 54 38 66 M35 62 L39 66 L41 61" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M56 67 C66 76 78 80 90 78" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="92" cy="78" r="3.6" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
-            <path d="M88 67 C98 72 100 82 97 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <g transform="translate(5,0)">
-              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-              <ellipse cx="70.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
-              <ellipse cx="82.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
-              <path d="M75 47 Q76.5 49 78 47 Z" fill="#231f20"/>
-              <path d="M73.5 49.5 Q76.5 52 79.5 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
-            </g>
-          </g>
-        </g>
-
-        <!-- ===== EXERCISE 8: WRIST & FOREARM STRETCH (Flex Up <-> Flex Down) ===== -->
-        <g class="scene-wrist-stretch">
-          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-          <!-- Pose A: Palms / Paws flexed UP -->
-          <g class="ws-pose-up">
-            <path d="M55 72 H32 L30 58" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="30" cy="56" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
-            <path d="M89 72 H112 L114 58" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="114" cy="56" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
-            <path d="M21 66 V54 M18 58 L21 54 L24 58" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M123 66 V54 M120 58 L123 54 L126 58" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-          <!-- Pose B: Palms / Paws flexed DOWN -->
-          <g class="ws-pose-down">
-            <path d="M55 72 H32 L30 86" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="30" cy="88" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
-            <path d="M89 72 H112 L114 86" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="114" cy="88" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
-            <path d="M21 76 V88 M18 84 L21 88 L24 84" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M123 76 V88 M120 84 L123 88 L126 84" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-          <g>
-            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
-            <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-            <ellipse cx="65.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
-            <ellipse cx="78.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
-            <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
-            <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
-          </g>
-        </g>
-
-        <!-- ===== EXERCISE 9: OVERHEAD SIDE REACH (Arch Left <-> Arch Right) ===== -->
-        <g class="scene-side-reach">
-          <!-- Pose A: Reach Left -->
-          <g class="sreach-pose-l">
-            <path d="M98 22 Q112 36 110 56" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-            <g transform="rotate(-12 72 95)">
-              <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M88 64 C96 42 86 20 64 16" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-              <circle cx="62" cy="16" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
-              <path d="M55 68 C48 75 48 84 52 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-              <path d="M62 44 Q65.5 40 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-              <path d="M75 44 Q78.5 40 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-              <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
-              <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
-            </g>
-          </g>
-          <!-- Pose B: Reach Right -->
-          <g class="sreach-pose-r">
-            <path d="M46 22 Q32 36 34 56" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-            <g transform="rotate(12 72 95)">
-              <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M56 64 C48 42 58 20 80 16" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-              <circle cx="82" cy="16" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
-              <path d="M89 68 C96 75 96 84 92 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-              <path d="M62 44 Q65.5 40 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-              <path d="M75 44 Q78.5 40 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-              <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
-              <path d="M69 49.5 Q72 52 75 49.5" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
-            </g>
-          </g>
-        </g>
-
-        <!-- ===== EXERCISE 10: CHAIR BACK EXTENSION (Upright <-> Gentle Arch Over Chair) ===== -->
+        <!-- ===== EXERCISE 9: CHAIR BACK EXTENSION (Smooth Thoracic Hinge Over Chair Back) ===== -->
         <g class="scene-thoracic-ext">
-          <!-- Minimalist chair back -->
-          <path d="M98 62 V101" stroke="#d8c3c0" stroke-width="4" stroke-linecap="round"/>
-          <!-- Pose A: Upright hands behind head -->
-          <g class="te-pose-start">
-            <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M74 30 L79 14 L88 27 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <ellipse cx="72" cy="42" rx="17.5" ry="14.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-            <ellipse cx="62" cy="41" rx="2.2" ry="2.7" fill="#231f20"/>
-            <circle cx="55" cy="44.5" r="2" fill="#231f20"/>
-            <path d="M76 66 L87 52 L83 39" stroke="#231f20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <!-- Upward open-chest arc arrow -->
+          <g class="te-arc-arrow">
+            <path d="M38 38 Q50 15 74 17" stroke="#b88b8b" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+            <path d="M69 13.5 L75 17 L70 21" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </g>
-          <!-- Pose B: Gently arching back & gazing up over chair! -->
-          <g class="te-pose-arch">
-            <path d="M40 28 Q52 16 68 20 M63 17 L68 20 L64 24" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <g transform="rotate(18 88 76)">
-              <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M74 30 L79 14 L88 27 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- Soft inhale chest-opening rays -->
+          <g class="te-chest-rays">
+            <path d="M46 53 L39 49 M44 60 L36 60 M47 67 L40 71" stroke="#d48f8f" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Minimalist chair back at x=98 -->
+          <line x1="54" y1="101" x2="101" y2="101" stroke="#d8c3c0" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M98 60 V101" stroke="#c9b3ae" stroke-width="4" stroke-linecap="round"/>
+          <rect x="94.5" y="62" width="6" height="15" rx="3" fill="#e9dbd6" stroke="#c9b3ae" stroke-width="1.6"/>
+
+          <!-- Tail -->
+          <g class="te-tail">
+            <path d="M92 90 C106 88 112 78 109 68" stroke="#231f20" stroke-width="4.6" stroke-linecap="round" fill="none"/>
+            <path d="M92 90 C106 88 112 78 109 68" stroke="var(--fur-tail)" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+          </g>
+
+          <!-- Seamless Spine Pass 1: Anchored Hips + Hinged Upper Torso Contour -->
+          <path d="M58 92 C58 80 65 74 77 74 C88 74 94 80 94 90 L94 96 C94 100 90 101 83 101 L63 101 C58 101 56 98 58 92 Z" fill="#231f20" stroke="#231f20" stroke-width="5.4" stroke-linejoin="round"/>
+          <g class="te-upper">
+            <path d="M61 62 C61 53 69 51 78 51 C87 51 93 57 93 66 L92 81 C92 84 87 86 77 86 C65 86 59 83 59 77 Z" fill="#231f20" stroke="#231f20" stroke-width="5.4" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Seamless Spine Pass 2: Anchored Hips Fur Fill -->
+          <path d="M58 92 C58 80 65 74 77 74 C88 74 94 80 94 90 L94 96 C94 100 90 101 83 101 L63 101 C58 101 56 98 58 92 Z" fill="var(--fur)"/>
+          <ellipse cx="63" cy="99.5" rx="5" ry="2.6" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+
+          <!-- Articulated Upper Torso + Head + Paws Behind Head -->
+          <g class="te-upper">
+            <path d="M61 62 C61 53 69 51 78 51 C87 51 93 57 93 66 L92 81 C92 84 87 86 77 86 C65 86 59 83 59 77 Z" fill="var(--fur)"/>
+            <ellipse cx="65" cy="70" rx="4.5" ry="9" fill="var(--muzzle)"/>
+            <path d="M84 60 L92 61 M84 67 L92 68 M83 74 L91 75" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+
+            <!-- Articulated Head -->
+            <g class="te-head">
+              <g class="te-ear">
+                <path d="M74 30 L79 14 L88 27 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+                <path d="M77.5 27 L79.5 20 L84.5 26 Z" fill="var(--ear-in)"/>
+              </g>
               <ellipse cx="72" cy="42" rx="17.5" ry="14.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-              <path d="M59 41 Q62 37.5 65 41" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-              <circle cx="55" cy="44.5" r="2" fill="#231f20"/>
-              <path d="M76 66 L87 52 L83 39" stroke="#231f20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <ellipse cx="62" cy="46" rx="6.5" ry="4.8" fill="var(--muzzle)"/>
+              <path d="M74 28.5 L73 33.5 M79 30 L77 34.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="55" cy="44.5" r="2" fill="var(--nose)"/>
+              <path d="M59 46 L50 45 M59 49 L51 50.5" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
+
+              <!-- Rest face -->
+              <g class="te-face-rest">
+                <ellipse cx="62" cy="41" rx="2.2" ry="2.7" fill="#231f20"/>
+                <circle cx="61.3" cy="40" r="0.75" fill="#ffffff"/>
+                <path d="M56.5 48 Q60 49.6 62.5 47.6" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+              </g>
+              <!-- Happy open-chest inhale face -->
+              <g class="te-face-inhale">
+                <path d="M58.5 41.5 Q62 37.5 65.5 41.5" stroke="#231f20" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+                <ellipse cx="64.5" cy="45.5" rx="3" ry="1.6" fill="#e89a92" fill-opacity="0.72"/>
+                <path d="M56.5 47.8 Q60 50.4 63 47.6" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
+              </g>
+            </g>
+
+            <!-- Paws cradled behind head -->
+            <g class="te-arm">
+              <path d="M77 64 L89 51 L83 38" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="82.5" cy="37.5" r="3.5" fill="var(--paw)" stroke="#231f20" stroke-width="2.3"/>
             </g>
           </g>
         </g>
 
-        <!-- ===== EXERCISE 11: DEAD HANG (Hanging from Pull-Up Bar) ===== -->
-        <g class="scene-dead-hang">
-          <!-- Pull-up bar across top -->
-          <line x1="20" y1="18" x2="124" y2="18" stroke="#5c5050" stroke-width="4.2" stroke-linecap="round"/>
-          <!-- Spine decompression downward arrows -->
-          <g class="dh-arrows">
-            <path d="M28 52 V74 M24 69 L28 74 L32 69" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M116 52 V74 M112 69 L116 74 L120 69" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- ===== EXERCISE 10: SEATED SPINAL TWIST (Continuous 2.5D Rotation Left <-> Center <-> Right) ===== -->
+        <g class="scene-spinal-twist">
+          <!-- Curved rotational flow arrows -->
+          <g class="st-arrow-l">
+            <path d="M106 42 Q117 55 106 68" stroke="#b88b8b" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+            <path d="M110 65 L105.5 68.5 L104 63" stroke="#b88b8b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </g>
-          <!-- Gently swaying hanging cat -->
-          <g class="dh-body">
-            <!-- Arms stretched straight up to the bar -->
-            <path d="M58 48 L52 19" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M86 48 L92 19" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <!-- Little paws gripping bar -->
-            <ellipse cx="52" cy="18" rx="4.2" ry="3.2" fill="var(--fur)" stroke="#231f20" stroke-width="2.2"/>
-            <ellipse cx="92" cy="18" rx="4.2" ry="3.2" fill="var(--fur)" stroke="#231f20" stroke-width="2.2"/>
-            <!-- Dangling tail & stretched legs -->
-            <path d="M84 82 C95 86 96 96 90 102" stroke="#231f20" stroke-width="2.8" stroke-linecap="round"/>
-            <path d="M64 85 L62 100" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <path d="M80 85 L82 100" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <!-- Elongated relaxed torso -->
-            <path d="M58 52 C58 46 64 44 72 44 C80 44 86 46 86 52 L85 84 C85 88 81 90 77 90 L67 90 C63 90 59 88 59 84 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M67 60 Q72 63 77 60" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
-            <!-- Relaxed smiling head between arms -->
-            <path d="M60 35 L57 22 L67 29 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-            <path d="M84 35 L87 22 L77 29 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-            <ellipse cx="72" cy="40" rx="15.5" ry="13" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M63 40 Q66 37 69 40" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
-            <path d="M75 40 Q78 37 81 40" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
-            <path d="M70.5 43 Q72 45 73.5 43 Z" fill="#231f20"/>
-            <path d="M69 45.5 Q72 48 75 45.5" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+          <g class="st-arrow-r">
+            <path d="M38 42 Q27 55 38 68" stroke="#b88b8b" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+            <path d="M34 65 L38.5 68.5 L40 63" stroke="#b88b8b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </g>
+
+          <!-- Counter-balancing tail -->
+          <g class="st-tail">
+            <path d="M88 88 C103 86 109 72 103 60" stroke="#231f20" stroke-width="4.8" stroke-linecap="round" fill="none"/>
+            <path d="M88 88 C103 86 109 72 103 60" stroke="var(--fur-tail)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M97 82 L100 84 M103 74 L106 75" stroke="var(--stripe)" stroke-width="1.9" stroke-linecap="round"/>
+          </g>
+
+          <!-- Anchored square seated hips / knees -->
+          <path d="M53 86 C53 82 60 80 72 80 C84 80 91 82 91 86 L91 96 C91 99.5 87 101 81 101 L63 101 C57 101 53 99.5 53 96 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+
+          <!-- Articulated twisting upper torso -->
+          <g class="st-torso">
+            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L90 92 C90 96 86 98 80 98 L64 98 C58 98 54 96 54 92 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- 2.5D parallax chest/belly patch -->
+            <g class="st-chest-mark">
+              <ellipse cx="72" cy="78" rx="9" ry="12" fill="var(--muzzle)"/>
+              <path d="M63 66 Q72 71 81 66" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <path d="M65 72 Q72 76 79 72" stroke="var(--stripe)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            </g>
+          </g>
+
+          <!-- Seated knee paws grounded in front -->
+          <ellipse cx="58" cy="99.5" rx="5" ry="2.5" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+          <ellipse cx="86" cy="99.5" rx="5" ry="2.5" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+
+          <!-- Articulated sweeping arms -->
+          <g class="st-arm-l">
+            <path d="M56 66 C47 71 45 79 49 86" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            <circle cx="49.5" cy="87" r="3.7" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+          </g>
+          <g class="st-arm-r">
+            <path d="M88 66 C97 71 99 79 95 86" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            <circle cx="94.5" cy="87" r="3.7" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+          </g>
+
+          <!-- Articulated 2.5D turning head -->
+          <g class="st-head">
+            <g class="st-ear-l">
+              <path d="M56 40 L52 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M56.5 36 L55 27.5 L62.5 32.5 Z" fill="var(--ear-in)"/>
+            </g>
+            <g class="st-ear-r">
+              <path d="M88 40 L92 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87.5 36 L89 27.5 L81.5 32.5 Z" fill="var(--ear-in)"/>
+            </g>
+            <ellipse cx="72" cy="44.5" rx="18.5" ry="15.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <!-- 2.5D parallax face features -->
+            <g class="st-face">
+              <ellipse cx="72" cy="50.5" rx="8.5" ry="5.5" fill="var(--muzzle)"/>
+              <path d="M66 32 L68 37 M72 30.5 L72 37 M78 32 L76 37" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+              <ellipse cx="65.5" cy="44" rx="2.1" ry="2.5" fill="#231f20"/>
+              <ellipse cx="78.5" cy="44" rx="2.1" ry="2.5" fill="#231f20"/>
+              <circle cx="64.9" cy="43.1" r="0.75" fill="#ffffff"/>
+              <circle cx="77.9" cy="43.1" r="0.75" fill="#ffffff"/>
+              <ellipse cx="60.5" cy="48" rx="2.6" ry="1.4" fill="#e8a49c" fill-opacity="0.5"/>
+              <ellipse cx="83.5" cy="48" rx="2.6" ry="1.4" fill="#e8a49c" fill-opacity="0.5"/>
+              <path d="M70.5 47.6 Q72 49.4 73.5 47.6 Q72 46.8 70.5 47.6 Z" fill="var(--nose)"/>
+              <path d="M68.5 50 Q70.2 52 72 50.2 Q73.8 52 75.5 50" stroke="#231f20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </g>
           </g>
         </g>
 
-        <!-- ===== EXERCISE 12: SCAPULAR RETRACTIONS (Shoulder Blade Squeezes) ===== -->
-        <g class="scene-scap-retract">
-          <!-- Pose A: Shoulders relaxed wide -->
-          <g class="sr2-pose-rest">
+        <!-- ===== EXERCISE 11: WRIST & FOREARM RESET (Articulated Wrists Flex Up <-> Flex Down) ===== -->
+        <g class="scene-wrist-stretch">
+          <!-- Crisp directional wrist stretch arrows -->
+          <g class="ws-arrows-up">
+            <path d="M16 67 V53 M12.5 57 L16 53 L19.5 57" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M128 67 V53 M124.5 57 L128 53 L131.5 57" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </g>
+          <g class="ws-arrows-down">
+            <path d="M16 77 V91 M12.5 87 L16 91 L19.5 87" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M128 77 V91 M124.5 87 L128 91 L131.5 87" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </g>
+
+          <!-- Calm tail -->
+          <g class="ws-tail">
+            <path d="M88 86 C103 84 109 69 103 57" stroke="#231f20" stroke-width="4.8" stroke-linecap="round" fill="none"/>
+            <path d="M88 86 C103 84 109 69 103 57" stroke="var(--fur-tail)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M97 80 L100 82 M103 72 L106 73" stroke="var(--stripe)" stroke-width="1.9" stroke-linecap="round"/>
+          </g>
+
+          <!-- Torso -->
+          <g class="ws-torso">
             <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M56 72 H63 M88 72 H81 M56 81 H64 M88 81 H80" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
-            <!-- Arms resting out slightly -->
-            <path d="M55 66 C44 70 42 82 46 89" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="46" cy="90" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
-            <path d="M89 66 C100 70 102 82 98 89" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="98" cy="90" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
-            <!-- Soft shoulder blade outlines apart -->
-            <path d="M62 66 Q60 74 63 80" stroke="#3a2e25" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 2"/>
-            <path d="M82 66 Q84 74 81 80" stroke="#3a2e25" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 2"/>
+            <ellipse cx="72" cy="80" rx="9.5" ry="12.5" fill="var(--muzzle)"/>
+            <path d="M55.5 68 L63 69.5 M55 75 L62.5 76.5 M54.5 82 L62 83 M88.5 68 L81 69.5 M89 75 L81.5 76.5 M89.5 82 L82 83" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M62 66 Q72 71 82 66" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round" fill="none"/>
           </g>
-          <!-- Pose B: Elbows back & shoulder blades squeezed INWARD! -->
-          <g class="sr2-pose-pinch">
-            <path d="M56 64 C56 57 62 55 72 55 C82 55 88 57 88 64 L90 95 C90 99 86 101 81 101 L63 101 C58 101 54 99 54 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <!-- Elbows pulled back -->
-            <path d="M56 66 L44 76 L50 86" stroke="#231f20" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M88 66 L100 76 L94 86" stroke="#231f20" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <!-- Pinched shoulder blades close to spine -->
-            <path d="M67 66 Q66 74 68 80" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M77 66 Q78 74 76 80" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
-            <!-- Bold inward squeeze arrows! -->
-            <path d="M32 73 H46 M42 69 L46 73 L42 77" stroke="#b88b8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M112 73 H98 M102 69 L98 73 L102 77" stroke="#b88b8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Alignment check -->
-            <circle cx="114" cy="34" r="7.2" fill="#e7f5ee" stroke="#5cb88a" stroke-width="1.8"/>
-            <path d="M110.5 34.2 L113 36.8 L117.6 31.6" stroke="#5cb88a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Articulated Left Forearm & Wrist -->
+          <g class="ws-forearm-l">
+            <path d="M55 72 H31" stroke="#231f20" stroke-width="5.6" stroke-linecap="round"/>
+            <path d="M55 72 H31" stroke="var(--fur)" stroke-width="2.6" stroke-linecap="round"/>
+            <g class="ws-paw-l">
+              <path d="M31 72 H20" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+              <ellipse cx="19.5" cy="72" rx="4.8" ry="3.6" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+              <path d="M16.5 70.6 L18 71.2 M16.5 73.4 L18 72.8" stroke="#231f20" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+            <circle cx="31" cy="72" r="2" fill="#e59c9c" fill-opacity="0.65"/>
           </g>
-          <!-- Head (back-of-head tabby view with M-ears & stripes!) -->
+
+          <!-- Articulated Right Forearm & Wrist -->
+          <g class="ws-forearm-r">
+            <path d="M89 72 H113" stroke="#231f20" stroke-width="5.6" stroke-linecap="round"/>
+            <path d="M89 72 H113" stroke="var(--fur)" stroke-width="2.6" stroke-linecap="round"/>
+            <g class="ws-paw-r">
+              <path d="M113 72 H124" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
+              <ellipse cx="124.5" cy="72" rx="4.8" ry="3.6" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+              <path d="M127.5 70.6 L126 71.2 M127.5 73.4 L126 72.8" stroke="#231f20" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+            <circle cx="113" cy="72" r="2" fill="#e59c9c" fill-opacity="0.65"/>
+          </g>
+
+          <!-- Steady attentive head -->
           <g>
-            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M65 32 L67 39 M72 30 L72 39 M79 32 L77 39" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M57 44 L63 45 M87 44 L81 45" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M56 40 L52 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M56.5 36 L55 27.5 L62.5 32.5 Z" fill="var(--ear-in)"/>
+            <path d="M88 40 L92 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M87.5 36 L89 27.5 L81.5 32.5 Z" fill="var(--ear-in)"/>
+            <ellipse cx="72" cy="44.5" rx="18.5" ry="15.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <ellipse cx="72" cy="50.8" rx="9" ry="5.8" fill="var(--muzzle)"/>
+            <path d="M64 31 L67 37 L70 32.5 M72 29.8 L72 37 M80 31 L77 37 L74 32.5" stroke="var(--stripe)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M54.5 43 L60.5 44.5 M54 47.5 L60 48.2 M89.5 43 L83.5 44.5 M90 47.5 L84 48.2" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M55 46.5 L47 45 M55 50 L47 51 M89 46.5 L97 45 M89 50 L97 51" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
+            <g class="ws-eyes">
+              <ellipse cx="65.5" cy="44" rx="2.1" ry="2.5" fill="#231f20"/>
+              <ellipse cx="78.5" cy="44" rx="2.1" ry="2.5" fill="#231f20"/>
+              <circle cx="64.9" cy="43.1" r="0.75" fill="#ffffff"/>
+              <circle cx="77.9" cy="43.1" r="0.75" fill="#ffffff"/>
+            </g>
+            <ellipse cx="60" cy="48.5" rx="2.8" ry="1.5" fill="#e8a49c" fill-opacity="0.5"/>
+            <ellipse cx="84" cy="48.5" rx="2.8" ry="1.5" fill="#e8a49c" fill-opacity="0.5"/>
+            <path d="M70.5 47.8 Q72 49.6 73.5 47.8 Q72 47 70.5 47.8 Z" fill="var(--nose)"/>
+            <path d="M68.5 50.2 Q70.2 52.2 72 50.4 Q73.8 52.2 75.5 50.2" stroke="#231f20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </g>
+        </g>
+
+        <!-- ===== EXERCISE 12: OVERHEAD SIDE REACH (Articulated Lateral Arc + Sweeping Overhead Arm) ===== -->
+        <g class="scene-side-reach">
+          <!-- Curved rib-stretch guide lines & flow arrows -->
+          <g class="sreach-ribs-r">
+            <path d="M96 24 Q112 42 108 68" stroke="#b88b8b" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+            <path d="M100 22 L95 23.5 L98 28" stroke="#b88b8b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M104 34 Q115 48 112 64" stroke="#e59c9c" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round" fill="none"/>
+          </g>
+          <g class="sreach-ribs-l">
+            <path d="M48 24 Q32 42 36 68" stroke="#b88b8b" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+            <path d="M44 22 L49 23.5 L46 28" stroke="#b88b8b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M40 34 Q29 48 32 64" stroke="#e59c9c" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round" fill="none"/>
+          </g>
+
+          <!-- Counter-swaying tail -->
+          <g class="sreach-tail">
+            <path d="M88 88 C103 86 109 72 103 60" stroke="#231f20" stroke-width="4.8" stroke-linecap="round" fill="none"/>
+            <path d="M88 88 C103 86 109 72 103 60" stroke="var(--fur-tail)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M97 82 L100 84 M103 74 L106 75" stroke="var(--stripe)" stroke-width="1.9" stroke-linecap="round"/>
+          </g>
+
+          <!-- Articulated arcing torso, arms & head -->
+          <g class="sreach-torso">
+            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <ellipse cx="72" cy="80" rx="9.5" ry="12.5" fill="var(--muzzle)"/>
+            <path d="M55.5 68 L63 69.5 M55 75 L62.5 76.5 M54.5 82 L62 83 M88.5 68 L81 69.5 M89 75 L81.5 76.5 M89.5 82 L82 83" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M62 66 Q72 71 82 66" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+            <!-- Articulated Left Arm (sweeps overhead when arcing right) -->
+            <g class="sreach-uarm-l">
+              <path d="M57 64 L43 76" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
+              <g class="sreach-farm-l">
+                <path d="M43 76 Q42 85 47 93" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                <circle cx="47.5" cy="94" r="3.7" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+              </g>
+            </g>
+
+            <!-- Articulated Right Arm (sweeps overhead when arcing left) -->
+            <g class="sreach-uarm-r">
+              <path d="M87 64 L101 76" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
+              <g class="sreach-farm-r">
+                <path d="M101 76 Q102 85 97 93" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                <circle cx="96.5" cy="94" r="3.7" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
+              </g>
+            </g>
+
+            <!-- Head with serene stretch expression & ear lag -->
+            <g class="sreach-head">
+              <g class="sreach-ear-l">
+                <path d="M56 40 L52 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+                <path d="M56.5 36 L55 27.5 L62.5 32.5 Z" fill="var(--ear-in)"/>
+              </g>
+              <g class="sreach-ear-r">
+                <path d="M88 40 L92 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+                <path d="M87.5 36 L89 27.5 L81.5 32.5 Z" fill="var(--ear-in)"/>
+              </g>
+              <ellipse cx="72" cy="44.5" rx="18.5" ry="15.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+              <ellipse cx="72" cy="50.8" rx="9" ry="5.8" fill="var(--muzzle)"/>
+              <path d="M64 31 L67 37 L70 32.5 M72 29.8 L72 37 M80 31 L77 37 L74 32.5" stroke="var(--stripe)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M54.5 43 L60.5 44.5 M54 47.5 L60 48.2 M89.5 43 L83.5 44.5 M90 47.5 L84 48.2" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
+              <path d="M62 44.5 Q65.5 40.5 69 44.5" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <path d="M75 44.5 Q78.5 40.5 82 44.5" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <ellipse cx="60" cy="48.5" rx="2.9" ry="1.5" fill="#e89a92" fill-opacity="0.65"/>
+              <ellipse cx="84" cy="48.5" rx="2.9" ry="1.5" fill="#e89a92" fill-opacity="0.65"/>
+              <path d="M70.5 47.8 Q72 49.6 73.5 47.8 Q72 47 70.5 47.8 Z" fill="var(--nose)"/>
+              <path d="M68.5 50.2 Q70.2 52.2 72 50.4 Q73.8 52.2 75.5 50.2" stroke="#231f20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </g>
           </g>
         </g>
 
@@ -2436,13 +3468,31 @@
       }
 
       if (existingId) {
+        let mergedHtml = htmlContent;
+        let verb = 'Synced';
+        try {
+          const er = await nativeDriveFetch(`https://www.googleapis.com/drive/v3/files/${existingId}/export?mimeType=text/html`);
+          if (er.status === 200 && er.text) {
+            const bm = er.text.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+            const oldBody = bm ? bm[1].trim() : '';
+            const tmpOld = document.createElement('div'); tmpOld.innerHTML = oldBody;
+            const tmpNew = document.createElement('div'); tmpNew.innerHTML = html;
+            const oldNorm = (tmpOld.innerText || '').replace(/\s+/g, ' ').trim();
+            const newNorm = (tmpNew.innerText || '').replace(/\s+/g, ' ').trim();
+            if (oldNorm && newNorm && !newNorm.includes(oldNorm.slice(0, Math.min(40, oldNorm.length)))) {
+              const stamp = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+              mergedHtml = `<!doctype html><html><head><meta charset="utf-8"></head><body>${oldBody}<hr><p style="color:#8a7b7b;font-size:10pt;"><i>Added ${stamp}</i></p>${html}</body></html>`;
+              verb = 'Appended to';
+            }
+          }
+        } catch {}
         const r = await nativeDriveFetch(`https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=media&fields=id&supportsAllDrives=true`, {
           method: 'PATCH',
           contentType: 'text/html; charset=UTF-8',
-          body: htmlContent
+          body: mergedHtml
         });
         if (r.status === 401) { openDriveAuthInBrowser(); return; }
-        $('noteStatus').textContent = r.json && r.json.id ? `Updated "${title}" in Drive ✓` : 'Drive update failed';
+        $('noteStatus').textContent = r.json && r.json.id ? `${verb} "${title}" in Drive ✓` : 'Drive update failed';
         return;
       }
 
