@@ -21,7 +21,10 @@ internal static class Program
 internal sealed class FloatingCatForm : Form
 {
     private const int WM_NCLBUTTONDOWN = 0xA1;
+    private const int WM_NCHITTEST = 0x84;
     private const int HTCAPTION = 0x2;
+    private const int HTLEFT = 10, HTRIGHT = 11, HTTOP = 12, HTTOPLEFT = 13, HTTOPRIGHT = 14, HTBOTTOM = 15, HTBOTTOMLEFT = 16, HTBOTTOMRIGHT = 17;
+    private bool _isResizable;
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string AppRunName = "Pawsture";
 
@@ -227,6 +230,13 @@ internal sealed class FloatingCatForm : Form
                     var nHtml = root.TryGetProperty("html", out var nhEl) ? nhEl.GetString() ?? "" : "";
                     SaveNoteFile(nTitle, nHtml);
                     break;
+
+                case "setResizable":
+                    if (root.TryGetProperty("enabled", out var resEl))
+                    {
+                        _isResizable = resEl.GetBoolean();
+                    }
+                    break;
             }
         }
         catch { }
@@ -391,6 +401,26 @@ internal sealed class FloatingCatForm : Form
     {
         if (!_isReady || _webView.CoreWebView2 == null) return;
         try { _ = _webView.CoreWebView2.ExecuteScriptAsync(script); } catch { }
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == WM_NCHITTEST && _isResizable)
+        {
+            var pt = PointToClient(Cursor.Position);
+            const int edge = 10;
+            bool left = pt.X <= edge, right = pt.X >= Width - edge;
+            bool top = pt.Y <= edge, bottom = pt.Y >= Height - edge;
+            if (top && left) { m.Result = (IntPtr)HTTOPLEFT; return; }
+            if (top && right) { m.Result = (IntPtr)HTTOPRIGHT; return; }
+            if (bottom && left) { m.Result = (IntPtr)HTBOTTOMLEFT; return; }
+            if (bottom && right) { m.Result = (IntPtr)HTBOTTOMRIGHT; return; }
+            if (left) { m.Result = (IntPtr)HTLEFT; return; }
+            if (right) { m.Result = (IntPtr)HTRIGHT; return; }
+            if (top) { m.Result = (IntPtr)HTTOP; return; }
+            if (bottom) { m.Result = (IntPtr)HTBOTTOM; return; }
+        }
+        base.WndProc(ref m);
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)

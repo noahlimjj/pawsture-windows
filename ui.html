@@ -104,15 +104,37 @@
       height: 114px;
     }
     .card.mode-notes {
-      width: 256px;
+      width: 100%;
+      height: 100vh;
+      min-width: 210px;
+      min-height: 220px;
       background: #ffffff;
-      padding: 9px 10px 10px;
+      padding: 10px 11px 10px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
     }
-    .card.mode-notes[data-size="md"] { width: 310px; padding: 10px 12px 11px; }
-    .card.mode-notes[data-size="md"] .note-editor { min-height: 172px; max-height: 250px; font-size: 12px; }
-    .card.mode-notes[data-size="lg"] { width: 368px; padding: 11px 13px 12px; }
-    .card.mode-notes[data-size="lg"] .note-editor { min-height: 228px; max-height: 320px; font-size: 13px; }
+    .card.mode-notes::after {
+      content: "";
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      width: 10px;
+      height: 10px;
+      border-right: 2px solid #d8c8c5;
+      border-bottom: 2px solid #d8c8c5;
+      border-bottom-right-radius: 3px;
+      pointer-events: none;
+    }
+    .card.mode-notes[data-size="md"] .note-editor { font-size: 12px; }
+    .card.mode-notes[data-size="lg"] .note-editor { font-size: 13px; }
     .card.mode-notes .cat-stage { display: none; }
+    .card.mode-notes .notes-panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
     .card.is-due { border-color: #d69d9d; }
 
     /* Top drag bar */
@@ -314,7 +336,6 @@
     .card.mode-settings .settings-panel { display: block; }
     .card.mode-summary .summary-panel { display: block; text-align: center; }
     .card.mode-celebrate .celebrate-panel { display: block; text-align: center; }
-    .card.mode-notes .notes-panel { display: block; }
 
     /* Side Notepad */
     .note-title-input {
@@ -348,8 +369,8 @@
     }
     .fmt-btn:hover { background: #f2e5e2; }
     .note-editor {
-      min-height: 128px;
-      max-height: 190px;
+      flex: 1;
+      min-height: 90px;
       overflow-y: auto;
       border: 1px solid #eee3e1;
       background: #fdfaf9;
@@ -2173,6 +2194,8 @@
       catName: '',
       noteTitle: 'Study Notes',
       noteHtml: '',
+      noteWidth: 0,
+      noteHeight: 0,
       notesFolderName: '',
       uiSize: 'sm',
       coat: 'milk',
@@ -2188,6 +2211,7 @@
     let state = loadState();
     let settingsOpen = false;
     let notesOpen = false;
+    let wasNotesOpen = false;
     let settingsTab = 'prefs'; // 'prefs' | 'stats'
     let summaryOpen = false;
     let celebrateOpen = false;
@@ -2359,12 +2383,39 @@
       $('guideBtn').textContent = `Stop ${guideRemaining}s`;
     }
 
+    function defaultNotesSize() {
+      if (state.uiSize === 'lg') return { w: 368, h: 410 };
+      if (state.uiSize === 'md') return { w: 310, h: 350 };
+      return { w: 264, h: 300 };
+    }
+
     function syncWindowSize() {
+      const inNotes = notesOpen && !minimized && !settingsOpen;
+      postNative({ type: 'setResizable', enabled: inNotes });
+      if (inNotes) {
+        if (!wasNotesOpen) {
+          wasNotesOpen = true;
+          const def = defaultNotesSize();
+          const w = Math.max(210, state.noteWidth || def.w);
+          const h = Math.max(220, state.noteHeight || def.h);
+          postNative({ type: 'resize', width: w, height: h });
+        }
+        return;
+      }
+      wasNotesOpen = false;
       requestAnimationFrame(() => {
         const rect = $('card').getBoundingClientRect();
         postNative({ type: 'resize', width: Math.ceil(rect.width), height: Math.ceil(rect.height) });
       });
     }
+
+    window.addEventListener('resize', () => {
+      if (notesOpen && !minimized && !settingsOpen && window.innerWidth >= 210 && window.innerHeight >= 220) {
+        state.noteWidth = Math.round(window.innerWidth);
+        state.noteHeight = Math.round(window.innerHeight);
+        saveState();
+      }
+    });
 
     function formatStudyDuration(ms) {
       const totalSec = Math.max(1, Math.floor(ms / 1000));
@@ -2946,6 +2997,8 @@
       const b = e.target.closest('.chip');
       if (!b || !b.dataset.size) return;
       state.uiSize = b.dataset.size;
+      state.noteWidth = 0;
+      state.noteHeight = 0;
       saveState();
       render();
     });
