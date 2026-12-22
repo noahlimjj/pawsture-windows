@@ -716,6 +716,62 @@
     .scene-chin-tuck,.scene-wall-angels,.scene-shoulder-rolls,.scene-chest-opener,.scene-cat-cow,.scene-neck-tilt,
     .scene-spinal-twist,.scene-wrist-stretch,.scene-side-reach,.scene-thoracic-ext,.scene-dead-hang,.scene-scap-retract { display: none; }
 
+    /* Cat Coat Color Palettes (CSS variables apply to ALL 12 exercises + main cat!) */
+    .cat-stage {
+      --fur: #ad977d;
+      --fur-tail: #9a846b;
+      --paw: #bfa98e;
+      --muzzle: #decab0;
+      --ear-in: #c8a393;
+      --stripe: #261e18;
+      --nose: #c47462;
+    }
+    .cat-stage[data-coat="milk"] {
+      --fur: #ffffff;
+      --fur-tail: #f7f0ee;
+      --paw: #ffffff;
+      --muzzle: #ffffff;
+      --ear-in: #cfa7a7;
+      --stripe: #b88b8b;
+      --nose: #231f20;
+    }
+    .cat-stage[data-coat="orange"] {
+      --fur: #e8a760;
+      --fur-tail: #d9944c;
+      --paw: #f5d8b3;
+      --muzzle: #faebd4;
+      --ear-in: #e5b2a0;
+      --stripe: #9e4f1e;
+      --nose: #d47968;
+    }
+    .cat-stage[data-coat="tuxedo"] {
+      --fur: #454144;
+      --fur-tail: #383537;
+      --paw: #f7f4f2;
+      --muzzle: #f7f4f2;
+      --ear-in: #c29b9b;
+      --stripe: #242123;
+      --nose: #d48c8c;
+    }
+    .cat-stage[data-coat="grey"] {
+      --fur: #a8b1ba;
+      --fur-tail: #949ea8;
+      --paw: #cfd6dc;
+      --muzzle: #e4e8ec;
+      --ear-in: #cca5a8;
+      --stripe: #535c66;
+      --nose: #b88388;
+    }
+    .cat-stage[data-coat="calico"] {
+      --fur: #f5eadb;
+      --fur-tail: #d9945a;
+      --paw: #ffffff;
+      --muzzle: #ffffff;
+      --ear-in: #dfb2a6;
+      --stripe: #b0653a;
+      --nose: #d4847a;
+    }
+
     /* Unlockable hats / accessories */
     .cat-stage[data-hat="sprout"] .hat-sprout,
     .cat-stage[data-hat="glasses"] .hat-glasses,
@@ -1201,14 +1257,14 @@
           <!-- Tail -->
           <path class="cat-tail" d="M92 88 C107 86 112 72 107 60" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
           <!-- Upright side torso -->
-          <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
           <path d="M68 69 C62 76 60 84 62 92" stroke="#231f20" stroke-width="2.8" stroke-linecap="round"/>
           <!-- Sliding side-profile head -->
           <g class="ct-head">
-            <path d="M74 30 L79 14 L88 27 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M77.5 27 L79.5 20 L84.5 26 Z" fill="#c8a393"/>
-            <ellipse cx="72" cy="42" rx="18" ry="15" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M74 28 L73 33 M79 29.5 L77 34" stroke="#261e18" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M74 30 L79 14 L88 27 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M77.5 27 L79.5 20 L84.5 26 Z" fill="var(--ear-in)"/>
+            <ellipse cx="72" cy="42" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M74 28 L73 33 M79 29.5 L77 34" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
             <ellipse cx="62" cy="41" rx="2.3" ry="2.8" fill="#231f20"/>
             <circle cx="61.2" cy="40" r="0.8" fill="#ffffff"/>
             <circle cx="54.5" cy="44.5" r="2.1" fill="#231f20"/>
@@ -1229,27 +1285,27 @@
           <!-- Pose A: W position (elbows bent down & out, forearms up) -->
           <g class="wa-pose-w">
             <path d="M56 66 L38 72 L34 49" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="34" cy="47" r="4" fill="#ad977d" stroke="#231f20" stroke-width="2.5"/>
+            <circle cx="34" cy="47" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.5"/>
             <path d="M88 66 L106 72 L110 49" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="110" cy="47" r="4" fill="#ad977d" stroke="#231f20" stroke-width="2.5"/>
+            <circle cx="110" cy="47" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.5"/>
           </g>
           <!-- Pose B: Y position (arms stretched high overhead!) -->
           <g class="wa-pose-y">
             <path d="M56 64 L41 44 L33 21" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="32" cy="19" r="4" fill="#ad977d" stroke="#231f20" stroke-width="2.5"/>
+            <circle cx="32" cy="19" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.5"/>
             <path d="M88 64 L103 44 L111 21" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="112" cy="19" r="4" fill="#ad977d" stroke="#231f20" stroke-width="2.5"/>
+            <circle cx="112" cy="19" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.5"/>
           </g>
           <!-- Tall torso & head -->
-          <path d="M56 64 C56 57 62 55 72 55 C82 55 88 57 88 64 L90 95 C90 99 86 101 81 101 L63 101 C58 101 54 99 54 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-          <path d="M67 67 Q72 70 77 67" stroke="#261e18" stroke-width="2" stroke-linecap="round"/>
+          <path d="M56 64 C56 57 62 55 72 55 C82 55 88 57 88 64 L90 95 C90 99 86 101 81 101 L63 101 C58 101 54 99 54 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M67 67 Q72 70 77 67" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
           <g>
-            <path d="M57 39 L53 22 L66 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="#c8a393"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="#c8a393"/>
-            <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="#261e18" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
+            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
             <ellipse cx="65.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
             <ellipse cx="78.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
             <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
@@ -1269,20 +1325,20 @@
           <!-- Animated shoulders + arms -->
           <g class="sr-shoulders">
             <path d="M55 64 C44 65 40 76 43 85" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="43" cy="86" r="3.8" fill="#ad977d" stroke="#231f20" stroke-width="2.4"/>
+            <circle cx="43" cy="86" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
             <path d="M89 64 C100 65 104 76 101 85" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="101" cy="86" r="3.8" fill="#ad977d" stroke="#231f20" stroke-width="2.4"/>
-            <path d="M54 64 C54 57 62 55 72 55 C82 55 90 57 90 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M67 68 Q72 71 77 68" stroke="#261e18" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="101" cy="86" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
+            <path d="M54 64 C54 57 62 55 72 55 C82 55 90 57 90 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M67 68 Q72 71 77 68" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
           </g>
           <!-- Steady head -->
           <g>
-            <path d="M57 39 L53 22 L66 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="#c8a393"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="#c8a393"/>
-            <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="#261e18" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
+            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
             <ellipse cx="65.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
             <ellipse cx="78.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
             <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
@@ -1293,30 +1349,30 @@
         <!-- ===== EXERCISE 4: CHEST OPENER (2-Pose Relaxed <-> Wide Open Arms) ===== -->
         <g class="scene-chest-opener">
           <!-- Torso & head -->
-          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
           <!-- Pose A: Arms relaxed in front -->
           <g class="co-pose-in">
             <path d="M55 68 C52 76 58 82 66 82" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
             <path d="M89 68 C92 76 86 82 78 82" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="67" cy="82" r="3.6" fill="#ad977d" stroke="#231f20" stroke-width="2.3"/>
-            <circle cx="77" cy="82" r="3.6" fill="#ad977d" stroke="#231f20" stroke-width="2.3"/>
+            <circle cx="67" cy="82" r="3.6" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
+            <circle cx="77" cy="82" r="3.6" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
           </g>
           <!-- Pose B: Arms flung WIDE open + outward arrows! -->
           <g class="co-pose-open">
             <path d="M55 66 L26 60" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
-            <circle cx="24" cy="59.5" r="4" fill="#ad977d" stroke="#231f20" stroke-width="2.4"/>
+            <circle cx="24" cy="59.5" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
             <path d="M89 66 L118 60" stroke="#231f20" stroke-width="3.4" stroke-linecap="round"/>
-            <circle cx="120" cy="59.5" r="4" fill="#ad977d" stroke="#231f20" stroke-width="2.4"/>
+            <circle cx="120" cy="59.5" r="4" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
             <path d="M17 50 Q12 60 17 70" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
             <path d="M127 50 Q132 60 127 70" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round"/>
           </g>
           <g>
-            <path d="M57 39 L53 22 L66 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="#c8a393"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="#c8a393"/>
-            <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="#261e18" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
+            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
             <path d="M62 44 Q65.5 40 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
             <path d="M75 44 Q78.5 40 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
             <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
@@ -1332,15 +1388,15 @@
             <path d="M107 75 L109 98 C109 100 112 100 115 99" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
             <path d="M109 64 C121 56 123 36 112 30" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
             <!-- Scooped down spine (Cow) -->
-            <path d="M46 72 C58 80 78 82 94 68 C104 62 112 67 110 79 C108 89 92 94 74 93 C58 92 48 92 42 86 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M74 79 L73 86 M81 78 L80 85" stroke="#261e18" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M46 72 C58 80 78 82 94 68 C104 62 112 67 110 79 C108 89 92 94 74 93 C58 92 48 92 42 86 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M74 79 L73 86 M81 78 L80 85" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
             <!-- Front paws planted -->
-            <path d="M48 84 L26 98 C23 99 24 101 28 101 L52 95" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M48 84 L26 98 C23 99 24 101 28 101 L52 95" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- Head lifted UP -->
             <g transform="translate(0,-6) rotate(8 44 64)">
-              <path d="M36 57 L34 44 L45 51 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-              <path d="M47 53 L54 43 L57 55 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-              <ellipse cx="44" cy="65" rx="14.5" ry="12" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
+              <path d="M36 57 L34 44 L45 51 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M47 53 L54 43 L57 55 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <ellipse cx="44" cy="65" rx="14.5" ry="12" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
               <circle cx="38.5" cy="63.5" r="2" fill="#231f20"/>
               <circle cx="48.5" cy="64.5" r="2" fill="#231f20"/>
               <path d="M42 68 Q43.5 70 45 68 Z" fill="#231f20"/>
@@ -1356,14 +1412,14 @@
             <path d="M107 75 L109 98 C109 100 112 100 115 99" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
             <path d="M109 70 C119 74 120 86 114 93" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
             <!-- High domed arched spine (Cat!) -->
-            <path d="M46 78 C54 44 86 38 106 60 C112 68 112 78 106 84 C94 84 82 78 72 78 C60 78 52 86 44 88 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M72 47 L71 55 M79 47 L78 55" stroke="#261e18" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M48 84 L30 98 C27 99 28 101 32 101 L52 95" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M46 78 C54 44 86 38 106 60 C112 68 112 78 106 84 C94 84 82 78 72 78 C60 78 52 86 44 88 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M72 47 L71 55 M79 47 L78 55" stroke="var(--stripe)" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M48 84 L30 98 C27 99 28 101 32 101 L52 95" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- Head tucked DOWN -->
             <g transform="translate(2,8) rotate(-14 44 74)">
-              <path d="M36 62 L34 49 L45 56 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-              <path d="M47 58 L54 48 L57 60 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-              <ellipse cx="44" cy="70" rx="14.5" ry="12" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
+              <path d="M36 62 L34 49 L45 56 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M47 58 L54 48 L57 60 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <ellipse cx="44" cy="70" rx="14.5" ry="12" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
               <circle cx="38.5" cy="70.5" r="2" fill="#231f20"/>
               <circle cx="48.5" cy="71.5" r="2" fill="#231f20"/>
               <path d="M42 74 Q43.5 76 45 74 Z" fill="#231f20"/>
@@ -1380,16 +1436,16 @@
           <!-- Anchored relaxed shoulders & torso -->
           <path d="M55 66 C45 68 41 78 44 88" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
           <path d="M89 66 C99 68 103 78 100 88" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-          <path d="M67 67 Q72 70 77 67" stroke="#261e18" stroke-width="2" stroke-linecap="round"/>
+          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M67 67 Q72 70 77 67" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
           <!-- Tilting head -->
           <g class="nt-head">
-            <path d="M57 39 L53 22 L66 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="#c8a393"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="#c8a393"/>
-            <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="#261e18" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
+            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M67 30 L69 35 M72 29.5 L72 35 M77 30 L75 35" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
             <path d="M62 44 Q65.5 41 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
             <path d="M75 44 Q78.5 41 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
             <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
@@ -1402,14 +1458,14 @@
           <!-- Pose A: Twist Left -->
           <g class="st-pose-l">
             <path d="M108 42 Q115 54 106 66 M109 62 L105 66 L103 61" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
             <path d="M88 67 C78 76 66 80 54 78" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="52" cy="78" r="3.6" fill="#ad977d" stroke="#231f20" stroke-width="2.3"/>
+            <circle cx="52" cy="78" r="3.6" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
             <path d="M56 67 C46 72 44 82 47 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
             <g transform="translate(-5,0)">
-              <path d="M57 39 L53 22 L66 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M87 39 L91 22 L78 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
+              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
               <ellipse cx="61.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
               <ellipse cx="73.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
               <path d="M66 47 Q67.5 49 69 47 Z" fill="#231f20"/>
@@ -1419,14 +1475,14 @@
           <!-- Pose B: Twist Right -->
           <g class="st-pose-r">
             <path d="M36 42 Q29 54 38 66 M35 62 L39 66 L41 61" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
             <path d="M56 67 C66 76 78 80 90 78" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="92" cy="78" r="3.6" fill="#ad977d" stroke="#231f20" stroke-width="2.3"/>
+            <circle cx="92" cy="78" r="3.6" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
             <path d="M88 67 C98 72 100 82 97 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
             <g transform="translate(5,0)">
-              <path d="M57 39 L53 22 L66 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M87 39 L91 22 L78 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
+              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
               <ellipse cx="70.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
               <ellipse cx="82.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
               <path d="M75 47 Q76.5 49 78 47 Z" fill="#231f20"/>
@@ -1437,31 +1493,31 @@
 
         <!-- ===== EXERCISE 8: WRIST & FOREARM STRETCH (Flex Up <-> Flex Down) ===== -->
         <g class="scene-wrist-stretch">
-          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
           <!-- Pose A: Palms / Paws flexed UP -->
           <g class="ws-pose-up">
             <path d="M55 72 H32 L30 58" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="30" cy="56" r="3.8" fill="#ad977d" stroke="#231f20" stroke-width="2.4"/>
+            <circle cx="30" cy="56" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
             <path d="M89 72 H112 L114 58" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="114" cy="56" r="3.8" fill="#ad977d" stroke="#231f20" stroke-width="2.4"/>
+            <circle cx="114" cy="56" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
             <path d="M21 66 V54 M18 58 L21 54 L24 58" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M123 66 V54 M120 58 L123 54 L126 58" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
           <!-- Pose B: Palms / Paws flexed DOWN -->
           <g class="ws-pose-down">
             <path d="M55 72 H32 L30 86" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="30" cy="88" r="3.8" fill="#ad977d" stroke="#231f20" stroke-width="2.4"/>
+            <circle cx="30" cy="88" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
             <path d="M89 72 H112 L114 86" stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="114" cy="88" r="3.8" fill="#ad977d" stroke="#231f20" stroke-width="2.4"/>
+            <circle cx="114" cy="88" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
             <path d="M21 76 V88 M18 84 L21 88 L24 84" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M123 76 V88 M120 84 L123 88 L126 84" stroke="#b88b8b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
           <g>
-            <path d="M57 39 L53 22 L66 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="#c8a393"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="#c8a393"/>
-            <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M57.5 35 L56 27.5 L63 32 Z" fill="var(--ear-in)"/>
+            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M86.5 35 L88 27.5 L81 32 Z" fill="var(--ear-in)"/>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
             <ellipse cx="65.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
             <ellipse cx="78.5" cy="43.5" rx="2.1" ry="2.6" fill="#231f20"/>
             <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
@@ -1475,13 +1531,13 @@
           <g class="sreach-pose-l">
             <path d="M98 22 Q112 36 110 56" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
             <g transform="rotate(-12 72 95)">
-              <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
               <path d="M88 64 C96 42 86 20 64 16" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-              <circle cx="62" cy="16" r="3.8" fill="#ad977d" stroke="#231f20" stroke-width="2.4"/>
+              <circle cx="62" cy="16" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
               <path d="M55 68 C48 75 48 84 52 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-              <path d="M57 39 L53 22 L66 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M87 39 L91 22 L78 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
+              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
               <path d="M62 44 Q65.5 40 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
               <path d="M75 44 Q78.5 40 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
               <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
@@ -1492,13 +1548,13 @@
           <g class="sreach-pose-r">
             <path d="M46 22 Q32 36 34 56" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
             <g transform="rotate(12 72 95)">
-              <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
               <path d="M56 64 C48 42 58 20 80 16" stroke="#231f20" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-              <circle cx="82" cy="16" r="3.8" fill="#ad977d" stroke="#231f20" stroke-width="2.4"/>
+              <circle cx="82" cy="16" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.4"/>
               <path d="M89 68 C96 75 96 84 92 90" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-              <path d="M57 39 L53 22 L66 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M87 39 L91 22 L78 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
+              <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
               <path d="M62 44 Q65.5 40 69 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
               <path d="M75 44 Q78.5 40 82 44" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
               <path d="M70.5 47 Q72 49 73.5 47 Z" fill="#231f20"/>
@@ -1513,9 +1569,9 @@
           <path d="M98 62 V101" stroke="#d8c3c0" stroke-width="4" stroke-linecap="round"/>
           <!-- Pose A: Upright hands behind head -->
           <g class="te-pose-start">
-            <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M74 30 L79 14 L88 27 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <ellipse cx="72" cy="42" rx="17.5" ry="14.5" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M74 30 L79 14 L88 27 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <ellipse cx="72" cy="42" rx="17.5" ry="14.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
             <ellipse cx="62" cy="41" rx="2.2" ry="2.7" fill="#231f20"/>
             <circle cx="55" cy="44.5" r="2" fill="#231f20"/>
             <path d="M76 66 L87 52 L83 39" stroke="#231f20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -1524,9 +1580,9 @@
           <g class="te-pose-arch">
             <path d="M40 28 Q52 16 68 20 M63 17 L68 20 L64 24" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
             <g transform="rotate(18 88 76)">
-              <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M74 30 L79 14 L88 27 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <ellipse cx="72" cy="42" rx="17.5" ry="14.5" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
+              <path d="M62 60 C62 53 70 51 79 51 C88 51 94 57 94 66 L95 96 C95 100 91 101 84 101 L64 101 C59 101 56 98 58 93 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M74 30 L79 14 L88 27 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <ellipse cx="72" cy="42" rx="17.5" ry="14.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
               <path d="M59 41 Q62 37.5 65 41" stroke="#231f20" stroke-width="2.2" stroke-linecap="round" fill="none"/>
               <circle cx="55" cy="44.5" r="2" fill="#231f20"/>
               <path d="M76 66 L87 52 L83 39" stroke="#231f20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -1549,19 +1605,19 @@
             <path d="M58 48 L52 19" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
             <path d="M86 48 L92 19" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
             <!-- Little paws gripping bar -->
-            <ellipse cx="52" cy="18" rx="4.2" ry="3.2" fill="#ad977d" stroke="#231f20" stroke-width="2.2"/>
-            <ellipse cx="92" cy="18" rx="4.2" ry="3.2" fill="#ad977d" stroke="#231f20" stroke-width="2.2"/>
+            <ellipse cx="52" cy="18" rx="4.2" ry="3.2" fill="var(--fur)" stroke="#231f20" stroke-width="2.2"/>
+            <ellipse cx="92" cy="18" rx="4.2" ry="3.2" fill="var(--fur)" stroke="#231f20" stroke-width="2.2"/>
             <!-- Dangling tail & stretched legs -->
             <path d="M84 82 C95 86 96 96 90 102" stroke="#231f20" stroke-width="2.8" stroke-linecap="round"/>
             <path d="M64 85 L62 100" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
             <path d="M80 85 L82 100" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
             <!-- Elongated relaxed torso -->
-            <path d="M58 52 C58 46 64 44 72 44 C80 44 86 46 86 52 L85 84 C85 88 81 90 77 90 L67 90 C63 90 59 88 59 84 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M67 60 Q72 63 77 60" stroke="#261e18" stroke-width="2" stroke-linecap="round"/>
+            <path d="M58 52 C58 46 64 44 72 44 C80 44 86 46 86 52 L85 84 C85 88 81 90 77 90 L67 90 C63 90 59 88 59 84 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M67 60 Q72 63 77 60" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
             <!-- Relaxed smiling head between arms -->
-            <path d="M60 35 L57 22 L67 29 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-            <path d="M84 35 L87 22 L77 29 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
-            <ellipse cx="72" cy="40" rx="15.5" ry="13" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M60 35 L57 22 L67 29 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M84 35 L87 22 L77 29 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+            <ellipse cx="72" cy="40" rx="15.5" ry="13" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
             <path d="M63 40 Q66 37 69 40" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
             <path d="M75 40 Q78 37 81 40" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
             <path d="M70.5 43 Q72 45 73.5 43 Z" fill="#231f20"/>
@@ -1573,26 +1629,26 @@
         <g class="scene-scap-retract">
           <!-- Pose A: Shoulders relaxed wide -->
           <g class="sr2-pose-rest">
-            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M56 72 H63 M88 72 H81 M56 81 H64 M88 81 H80" stroke="#261e18" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M55 64 C55 57 62 55 72 55 C82 55 89 57 89 64 L91 95 C91 99 87 101 81 101 L63 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M56 72 H63 M88 72 H81 M56 81 H64 M88 81 H80" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
             <!-- Arms resting out slightly -->
             <path d="M55 66 C44 70 42 82 46 89" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="46" cy="90" r="3.8" fill="#ad977d" stroke="#231f20" stroke-width="2.3"/>
+            <circle cx="46" cy="90" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
             <path d="M89 66 C100 70 102 82 98 89" stroke="#231f20" stroke-width="3.2" stroke-linecap="round"/>
-            <circle cx="98" cy="90" r="3.8" fill="#ad977d" stroke="#231f20" stroke-width="2.3"/>
+            <circle cx="98" cy="90" r="3.8" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
             <!-- Soft shoulder blade outlines apart -->
             <path d="M62 66 Q60 74 63 80" stroke="#3a2e25" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 2"/>
             <path d="M82 66 Q84 74 81 80" stroke="#3a2e25" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 2"/>
           </g>
           <!-- Pose B: Elbows back & shoulder blades squeezed INWARD! -->
           <g class="sr2-pose-pinch">
-            <path d="M56 64 C56 57 62 55 72 55 C82 55 88 57 88 64 L90 95 C90 99 86 101 81 101 L63 101 C58 101 54 99 54 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M56 64 C56 57 62 55 72 55 C82 55 88 57 88 64 L90 95 C90 99 86 101 81 101 L63 101 C58 101 54 99 54 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
             <!-- Elbows pulled back -->
             <path d="M56 66 L44 76 L50 86" stroke="#231f20" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
             <path d="M88 66 L100 76 L94 86" stroke="#231f20" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
             <!-- Pinched shoulder blades close to spine -->
-            <path d="M67 66 Q66 74 68 80" stroke="#261e18" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M77 66 Q78 74 76 80" stroke="#261e18" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M67 66 Q66 74 68 80" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M77 66 Q78 74 76 80" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
             <!-- Bold inward squeeze arrows! -->
             <path d="M32 73 H46 M42 69 L46 73 L42 77" stroke="#b88b8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M112 73 H98 M102 69 L98 73 L102 77" stroke="#b88b8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1602,11 +1658,11 @@
           </g>
           <!-- Head (back-of-head tabby view with M-ears & stripes!) -->
           <g>
-            <path d="M57 39 L53 22 L66 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <path d="M87 39 L91 22 L78 31 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-            <ellipse cx="72" cy="44" rx="18" ry="15" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
-            <path d="M65 32 L67 39 M72 30 L72 39 M79 32 L77 39" stroke="#261e18" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M57 44 L63 45 M87 44 L81 45" stroke="#261e18" stroke-width="2" stroke-linecap="round"/>
+            <path d="M57 39 L53 22 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M87 39 L91 22 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <ellipse cx="72" cy="44" rx="18" ry="15" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
+            <path d="M65 32 L67 39 M72 30 L72 39 M79 32 L77 39" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M57 44 L63 45 M87 44 L81 45" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
           </g>
         </g>
 
@@ -1614,45 +1670,45 @@
         <g class="cat-body">
           <g class="cat-tail">
             <path d="M88 86 C103 84 109 69 103 57" stroke="#231f20" stroke-width="4.8" stroke-linecap="round"/>
-            <path d="M88 86 C103 84 109 69 103 57" stroke="#9a846b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M97 80 L100 82 M103 72 L106 73 M104 63 L107 62" stroke="#261e18" stroke-width="2" stroke-linecap="round"/>
+            <path d="M88 86 C103 84 109 69 103 57" stroke="var(--fur-tail)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M97 80 L100 82 M103 72 L106 73 M104 63 L107 62" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
           </g>
           <g class="cat-torso">
-            <path d="M55 66 C55 58 62 56 72 56 C82 56 89 58 89 66 L91 95 C91 99 87 101 82 101 L62 101 C57 101 53 99 53 95 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M55 66 C55 58 62 56 72 56 C82 56 89 58 89 66 L91 95 C91 99 87 101 82 101 L62 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
             <!-- Soft fawn belly/chest patch -->
-            <ellipse cx="72" cy="80" rx="10" ry="13" fill="#decab0"/>
+            <ellipse cx="72" cy="80" rx="10" ry="13" fill="var(--muzzle)"/>
             <!-- Tabby side stripes -->
-            <path d="M55.5 67 L64 69 M55 73.5 L63.5 75 M54.5 80 L63 81.5 M54.5 86.5 L62 87.5 M88.5 67 L80 69 M89 73.5 L80.5 75 M89.5 80 L81 81.5 M89.5 86.5 L82 87.5" stroke="#261e18" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M60 66 Q72 72 84 66" stroke="#261e18" stroke-width="2.1" stroke-linecap="round" fill="none"/>
-            <path d="M63 72 Q72 77 81 72" stroke="#261e18" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            <path d="M55.5 67 L64 69 M55 73.5 L63.5 75 M54.5 80 L63 81.5 M54.5 86.5 L62 87.5 M88.5 67 L80 69 M89 73.5 L80.5 75 M89.5 80 L81 81.5 M89.5 86.5 L82 87.5" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M60 66 Q72 72 84 66" stroke="var(--stripe)" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+            <path d="M63 72 Q72 77 81 72" stroke="var(--stripe)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
           </g>
           <g class="cat-arm-left">
             <path d="M57 66 C47 67 41 73 44 80" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="44" cy="81" r="3.6" fill="#bfa98e" stroke="#231f20" stroke-width="2.4"/>
+            <circle cx="44" cy="81" r="3.6" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
           </g>
           <g class="cat-arm-right">
             <path d="M87 66 C97 67 103 73 100 80" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="100" cy="81" r="3.6" fill="#bfa98e" stroke="#231f20" stroke-width="2.4"/>
+            <circle cx="100" cy="81" r="3.6" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
           </g>
           <g class="cat-head">
             <g class="cat-ear-left">
-              <path d="M56 41 L52 22 L66 32 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M56.5 37 L55 27.5 L62.5 33.5 Z" fill="#c8a393"/>
+              <path d="M56 41 L52 22 L66 32 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M56.5 37 L55 27.5 L62.5 33.5 Z" fill="var(--ear-in)"/>
             </g>
             <g class="cat-ear-right">
-              <path d="M88 41 L92 22 L78 32 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
-              <path d="M87.5 37 L89 27.5 L81.5 33.5 Z" fill="#c8a393"/>
+              <path d="M88 41 L92 22 L78 32 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M87.5 37 L89 27.5 L81.5 33.5 Z" fill="var(--ear-in)"/>
             </g>
-            <ellipse cx="72" cy="46" rx="19.5" ry="16" fill="#ad977d" stroke="#231f20" stroke-width="2.8"/>
+            <ellipse cx="72" cy="46" rx="19.5" ry="16" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
             <!-- Creamy fawn muzzle & chin -->
-            <ellipse cx="72" cy="52.5" rx="9.5" ry="6.2" fill="#decab0"/>
-            <circle cx="65.8" cy="51.2" r="0.85" fill="#261e18"/><circle cx="67.8" cy="52.4" r="0.8" fill="#261e18"/>
-            <circle cx="78.2" cy="51.2" r="0.85" fill="#261e18"/><circle cx="76.2" cy="52.4" r="0.8" fill="#261e18"/>
+            <ellipse cx="72" cy="52.5" rx="9.5" ry="6.2" fill="var(--muzzle)"/>
+            <circle cx="65.8" cy="51.2" r="0.85" fill="var(--stripe)"/><circle cx="67.8" cy="52.4" r="0.8" fill="var(--stripe)"/>
+            <circle cx="78.2" cy="51.2" r="0.85" fill="var(--stripe)"/><circle cx="76.2" cy="52.4" r="0.8" fill="var(--stripe)"/>
             <!-- Classic tabby M forehead stripes -->
-            <path d="M63 32 L66.5 38.5 L70 33.5 M72 30.2 L72 38.2 M81 32 L77.5 38.5 L74 33.5" stroke="#261e18" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M63 32 L66.5 38.5 L70 33.5 M72 30.2 L72 38.2 M81 32 L77.5 38.5 L74 33.5" stroke="var(--stripe)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- Cheek tabby stripes -->
-            <path d="M53.5 42.5 L60.5 44.5 M53 47 L60 48 M54 51 L59.5 51.5" stroke="#261e18" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M90.5 42.5 L83.5 44.5 M91 47 L84 48 M90 51 L84.5 51.5" stroke="#261e18" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M53.5 42.5 L60.5 44.5 M53 47 L60 48 M54 51 L59.5 51.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M90.5 42.5 L83.5 44.5 M91 47 L84 48 M90 51 L84.5 51.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
             <!-- Whiskers -->
             <path d="M54 47 L46 45.5 M54 50.5 L46 51.5" stroke="#231f20" stroke-width="1.7" stroke-linecap="round"/>
             <path d="M90 47 L98 45.5 M90 50.5 L98 51.5" stroke="#231f20" stroke-width="1.7" stroke-linecap="round"/>
@@ -1668,7 +1724,7 @@
               </g>
               <ellipse cx="59.8" cy="49.8" rx="2.8" ry="1.5" fill="#e8a49c" fill-opacity="0.5"/>
               <ellipse cx="84.2" cy="49.8" rx="2.8" ry="1.5" fill="#e8a49c" fill-opacity="0.5"/>
-              <path d="M70.4 49.4 Q72 51.2 73.6 49.4 Q72 48.5 70.4 49.4 Z" fill="#c47462"/>
+              <path d="M70.4 49.4 Q72 51.2 73.6 49.4 Q72 48.5 70.4 49.4 Z" fill="var(--nose)"/>
               <path d="M68.4 51.6 Q70.2 53.6 72 51.8 Q73.8 53.6 75.6 51.6" stroke="#231f20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
             </g>
 
@@ -1689,7 +1745,7 @@
               </g>
               <ellipse cx="59.4" cy="49.8" rx="3.2" ry="1.7" fill="#e89a92" fill-opacity="0.75"/>
               <ellipse cx="84.6" cy="49.8" rx="3.2" ry="1.7" fill="#e89a92" fill-opacity="0.75"/>
-              <path d="M70.4 49.2 Q72 51.1 73.6 49.2 Q72 48.3 70.4 49.2 Z" fill="#c47462"/>
+              <path d="M70.4 49.2 Q72 51.1 73.6 49.2 Q72 48.3 70.4 49.2 Z" fill="var(--nose)"/>
               <path d="M68 51.5 Q70 54 72 51.8 Q74 54 76 51.5" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
             </g>
 
@@ -1756,13 +1812,13 @@
           <circle cx="72" cy="84.8" r="1.1" fill="#b88b8b"/>
           <circle cx="75.5" cy="86" r="1.1" fill="#b88b8b"/>
           <g class="type-paw-left">
-            <ellipse cx="50" cy="92" rx="5.2" ry="3.8" fill="#bfa98e" stroke="#231f20" stroke-width="2.2"/>
-            <path d="M47.5 89.2 V92.2 M51 88.8 V92" stroke="#261e18" stroke-width="1.6" stroke-linecap="round"/>
+            <ellipse cx="50" cy="92" rx="5.2" ry="3.8" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+            <path d="M47.5 89.2 V92.2 M51 88.8 V92" stroke="var(--stripe)" stroke-width="1.6" stroke-linecap="round"/>
             <path class="tap-tick-l" d="M43 85 L40 82 M46 83 L45 79" stroke="#b88b8b" stroke-width="1.8" stroke-linecap="round"/>
           </g>
           <g class="type-paw-right">
-            <ellipse cx="94" cy="92" rx="5.2" ry="3.8" fill="#bfa98e" stroke="#231f20" stroke-width="2.2"/>
-            <path d="M92.5 88.8 V92 M96 89.2 V92.2" stroke="#261e18" stroke-width="1.6" stroke-linecap="round"/>
+            <ellipse cx="94" cy="92" rx="5.2" ry="3.8" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+            <path d="M92.5 88.8 V92 M96 89.2 V92.2" stroke="var(--stripe)" stroke-width="1.6" stroke-linecap="round"/>
             <path class="tap-tick-r" d="M101 85 L104 82 M98 83 L99 79" stroke="#b88b8b" stroke-width="1.8" stroke-linecap="round"/>
           </g>
         </g>
@@ -1929,6 +1985,21 @@
 
       <div class="group">
         <div class="g-head">
+          <strong>Cat coat</strong>
+          <span id="coatSummary">Tabby</span>
+        </div>
+        <div class="hat-grid" id="coatGrid">
+          <button class="chip active" type="button" data-coat="tabby">Tabby</button>
+          <button class="chip" type="button" data-coat="milk">Milk</button>
+          <button class="chip" type="button" data-coat="orange">Orange</button>
+          <button class="chip" type="button" data-coat="grey">Grey</button>
+          <button class="chip" type="button" data-coat="calico">Calico</button>
+          <button class="chip" type="button" data-coat="tuxedo">Tuxedo</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="g-head">
           <strong>Window vibe</strong>
           <span id="themeSummary">Sunny</span>
         </div>
@@ -2040,6 +2111,7 @@
       { id: 'crown', name: 'Crown', req: 15 }
     ];
     const THEME_LABEL = { sunny: 'Sunny', rainy: 'Rainy', sunset: 'Sunset', night: 'Night' };
+    const COAT_LABEL = { tabby: 'Tabby', milk: 'Milk', orange: 'Orange', grey: 'Grey', calico: 'Calico', tuxedo: 'Tuxedo' };
 
     const DEFAULTS = {
       interval: 20,
@@ -2064,6 +2136,7 @@
       noteTitle: 'Study Notes',
       noteHtml: '',
       notesFolderName: '',
+      coat: 'tabby',
       theme: 'sunny',
       hat: 'none',
       rainAudio: false,
@@ -2391,6 +2464,7 @@
       const stage = $('catStage');
       const isPomo = state.interval === 25;
       const theme = THEME_LABEL[state.theme] ? state.theme : 'sunny';
+      const coat = COAT_LABEL[state.coat] ? state.coat : 'tabby';
       const hat = state.hat || 'none';
       const prevKey = `${stage.dataset.mode}|${stage.dataset.move}|${stage.dataset.pomo}|${stage.dataset.theme}`;
       stage.dataset.mode = mode;
@@ -2398,6 +2472,7 @@
       stage.dataset.move = m.id;
       stage.dataset.pomo = isPomo ? 'true' : 'false';
       stage.dataset.theme = theme;
+      stage.dataset.coat = coat;
       stage.dataset.hat = hat;
       stage.classList.toggle('paused', showBreak && animPaused);
       // Force WebKit to cleanly start SVG animations when switching mode/exercise
@@ -2465,6 +2540,11 @@
       $('idleToggle').checked = state.idleAutoPause !== false;
       $('loginToggle').checked = !!state.launchAtLogin;
       $('extrasToggle').checked = state.includeExtras;
+
+      $('coatSummary').textContent = COAT_LABEL[coat] || 'Tabby';
+      document.querySelectorAll('#coatGrid .chip').forEach(b => {
+        b.classList.toggle('active', b.dataset.coat === coat);
+      });
 
       $('themeSummary').textContent = THEME_LABEL[theme] || 'Sunny';
       document.querySelectorAll('#themeGrid .chip').forEach(b => {
@@ -2797,6 +2877,14 @@
       $('brandName').textContent = displayName;
       $('nameSummary').textContent = displayName;
       $('feedBtn').textContent = state.catName.trim() ? `Feed ${displayName}` : 'Feed cat';
+    });
+
+    $('coatGrid').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b || !b.dataset.coat) return;
+      state.coat = b.dataset.coat;
+      saveState();
+      render();
     });
 
     $('themeGrid').addEventListener('click', (e) => {
