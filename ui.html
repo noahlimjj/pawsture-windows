@@ -374,6 +374,12 @@
       font-size: 9.5px;
       color: #7c6d6d;
     }
+    .folder-choice-row {
+      display: none;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .folder-choice-row.open { display: flex; }
     .note-folder-name {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1932,8 +1938,12 @@
       </div>
       <div class="note-editor" id="noteEditor" contenteditable="true" spellcheck="true"></div>
       <div class="note-folder-row">
-        <span class="note-folder-name" id="notesFolderLabel">No Drive folder chosen</span>
+        <span class="note-folder-name" id="notesFolderLabel">No folder chosen</span>
         <button class="btn btn-soft" id="pickFolderBtn" type="button" style="padding:3px 7px;font-size:9px;">Choose folder</button>
+      </div>
+      <div class="folder-choice-row" id="folderChoiceRow">
+        <button class="btn btn-soft" id="chooseLocalFolderBtn" type="button" style="flex:1;padding:5px 6px;font-size:9.5px;">💻 On Computer</button>
+        <button class="btn btn-primary" id="chooseGDriveFolderBtn" type="button" style="flex:1;padding:5px 6px;font-size:9.5px;">☁️ Google Drive</button>
       </div>
       <div class="actions">
         <button class="btn btn-primary" id="exportDriveBtn" type="button">Google Drive ↗</button>
@@ -1986,15 +1996,15 @@
       <div class="group">
         <div class="g-head">
           <strong>Cat coat</strong>
-          <span id="coatSummary">Tabby</span>
+          <span id="coatSummary">Milk · 0/5 unlocked</span>
         </div>
         <div class="hat-grid" id="coatGrid">
-          <button class="chip active" type="button" data-coat="tabby">Tabby</button>
-          <button class="chip" type="button" data-coat="milk">Milk</button>
-          <button class="chip" type="button" data-coat="orange">Orange</button>
-          <button class="chip" type="button" data-coat="grey">Grey</button>
-          <button class="chip" type="button" data-coat="calico">Calico</button>
-          <button class="chip" type="button" data-coat="tuxedo">Tuxedo</button>
+          <button class="chip active" type="button" data-coat="milk" data-req="0">White</button>
+          <button class="chip" type="button" data-coat="tabby" data-req="2">Tabby</button>
+          <button class="chip" type="button" data-coat="orange" data-req="4">Orange</button>
+          <button class="chip" type="button" data-coat="grey" data-req="7">Grey</button>
+          <button class="chip" type="button" data-coat="calico" data-req="10">Calico</button>
+          <button class="chip" type="button" data-coat="tuxedo" data-req="14">Tuxedo</button>
         </div>
       </div>
 
@@ -2110,8 +2120,16 @@
       { id: 'headphones', name: 'Lofi', req: 10 },
       { id: 'crown', name: 'Crown', req: 15 }
     ];
+    const COATS = [
+      { id: 'milk', name: 'White', req: 0 },
+      { id: 'tabby', name: 'Tabby', req: 2 },
+      { id: 'orange', name: 'Orange', req: 4 },
+      { id: 'grey', name: 'Grey', req: 7 },
+      { id: 'calico', name: 'Calico', req: 10 },
+      { id: 'tuxedo', name: 'Tuxedo', req: 14 }
+    ];
     const THEME_LABEL = { sunny: 'Sunny', rainy: 'Rainy', sunset: 'Sunset', night: 'Night' };
-    const COAT_LABEL = { tabby: 'Tabby', milk: 'Milk', orange: 'Orange', grey: 'Grey', calico: 'Calico', tuxedo: 'Tuxedo' };
+    const COAT_LABEL = { milk: 'White', tabby: 'Tabby', orange: 'Orange', grey: 'Grey', calico: 'Calico', tuxedo: 'Tuxedo' };
 
     const DEFAULTS = {
       interval: 20,
@@ -2136,7 +2154,7 @@
       noteTitle: 'Study Notes',
       noteHtml: '',
       notesFolderName: '',
-      coat: 'tabby',
+      coat: 'milk',
       theme: 'sunny',
       hat: 'none',
       rainAudio: false,
@@ -2464,7 +2482,8 @@
       const stage = $('catStage');
       const isPomo = state.interval === 25;
       const theme = THEME_LABEL[state.theme] ? state.theme : 'sunny';
-      const coat = COAT_LABEL[state.coat] ? state.coat : 'tabby';
+      const coatObj = COATS.find(c => c.id === state.coat);
+      const coat = (coatObj && state.treatsFed >= coatObj.req) ? coatObj.id : 'milk';
       const hat = state.hat || 'none';
       const prevKey = `${stage.dataset.mode}|${stage.dataset.move}|${stage.dataset.pomo}|${stage.dataset.theme}`;
       stage.dataset.mode = mode;
@@ -2541,9 +2560,16 @@
       $('loginToggle').checked = !!state.launchAtLogin;
       $('extrasToggle').checked = state.includeExtras;
 
-      $('coatSummary').textContent = COAT_LABEL[coat] || 'Tabby';
+      const unlockedCoats = COATS.filter(c => c.req > 0 && state.treatsFed >= c.req).length;
+      $('coatSummary').textContent = `${COAT_LABEL[coat] || 'White'} · ${unlockedCoats}/5`;
       document.querySelectorAll('#coatGrid .chip').forEach(b => {
-        b.classList.toggle('active', b.dataset.coat === coat);
+        const req = Number(b.dataset.req || 0);
+        const locked = state.treatsFed < req;
+        const cObj = COATS.find(c => c.id === b.dataset.coat);
+        b.classList.toggle('locked', locked);
+        b.classList.toggle('active', !locked && b.dataset.coat === coat);
+        b.textContent = locked ? `🔒 ${req}` : (cObj ? cObj.name : b.dataset.coat);
+        b.title = locked ? `Feed ${req} treats to unlock ${cObj ? cObj.name : ''} coat` : `Equip ${cObj ? cObj.name : ''} coat`;
       });
 
       $('themeSummary').textContent = THEME_LABEL[theme] || 'Sunny';
@@ -2767,16 +2793,23 @@
       state.moveIndex += 1;
       if (state.working && !state.paused) state.nextDueAt = Date.now() + state.interval * 60000;
 
-      // Check if a new accessory was just unlocked!
-      const newlyUnlocked = HATS.find(h => h.req > 0 && prevTreats < h.req && state.treatsFed >= h.req);
-      if (newlyUnlocked) {
-        state.hat = newlyUnlocked.id;
-        $('unlockBadge').textContent = `Unlocked: ${newlyUnlocked.name}!`;
+      // Check if a new accessory or coat was just unlocked!
+      const newlyUnlockedHat = HATS.find(h => h.req > 0 && prevTreats < h.req && state.treatsFed >= h.req);
+      const newlyUnlockedCoat = COATS.find(c => c.req > 0 && prevTreats < c.req && state.treatsFed >= c.req);
+      if (newlyUnlockedCoat) {
+        state.coat = newlyUnlockedCoat.id;
+        $('unlockBadge').textContent = `New coat unlocked: ${newlyUnlockedCoat.name}!`;
+        $('unlockBadge').hidden = false;
+      } else if (newlyUnlockedHat) {
+        state.hat = newlyUnlockedHat.id;
+        $('unlockBadge').textContent = `New hat unlocked: ${newlyUnlockedHat.name}!`;
         $('unlockBadge').hidden = false;
       } else {
-        const nextHat = HATS.find(h => h.req > state.treatsFed);
-        if (nextHat) {
-          $('unlockBadge').textContent = `${nextHat.req - state.treatsFed} more to unlock ${nextHat.name}`;
+        const nextReward = [...HATS.map(x => ({ ...x, kind: 'hat' })), ...COATS.map(x => ({ ...x, kind: 'coat' }))]
+          .filter(x => x.req > state.treatsFed)
+          .sort((a, b) => a.req - b.req)[0];
+        if (nextReward) {
+          $('unlockBadge').textContent = `${nextReward.req - state.treatsFed} more to unlock ${nextReward.name} ${nextReward.kind}`;
           $('unlockBadge').hidden = false;
         } else {
           $('unlockBadge').hidden = true;
@@ -2785,9 +2818,11 @@
 
       const displayName = (state.catName || '').trim() || 'Pawsture';
       $('celebrateTitle').textContent = `Yum! Fish treat #${state.treatsFed}`;
-      $('celebrateSub').textContent = newlyUnlocked
-        ? `${displayName} put on his new ${newlyUnlocked.name.toLowerCase()}!`
-        : `${displayName} loved that stretch!`;
+      $('celebrateSub').textContent = newlyUnlockedCoat
+        ? `${displayName} unlocked the ${newlyUnlockedCoat.name} coat!`
+        : (newlyUnlockedHat
+          ? `${displayName} put on his new ${newlyUnlockedHat.name.toLowerCase()}!`
+          : `${displayName} loved that stretch!`);
 
       // Bigger screen + longer joyful fish-eating dance!
       celebrateOpen = true;
@@ -2881,7 +2916,7 @@
 
     $('coatGrid').addEventListener('click', (e) => {
       const b = e.target.closest('.chip');
-      if (!b || !b.dataset.coat) return;
+      if (!b || !b.dataset.coat || b.classList.contains('locked')) return;
       state.coat = b.dataset.coat;
       saveState();
       render();
@@ -2973,7 +3008,25 @@
     });
 
     $('pickFolderBtn').addEventListener('click', () => {
+      $('folderChoiceRow').classList.toggle('open');
+      syncWindowSize();
+    });
+
+    $('chooseLocalFolderBtn').addEventListener('click', () => {
+      $('folderChoiceRow').classList.remove('open');
+      syncWindowSize();
       postNative({ type: 'pickFolder' });
+    });
+
+    $('chooseGDriveFolderBtn').addEventListener('click', () => {
+      $('folderChoiceRow').classList.remove('open');
+      syncWindowSize();
+      const title = ($('noteTitleInput').value || 'Study Notes').trim();
+      const html = $('noteEditor').innerHTML || '';
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ title, html }))));
+      const url = `https://pawsture-web.vercel.app/drive#connect=1&note=${encodeURIComponent(payload)}`;
+      $('noteStatus').textContent = 'Requesting Google Drive access...';
+      postNative({ type: 'openURL', url });
     });
 
     $('saveFolderBtn').addEventListener('click', () => {
