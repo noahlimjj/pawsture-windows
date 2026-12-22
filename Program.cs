@@ -49,6 +49,7 @@ internal sealed class FloatingCatForm : Form
     private readonly ToolStripMenuItem _toggleItem;
     private readonly System.Windows.Forms.Timer _idleTimer = new() { Interval = 5000 };
     private readonly string _posFile;
+    private readonly string _notesDirFile;
     private bool _wasIdle;
     private bool _isReady;
 
@@ -60,11 +61,12 @@ internal sealed class FloatingCatForm : Form
         TopMost = true;
         ShowInTaskbar = false;
         BackColor = Color.FromArgb(253, 248, 247);
-        Size = new Size(134, 136);
+        Size = new Size(148, 136);
 
         var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Pawsture");
         Directory.CreateDirectory(dataDir);
         _posFile = Path.Combine(dataDir, "pos.txt");
+        _notesDirFile = Path.Combine(dataDir, "notes_dir.txt");
 
         Location = LoadOrDefaultLocation(Size);
         UpdateRoundedRegion();
@@ -145,7 +147,10 @@ internal sealed class FloatingCatForm : Form
         {
             _isReady = true;
             var launch = IsLaunchAtLoginEnabled() ? "true" : "false";
-            RunJs($"window.pawstureSyncNative && window.pawstureSyncNative({{ launchAtLogin: {launch} }})");
+            var folder = LoadNotesFolder();
+            var folderName = string.IsNullOrEmpty(folder) ? "" : Path.GetFileName(folder.TrimEnd('\\', '/'));
+            var escaped = JsonSerializer.Serialize(folderName);
+            RunJs($"window.pawstureSyncNative && window.pawstureSyncNative({{ launchAtLogin: {launch}, notesFolderName: {escaped} }})");
         };
 
         var uiPath = Path.Combine(AppContext.BaseDirectory, "ui.html");
@@ -211,6 +216,16 @@ internal sealed class FloatingCatForm : Form
                     {
                         SetLaunchAtLogin(enEl.GetBoolean());
                     }
+                    break;
+
+                case "pickFolder":
+                    PickNotesFolder();
+                    break;
+
+                case "saveNote":
+                    var nTitle = root.TryGetProperty("title", out var ntEl) ? ntEl.GetString() ?? "Pawsture Note" : "Pawsture Note";
+                    var nHtml = root.TryGetProperty("html", out var nhEl) ? nhEl.GetString() ?? "" : "";
+                    SaveNoteFile(nTitle, nHtml);
                     break;
             }
         }
@@ -284,6 +299,52 @@ internal sealed class FloatingCatForm : Form
     private void SaveLocation()
     {
         try { File.WriteAllText(_posFile, $"{Left},{Top}"); } catch { }
+    }
+
+    private string LoadNotesFolder()
+    {
+        try { return File.Exists(_notesDirFile) ? File.ReadAllText(_notesDirFile).Trim() : ""; }
+        catch { return ""; }
+    }
+
+    private void PickNotesFolder()
+    {
+        using var dlg = new FolderBrowserDialog
+        {
+            Description = "Choose a Google Drive or local folder to save your Pawsture notes",
+            UseDescriptionForTitle = true
+        };
+        if (dlg.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(dlg.SelectedPath))
+        {
+            try { File.WriteAllText(_notesDirFile, dlg.SelectedPath); } catch { }
+            var name = Path.GetFileName(dlg.SelectedPath.TrimEnd('\\', '/'));
+            RunJs($"window.pawstureSyncNative && window.pawstureSyncNative({{ notesFolderName: {JsonSerializer.Serialize(name)} }})");
+        }
+    }
+
+    private void SaveNoteFile(string title, string htmlBody)
+    {
+        var folder = LoadNotesFolder();
+        if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
+        {
+            PickNotesFolder();
+            folder = LoadNotesFolder();
+            if (string.IsNullOrEmpty(folder)) return;
+        }
+        var safeTitle = string.Concat(title.Trim().Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '-' : c));
+        if (string.IsNullOrWhiteSpace(safeTitle)) safeTitle = "Pawsture-Note";
+        var filename = $"{safeTitle}.doc";
+        var dest = Path.Combine(folder, filename);
+        var docHtml = $"<html xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:w=\"urn:schemas-microsoft-com:office:word\"><head><meta charset=\"utf-8\"><title>{safeTitle}</title><style>body{{font-family:Segoe UI,Arial,sans-serif;font-size:12pt;line-height:1.5;color:#231f20;}}</style></head><body><h2>{safeTitle}</h2>{htmlBody}</body></html>";
+        try
+        {
+            File.WriteAllText(dest, docHtml);
+            RunJs($"window.pawstureNoteSaved && window.pawstureNoteSaved({{ ok: true, filename: {JsonSerializer.Serialize(filename)} }})");
+        }
+        catch
+        {
+            RunJs("window.pawstureNoteSaved && window.pawstureNoteSaved({ ok: false })");
+        }
     }
 
     private void CheckIdle()

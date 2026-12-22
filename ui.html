@@ -17,7 +17,7 @@
     }
 
     .card {
-      width: 134px;
+      width: 148px;
       background: rgba(253, 248, 247, 0.97);
       border: 1px solid #e6dad8;
       border-radius: 16px;
@@ -37,6 +37,7 @@
     .card.minimized .break-panel,
     .card.minimized .summary-panel,
     .card.minimized .celebrate-panel,
+    .card.minimized .notes-panel,
     .card.minimized .settings-panel {
       display: none !important;
     }
@@ -96,6 +97,12 @@
       width: 138px;
       height: 114px;
     }
+    .card.mode-notes {
+      width: 274px;
+      background: #ffffff;
+      padding: 9px 10px 10px;
+    }
+    .card.mode-notes .cat-stage { display: none; }
     .card.is-due { border-color: #d69d9d; }
 
     /* Top drag bar */
@@ -286,16 +293,103 @@
     .pill-btn.soft:hover { background: #eadbd8; color: #231f20; }
 
     /* Panels */
-    .break-panel, .settings-panel, .summary-panel, .celebrate-panel { display: none; }
+    .break-panel, .settings-panel, .summary-panel, .celebrate-panel, .notes-panel { display: none; }
     .card.mode-break .work-foot,
     .card.mode-settings .work-foot,
     .card.mode-summary .work-foot,
     .card.mode-celebrate .work-foot,
+    .card.mode-notes .work-foot,
     .card.mode-settings .cat-stage { display: none; }
     .card.mode-break .break-panel { display: block; }
     .card.mode-settings .settings-panel { display: block; }
     .card.mode-summary .summary-panel { display: block; text-align: center; }
     .card.mode-celebrate .celebrate-panel { display: block; text-align: center; }
+    .card.mode-notes .notes-panel { display: block; }
+
+    /* Side Notepad */
+    .note-title-input {
+      width: 100%;
+      border: 1px solid #eee3e1;
+      background: #fdf8f7;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font: 800 11px inherit;
+      color: #231f20;
+      outline: none;
+      margin-bottom: 6px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .note-title-input:focus { border-color: #c8a4a0; background: #fff; }
+    .note-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .fmt-btn {
+      border: 1px solid #eee3e1;
+      background: #fdf8f7;
+      color: #231f20;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font: 800 10.5px inherit;
+      cursor: pointer;
+    }
+    .fmt-btn:hover { background: #f2e5e2; }
+    .note-editor {
+      min-height: 128px;
+      max-height: 190px;
+      overflow-y: auto;
+      border: 1px solid #eee3e1;
+      background: #fdfaf9;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11px;
+      line-height: 1.48;
+      color: #231f20;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      cursor: text;
+      margin-bottom: 7px;
+    }
+    .note-editor:focus { border-color: #c8a4a0; background: #ffffff; }
+    .note-editor ul { margin: 3px 0 3px 16px; padding: 0; }
+    .note-editor li { margin: 2px 0; }
+    .note-editor:empty::before {
+      content: "Jot quick study notes here...";
+      color: #b5a3a3;
+    }
+    .note-folder-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      background: #fdf8f7;
+      border: 1px solid #eee3e1;
+      border-radius: 7px;
+      padding: 4px 7px;
+      margin-bottom: 6px;
+      font-size: 9.5px;
+      color: #7c6d6d;
+    }
+    .note-folder-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+      color: #231f20;
+      max-width: 140px;
+    }
+    .note-status {
+      font-size: 9px;
+      font-weight: 700;
+      color: #9c6e6e;
+      text-align: center;
+      margin: 5px 0 0;
+      min-height: 12px;
+    }
 
     .celebrate-title {
       font-size: 13px;
@@ -967,6 +1061,7 @@
         <span id="brandName">Pawsture</span>
       </span>
       <div class="top-btns">
+        <button class="tiny-btn" id="notesBtn" type="button" title="Side Notepad">✎</button>
         <button class="tiny-btn" id="minBtn" type="button" title="Minimize to pill">–</button>
         <button class="tiny-btn" id="hideBtn" type="button" title="Hide to menu bar">×</button>
         <button class="tiny-btn" id="settingsBtn" type="button" title="Settings">⚙</button>
@@ -1759,6 +1854,28 @@
       </div>
     </div>
 
+    <!-- Side Notepad Panel -->
+    <div class="notes-panel">
+      <input class="note-title-input" id="noteTitleInput" type="text" placeholder="Study Notes" value="Study Notes">
+      <div class="note-toolbar">
+        <button class="fmt-btn" id="fmtBold" type="button" title="Bold (⌘B)"><b>B</b></button>
+        <button class="fmt-btn" id="fmtUnderline" type="button" title="Underline (⌘U)"><u>U</u></button>
+        <button class="fmt-btn" id="fmtBullet" type="button" title="Bullet list">• List</button>
+        <button class="fmt-btn" id="fmtClear" type="button" style="margin-left:auto;color:#9c6e6e;" title="Clear note">Clear</button>
+      </div>
+      <div class="note-editor" id="noteEditor" contenteditable="true" spellcheck="true"></div>
+      <div class="note-folder-row">
+        <span class="note-folder-name" id="notesFolderLabel">No Drive folder chosen</span>
+        <button class="btn btn-soft" id="pickFolderBtn" type="button" style="padding:3px 7px;font-size:9px;">Choose folder</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="exportDriveBtn" type="button">Google Drive ↗</button>
+        <button class="btn btn-soft" id="saveFolderBtn" type="button">Save .doc</button>
+        <button class="btn btn-soft" id="closeNotesBtn" type="button">Done</button>
+      </div>
+      <div class="note-status" id="noteStatus"></div>
+    </div>
+
     <!-- Settings Panel -->
     <div class="settings-panel">
       <div class="s-tabs">
@@ -1933,6 +2050,9 @@
       sessionBreaks: 0,
       dailyLog: {},
       catName: '',
+      noteTitle: 'Study Notes',
+      noteHtml: '',
+      notesFolderName: '',
       theme: 'sunny',
       hat: 'none',
       rainAudio: false,
@@ -1944,6 +2064,7 @@
 
     let state = loadState();
     let settingsOpen = false;
+    let notesOpen = false;
     let settingsTab = 'prefs'; // 'prefs' | 'stats'
     let summaryOpen = false;
     let celebrateOpen = false;
@@ -2231,15 +2352,17 @@
       const card = $('card');
       const m = currentMove();
       const isMin = minimized;
-      const showBreak = !isMin && state.due && !settingsOpen && !summaryOpen && !celebrateOpen;
+      const showNotes = !isMin && notesOpen && !settingsOpen;
+      const showBreak = !isMin && state.due && !settingsOpen && !summaryOpen && !celebrateOpen && !showNotes;
       const showSettings = !isMin && settingsOpen;
-      const showSummary = !isMin && summaryOpen && !settingsOpen;
-      const showCelebrate = !isMin && celebrateOpen && !settingsOpen && !summaryOpen;
+      const showSummary = !isMin && summaryOpen && !settingsOpen && !showNotes;
+      const showCelebrate = !isMin && celebrateOpen && !settingsOpen && !summaryOpen && !showNotes;
 
       card.classList.toggle('minimized', isMin);
       card.classList.toggle('expanded', !isMin && (showSettings || showBreak));
       card.classList.toggle('mode-summary', showSummary);
       card.classList.toggle('mode-celebrate', showCelebrate);
+      card.classList.toggle('mode-notes', showNotes);
       card.classList.toggle('is-due', state.due);
       card.classList.toggle('mode-break', showBreak);
       card.classList.toggle('mode-settings', showSettings);
@@ -2348,6 +2471,10 @@
         b.textContent = locked ? `🔒 ${req}` : (hObj ? hObj.name : b.dataset.hat);
         b.title = locked ? `Feed ${req} treats to unlock ${hObj ? hObj.name : ''}` : `Equip ${hObj ? hObj.name : ''}`;
       });
+
+      $('notesFolderLabel').textContent = state.notesFolderName
+        ? `Folder: ${state.notesFolderName}`
+        : 'No Drive folder chosen';
 
       $('tabPrefs').classList.toggle('active', settingsTab === 'prefs');
       $('tabStats').classList.toggle('active', settingsTab === 'stats');
@@ -2700,8 +2827,75 @@
       if (isGuiding) updateGuide();
     });
 
+    $('notesBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      minimized = false;
+      settingsOpen = false;
+      notesOpen = !notesOpen;
+      if (notesOpen) {
+        $('noteTitleInput').value = state.noteTitle || 'Study Notes';
+        if ($('noteEditor').innerHTML !== (state.noteHtml || '')) {
+          $('noteEditor').innerHTML = state.noteHtml || '';
+        }
+        postNative({ type: 'focus' });
+      }
+      render();
+    });
+
+    $('closeNotesBtn').addEventListener('click', () => {
+      notesOpen = false;
+      render();
+    });
+
+    $('noteTitleInput').addEventListener('input', (e) => {
+      state.noteTitle = e.target.value;
+      saveState();
+    });
+
+    $('noteEditor').addEventListener('input', () => {
+      state.noteHtml = $('noteEditor').innerHTML;
+      saveState();
+    });
+
+    function applyFormat(cmd) {
+      $('noteEditor').focus();
+      document.execCommand(cmd, false, null);
+      state.noteHtml = $('noteEditor').innerHTML;
+      saveState();
+    }
+    $('fmtBold').addEventListener('mousedown', (e) => { e.preventDefault(); applyFormat('bold'); });
+    $('fmtUnderline').addEventListener('mousedown', (e) => { e.preventDefault(); applyFormat('underline'); });
+    $('fmtBullet').addEventListener('mousedown', (e) => { e.preventDefault(); applyFormat('insertUnorderedList'); });
+    $('fmtClear').addEventListener('click', () => {
+      $('noteEditor').innerHTML = '';
+      state.noteHtml = '';
+      saveState();
+      $('noteStatus').textContent = 'Cleared';
+    });
+
+    $('pickFolderBtn').addEventListener('click', () => {
+      postNative({ type: 'pickFolder' });
+    });
+
+    $('saveFolderBtn').addEventListener('click', () => {
+      const title = ($('noteTitleInput').value || 'Study Notes').trim();
+      const html = $('noteEditor').innerHTML || '';
+      $('noteStatus').textContent = 'Saving...';
+      postNative({ type: 'saveNote', title, html });
+    });
+
+    $('exportDriveBtn').addEventListener('click', () => {
+      const title = ($('noteTitleInput').value || 'Study Notes').trim();
+      const html = $('noteEditor').innerHTML || '';
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ title, html }))));
+      const url = `https://pawsture-web.vercel.app/drive#note=${encodeURIComponent(payload)}`;
+      $('noteStatus').textContent = 'Opening Google Drive exporter...';
+      postNative({ type: 'openURL', url });
+    });
+
     $('settingsBtn').addEventListener('click', () => {
       minimized = false;
+      notesOpen = false;
       settingsOpen = !settingsOpen;
       if (settingsOpen) {
         saveState();
@@ -2844,7 +3038,7 @@
     // Native drag anywhere on the card
     $('card').addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
-      if (e.target.closest('button, input, label, select, a')) return;
+      if (e.target.closest('button, input, label, select, a, [contenteditable]')) return;
       postNative({ type: 'dragStart' });
     });
 
@@ -2854,13 +3048,18 @@
       else startWorking();
     };
     window.pawstureTriggerBreak = () => triggerBreak(true);
-    window.pawstureOpenSettings = () => { minimized = false; settingsOpen = true; render(); };
+    window.pawstureOpenSettings = () => { minimized = false; notesOpen = false; settingsOpen = true; render(); };
     window.pawstureSyncNative = (info) => {
-      if (info && typeof info.launchAtLogin === 'boolean') {
-        state.launchAtLogin = info.launchAtLogin;
-        saveState();
-        render();
-      }
+      if (!info) return;
+      if (typeof info.launchAtLogin === 'boolean') state.launchAtLogin = info.launchAtLogin;
+      if (typeof info.notesFolderName === 'string') state.notesFolderName = info.notesFolderName;
+      saveState();
+      render();
+    };
+    window.pawstureNoteSaved = (res) => {
+      $('noteStatus').textContent = res && res.ok
+        ? `Saved ${res.filename} ✓`
+        : 'Could not save file';
     };
     window.pawstureSetSystemIdle = (isIdle) => {
       if (!state.idleAutoPause || !state.working || state.due) return;
