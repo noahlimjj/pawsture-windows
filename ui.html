@@ -106,10 +106,10 @@
     .card.mode-notes {
       width: 100%;
       height: 100vh;
-      min-width: 220px;
-      min-height: 300px;
+      min-width: 148px;
+      min-height: 240px;
       background: #ffffff;
-      padding: 8px 10px 10px;
+      padding: 6px 8px 8px;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -371,16 +371,17 @@
     .note-toolbar {
       display: flex;
       align-items: center;
-      gap: 4px;
-      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-bottom: 5px;
     }
     .fmt-btn {
       border: 1px solid #eee3e1;
       background: #fdf8f7;
       color: #231f20;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font: 800 10.5px inherit;
+      border-radius: 5px;
+      padding: 2.5px 5.5px;
+      font: 800 9.5px inherit;
       cursor: pointer;
     }
     .fmt-btn:hover { background: #f2e5e2; }
@@ -3702,10 +3703,17 @@
       $('guideBtn').textContent = `Stop ${guideRemaining}s`;
     }
 
+    function catBaseWidth() {
+      if (state.uiSize === 'lg') return 220;
+      if (state.uiSize === 'md') return 182;
+      return 148;
+    }
+
     function defaultNotesSize() {
-      if (state.uiSize === 'lg') return { w: 368, h: 520 };
-      if (state.uiSize === 'md') return { w: 310, h: 455 };
-      return { w: 268, h: 395 };
+      const w = catBaseWidth();
+      if (state.uiSize === 'lg') return { w, h: 460 };
+      if (state.uiSize === 'md') return { w, h: 410 };
+      return { w, h: 350 };
     }
 
     function syncWindowSize() {
@@ -3715,8 +3723,8 @@
         if (!wasNotesOpen) {
           wasNotesOpen = true;
           const def = defaultNotesSize();
-          const w = Math.max(230, state.noteWidth || def.w);
-          const h = Math.max(380, state.noteHeight || def.h);
+          const w = Math.max(148, state.noteWidth || def.w);
+          const h = Math.max(280, state.noteHeight || def.h);
           postNative({ type: 'resize', width: w, height: h });
         }
         return;
@@ -3729,7 +3737,7 @@
     }
 
     window.addEventListener('resize', () => {
-      if (notesOpen && !minimized && !settingsOpen && window.innerWidth >= 210 && window.innerHeight >= 220) {
+      if (notesOpen && !minimized && !settingsOpen && window.innerWidth >= 148 && window.innerHeight >= 240) {
         state.noteWidth = Math.round(window.innerWidth);
         state.noteHeight = Math.round(window.innerHeight);
         saveState();
