@@ -25,6 +25,12 @@
       cursor: grab;
       overflow: hidden;
     }
+    .card[data-size="md"] { width: 182px; padding: 7px 9px 8px; }
+    .card[data-size="lg"] { width: 220px; padding: 8px 10px 9px; }
+    .card[data-size="md"] .cat-stage { height: 88px; }
+    .card[data-size="md"] .cat-svg { width: 102px; height: 86px; }
+    .card[data-size="lg"] .cat-stage { height: 112px; }
+    .card[data-size="lg"] .cat-svg { width: 128px; height: 108px; }
     .card:active { cursor: grabbing; }
     .card.minimized {
       width: 130px;
@@ -98,10 +104,14 @@
       height: 114px;
     }
     .card.mode-notes {
-      width: 274px;
+      width: 256px;
       background: #ffffff;
       padding: 9px 10px 10px;
     }
+    .card.mode-notes[data-size="md"] { width: 310px; padding: 10px 12px 11px; }
+    .card.mode-notes[data-size="md"] .note-editor { min-height: 172px; max-height: 250px; font-size: 12px; }
+    .card.mode-notes[data-size="lg"] { width: 368px; padding: 11px 13px 12px; }
+    .card.mode-notes[data-size="lg"] .note-editor { min-height: 228px; max-height: 320px; font-size: 13px; }
     .card.mode-notes .cat-stage { display: none; }
     .card.is-due { border-color: #d69d9d; }
 
@@ -1988,6 +1998,18 @@
 
       <div class="group">
         <div class="g-head">
+          <strong>Cat &amp; notepad size</strong>
+          <span id="sizeSummary">Small</span>
+        </div>
+        <div class="hat-grid" id="sizeGrid">
+          <button class="chip active" type="button" data-size="sm">Small</button>
+          <button class="chip" type="button" data-size="md">Medium</button>
+          <button class="chip" type="button" data-size="lg">Large</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="g-head">
           <strong>Cat coat</strong>
           <span id="coatSummary">Milk · 0/5 unlocked</span>
         </div>
@@ -2123,6 +2145,7 @@
     ];
     const THEME_LABEL = { sunny: 'Sunny', rainy: 'Rainy', sunset: 'Sunset', night: 'Night' };
     const COAT_LABEL = { milk: 'White', tabby: 'Tabby', orange: 'Orange', grey: 'Grey', calico: 'Calico', tuxedo: 'Tuxedo' };
+    const SIZE_LABEL = { sm: 'Small', md: 'Medium', lg: 'Large' };
 
     const DEFAULTS = {
       interval: 20,
@@ -2147,6 +2170,7 @@
       noteTitle: 'Study Notes',
       noteHtml: '',
       notesFolderName: '',
+      uiSize: 'sm',
       coat: 'milk',
       theme: 'sunny',
       hat: 'none',
@@ -2453,6 +2477,8 @@
       const showSummary = !isMin && summaryOpen && !settingsOpen && !showNotes;
       const showCelebrate = !isMin && celebrateOpen && !settingsOpen && !summaryOpen && !showNotes;
 
+      const sz = SIZE_LABEL[state.uiSize] ? state.uiSize : 'sm';
+      card.dataset.size = sz;
       card.classList.toggle('minimized', isMin);
       card.classList.toggle('expanded', !isMin && (showSettings || showBreak));
       card.classList.toggle('mode-summary', showSummary);
@@ -2552,6 +2578,11 @@
       $('idleToggle').checked = state.idleAutoPause !== false;
       $('loginToggle').checked = !!state.launchAtLogin;
       $('extrasToggle').checked = state.includeExtras;
+
+      $('sizeSummary').textContent = SIZE_LABEL[sz] || 'Small';
+      document.querySelectorAll('#sizeGrid .chip').forEach(b => {
+        b.classList.toggle('active', b.dataset.size === sz);
+      });
 
       const unlockedCoats = COATS.filter(c => c.req > 0 && state.treatsFed >= c.req).length;
       $('coatSummary').textContent = `${COAT_LABEL[coat] || 'White'} · ${unlockedCoats}/5`;
@@ -2905,6 +2936,14 @@
       $('brandName').textContent = displayName;
       $('nameSummary').textContent = displayName;
       $('feedBtn').textContent = state.catName.trim() ? `Feed ${displayName}` : 'Feed cat';
+    });
+
+    $('sizeGrid').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b || !b.dataset.size) return;
+      state.uiSize = b.dataset.size;
+      saveState();
+      render();
     });
 
     $('coatGrid').addEventListener('click', (e) => {
