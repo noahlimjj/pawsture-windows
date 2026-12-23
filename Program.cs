@@ -391,16 +391,17 @@ internal sealed class FloatingCatForm : Form
             var ctx = await listener.GetContextAsync();
             var query = ctx.Request.Url?.Query ?? "";
             var token = "";
+            var refresh = "";
             foreach (var part in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
             {
                 var kv = part.Split('=', 2);
-                if (kv.Length == 2 && kv[0] == "token")
-                    token = Uri.UnescapeDataString(kv[1]);
+                if (kv.Length == 2 && kv[0] == "token") token = Uri.UnescapeDataString(kv[1]);
+                else if (kv.Length == 2 && kv[0] == "refresh") refresh = Uri.UnescapeDataString(kv[1]);
             }
             var ok = !string.IsNullOrEmpty(token);
             if (ok)
             {
-                try { File.WriteAllText(_driveTokenFile, token); } catch { }
+                SaveDriveAuth(token, refresh);
                 BeginInvoke(() =>
                 {
                     ShowPanel();
@@ -426,11 +427,64 @@ internal sealed class FloatingCatForm : Form
         }
     }
 
-    private async Task DriveApiRequestAsync(string reqId, string urlStr, string method, string contentType, string bodyStr, string resourceKeys)
+    private (string token, string refresh) LoadDriveAuth()
     {
         try
         {
-            var token = File.Exists(_driveTokenFile) ? File.ReadAllText(_driveTokenFile).Trim() : "";
+            if (!File.Exists(_driveTokenFile)) return ("", "");
+            var raw = File.ReadAllText(_driveTokenFile).Trim();
+            if (raw.StartsWith("{"))
+            {
+                using var doc = JsonDocument.Parse(raw);
+                var t = doc.RootElement.TryGetProperty("token", out var te) ? te.GetString() ?? "" : "";
+                var r = doc.RootElement.TryGetProperty("refresh", out var re) ? re.GetString() ?? "" : "";
+                return (t, r);
+            }
+            return (raw, "");
+        }
+        catch { return ("", ""); }
+    }
+
+    private void SaveDriveAuth(string token, string? refresh = null)
+    {
+        try
+        {
+            var existing = LoadDriveAuth().refresh;
+            var finalRef = !string.IsNullOrEmpty(refresh) ? refresh : existing;
+            var json = JsonSerializer.Serialize(new Dictionary<string, string> { ["token"] = token, ["refresh"] = finalRef });
+            File.WriteAllText(_driveTokenFile, json);
+        }
+        catch { }
+    }
+
+    private async Task<string?> RefreshDriveTokenAsync()
+    {
+        var (_, refresh) = LoadDriveAuth();
+        if (string.IsNullOrEmpty(refresh)) return null;
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Post, "https://pawstureapp.vercel.app/api/drive-token");
+            req.Content = new StringContent(JsonSerializer.Serialize(new Dictionary<string, string> { ["refresh_token"] = refresh }), Encoding.UTF8, "application/json");
+            using var resp = await _http.SendAsync(req);
+            if (!resp.IsSuccessStatusCode) return null;
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            var newTok = doc.RootElement.TryGetProperty("access_token", out var te) ? te.GetString() ?? "" : "";
+            if (!string.IsNullOrEmpty(newTok)) { SaveDriveAuth(newTok, refresh); return newTok; }
+        }
+        catch { }
+        return null;
+    }
+
+    private async Task DriveApiRequestAsync(string reqId, string urlStr, string method, string contentType, string bodyStr, string resourceKeys, bool retried = false)
+    {
+        try
+        {
+            var (token, refresh) = LoadDriveAuth();
+            if (string.IsNullOrEmpty(token) && !retried && !string.IsNullOrEmpty(refresh))
+            {
+                token = await RefreshDriveTokenAsync() ?? "";
+                retried = true;
+            }
             if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(urlStr))
             {
                 BeginInvoke(() => RunJs($"window.pawstureDriveResponse && window.pawstureDriveResponse({JsonSerializer.Serialize(reqId)}, 401, \"{{}}\")"));
@@ -445,6 +499,15 @@ internal sealed class FloatingCatForm : Form
 
             using var resp = await _http.SendAsync(req);
             var status = (int)resp.StatusCode;
+            if (status == 401 && !retried && !string.IsNullOrEmpty(refresh))
+            {
+                var refreshed = await RefreshDriveTokenAsync();
+                if (!string.IsNullOrEmpty(refreshed))
+                {
+                    await DriveApiRequestAsync(reqId, urlStr, method, contentType, bodyStr, resourceKeys, true);
+                    return;
+                }
+            }
             if (status == 401 && File.Exists(_driveTokenFile)) File.Delete(_driveTokenFile);
             var text = await resp.Content.ReadAsStringAsync();
             BeginInvoke(() => RunJs($"window.pawstureDriveResponse && window.pawstureDriveResponse({JsonSerializer.Serialize(reqId)}, {status}, {JsonSerializer.Serialize(text)})"));
