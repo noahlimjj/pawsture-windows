@@ -3858,7 +3858,7 @@
     }
 
     function syncWindowSize() {
-      const inNotes = notesOpen && !minimized && !settingsOpen;
+      const inNotes = notesOpen && !minimized && !settingsOpen && !state.due && !celebrateOpen && !summaryOpen;
       postNative({ type: 'setResizable', enabled: inNotes });
       if (inNotes) {
         if (!wasNotesOpen) {
@@ -4045,11 +4045,11 @@
       const card = $('card');
       const m = currentMove();
       const isMin = minimized;
-      const showNotes = !isMin && notesOpen && !settingsOpen;
-      const showBreak = !isMin && state.due && !settingsOpen && !summaryOpen && !celebrateOpen && !showNotes;
       const showSettings = !isMin && settingsOpen;
-      const showSummary = !isMin && summaryOpen && !settingsOpen && !showNotes;
-      const showCelebrate = !isMin && celebrateOpen && !settingsOpen && !summaryOpen && !showNotes;
+      const showSummary = !isMin && summaryOpen && !settingsOpen;
+      const showCelebrate = !isMin && celebrateOpen && !settingsOpen && !summaryOpen;
+      const showBreak = !isMin && state.due && !settingsOpen && !summaryOpen && !celebrateOpen;
+      const showNotes = !isMin && notesOpen && !settingsOpen && !showBreak && !showCelebrate && !showSummary;
 
       const sz = SIZE_LABEL[state.uiSize] ? state.uiSize : 'sm';
       card.dataset.size = sz;
