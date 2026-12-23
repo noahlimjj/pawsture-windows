@@ -3632,15 +3632,18 @@
         try {
           const er = await nativeDriveFetch(`https://www.googleapis.com/drive/v3/files/${existingId}/export?mimeType=text/html`);
           if (er.status === 200 && er.text) {
+            const sm = er.text.match(/<style[^>]*>[\s\S]*?<\/style>/i);
+            const oldStyle = sm ? sm[0] : '';
             const bm = er.text.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
             const oldBody = bm ? bm[1].trim() : '';
             const tmpOld = document.createElement('div'); tmpOld.innerHTML = oldBody;
             const tmpNew = document.createElement('div'); tmpNew.innerHTML = html;
-            const oldNorm = (tmpOld.innerText || '').replace(/\s+/g, ' ').trim();
-            const newNorm = (tmpNew.innerText || '').replace(/\s+/g, ' ').trim();
-            if (oldNorm && newNorm && !newNorm.includes(oldNorm.slice(0, Math.min(40, oldNorm.length)))) {
+            const oldWords = (tmpOld.innerText || '').toLowerCase().match(/\w{2,}/g) || [];
+            const newSet = new Set((tmpNew.innerText || '').toLowerCase().match(/\w{2,}/g) || []);
+            const overlap = oldWords.length ? (oldWords.filter(w => newSet.has(w)).length / oldWords.length) : 1;
+            if (oldWords.length > 0 && newSet.size > 0 && overlap < 0.45) {
               const stamp = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-              mergedHtml = `<!doctype html><html><head><meta charset="utf-8"></head><body>${oldBody}<hr><p style="color:#8a7b7b;font-size:10pt;"><i>Added ${stamp}</i></p>${html}</body></html>`;
+              mergedHtml = `<!doctype html><html><head><meta charset="utf-8">${oldStyle}</head><body>${oldBody}<hr><p style="color:#8a7b7b;font-size:10pt;"><i>Added ${stamp}</i></p>${html}</body></html>`;
               verb = 'Appended to';
             }
           }
