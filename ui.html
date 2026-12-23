@@ -963,6 +963,33 @@
       --stripe: #b0653a;
       --nose: #d4847a;
     }
+    .cat-stage[data-coat="siamese"] {
+      --fur: #f2e8d5;
+      --fur-tail: #63493b;
+      --paw: #6e5242;
+      --muzzle: #7c5e4d;
+      --ear-in: #8c6c5c;
+      --stripe: #4a3428;
+      --nose: #3d2a20;
+    }
+    .cat-stage[data-coat="sakura"] {
+      --fur: #f6d5dc;
+      --fur-tail: #e8b5c0;
+      --paw: #fff0f3;
+      --muzzle: #fff3f6;
+      --ear-in: #e89eb0;
+      --stripe: #b56578;
+      --nose: #c96f84;
+    }
+    .cat-stage[data-coat="midnight"] {
+      --fur: #32374f;
+      --fur-tail: #262a3d;
+      --paw: #d6dcf0;
+      --muzzle: #dce1f2;
+      --ear-in: #7b7f9e;
+      --stripe: #d4b46a;
+      --nose: #d4a66a;
+    }
 
     /* Unlockable hats / accessories */
     .cat-stage[data-hat="sprout"] .hat-sprout,
@@ -3261,11 +3288,14 @@
         </div>
         <div class="hat-grid" id="coatGrid">
           <button class="chip active" type="button" data-coat="milk" data-req="0">White</button>
-          <button class="chip" type="button" data-coat="tabby" data-req="3">Tabby</button>
-          <button class="chip" type="button" data-coat="orange" data-req="10">Orange</button>
-          <button class="chip" type="button" data-coat="grey" data-req="30">Grey</button>
-          <button class="chip" type="button" data-coat="calico" data-req="100">Calico</button>
-          <button class="chip" type="button" data-coat="tuxedo" data-req="200">Tuxedo</button>
+          <button class="chip" type="button" data-coat="tabby" data-req="2">Tabby</button>
+          <button class="chip" type="button" data-coat="orange" data-req="4">Orange</button>
+          <button class="chip" type="button" data-coat="grey" data-req="7">Grey</button>
+          <button class="chip" type="button" data-coat="calico" data-req="10">Calico</button>
+          <button class="chip" type="button" data-coat="tuxedo" data-req="14">Tuxedo</button>
+          <button class="chip" type="button" data-coat="siamese" data-req="50">Siamese</button>
+          <button class="chip" type="button" data-coat="sakura" data-req="100">Sakura</button>
+          <button class="chip" type="button" data-coat="midnight" data-req="200">Midnight</button>
         </div>
       </div>
 
@@ -3389,14 +3419,17 @@
     ];
     const COATS = [
       { id: 'milk', name: 'White', req: 0 },
-      { id: 'tabby', name: 'Tabby', req: 3 },
-      { id: 'orange', name: 'Orange', req: 10 },
-      { id: 'grey', name: 'Grey', req: 30 },
-      { id: 'calico', name: 'Calico', req: 100 },
-      { id: 'tuxedo', name: 'Tuxedo', req: 200 }
+      { id: 'tabby', name: 'Tabby', req: 2 },
+      { id: 'orange', name: 'Orange', req: 4 },
+      { id: 'grey', name: 'Grey', req: 7 },
+      { id: 'calico', name: 'Calico', req: 10 },
+      { id: 'tuxedo', name: 'Tuxedo', req: 14 },
+      { id: 'siamese', name: 'Siamese', req: 50 },
+      { id: 'sakura', name: 'Sakura', req: 100 },
+      { id: 'midnight', name: 'Midnight', req: 200 }
     ];
     const THEME_LABEL = { sunny: 'Sunny', rainy: 'Rainy', sunset: 'Sunset', night: 'Night' };
-    const COAT_LABEL = { milk: 'White', tabby: 'Tabby', orange: 'Orange', grey: 'Grey', calico: 'Calico', tuxedo: 'Tuxedo' };
+    const COAT_LABEL = { milk: 'White', tabby: 'Tabby', orange: 'Orange', grey: 'Grey', calico: 'Calico', tuxedo: 'Tuxedo', siamese: 'Siamese', sakura: 'Sakura', midnight: 'Midnight' };
     const SIZE_LABEL = { sm: 'Small', md: 'Medium', lg: 'Large' };
 
     const DEFAULTS = {
@@ -4165,7 +4198,7 @@
       });
 
       const unlockedCoats = COATS.filter(c => c.req > 0 && state.treatsFed >= c.req).length;
-      $('coatSummary').textContent = `${COAT_LABEL[coat] || 'White'} · ${unlockedCoats}/5`;
+      $('coatSummary').textContent = `${COAT_LABEL[coat] || 'White'} · ${unlockedCoats}/${COATS.length - 1}`;
       document.querySelectorAll('#coatGrid .chip').forEach(b => {
         const req = Number(b.dataset.req || 0);
         const locked = state.treatsFed < req;
