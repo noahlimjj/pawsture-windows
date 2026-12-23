@@ -3638,8 +3638,8 @@
             const oldBody = bm ? bm[1].trim() : '';
             const tmpOld = document.createElement('div'); tmpOld.innerHTML = oldBody;
             const tmpNew = document.createElement('div'); tmpNew.innerHTML = html;
-            const oldWords = (tmpOld.innerText || '').toLowerCase().match(/\w{2,}/g) || [];
-            const newSet = new Set((tmpNew.innerText || '').toLowerCase().match(/\w{2,}/g) || []);
+            const oldWords = (tmpOld.textContent || '').toLowerCase().match(/\w{2,}/g) || [];
+            const newSet = new Set((tmpNew.textContent || '').toLowerCase().match(/\w{2,}/g) || []);
             const overlap = oldWords.length ? (oldWords.filter(w => newSet.has(w)).length / oldWords.length) : 1;
             if (oldWords.length > 0 && newSet.size > 0 && overlap < 0.45) {
               const stamp = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -3654,7 +3654,11 @@
           body: mergedHtml
         });
         if (r.status === 401) { openDriveAuthInBrowser(); return; }
-        $('noteStatus').textContent = r.json && r.json.id ? `${verb} "${title}" in Drive ✓` : 'Drive update failed';
+        if (r.status === 403) {
+          $('noteStatus').textContent = 'Can only edit docs created by Pawsture — rename title to create new';
+          return;
+        }
+        $('noteStatus').textContent = r.json && r.json.id ? `${verb} "${title}" in Drive ✓` : `Drive update failed (${r.status})`;
         return;
       }
 
