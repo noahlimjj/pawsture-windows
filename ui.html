@@ -905,7 +905,7 @@
 
     .face-neutral,.face-happy,.face-angry,.face-sad,.face-sleep,.laptop-prop,.treat-prop,.eat-fish-prop,.pomo-prop,.dance-notes,.happy-heart,.wake-sparkles,.tap-tick-l,.tap-tick-r,.screen-glow,.sleep-z,.bg-night,.bg-rain,.bg-sunset,
     .hat-sprout,.hat-glasses,.hat-bow,.hat-headphones,.hat-crown,
-    .scene-chin-tuck,.scene-wall-angels,.scene-shoulder-rolls,.scene-chest-opener,.scene-cat-cow,.scene-neck-tilt,
+    .scene-sleep,.scene-chin-tuck,.scene-wall-angels,.scene-shoulder-rolls,.scene-chest-opener,.scene-cat-cow,.scene-neck-tilt,
     .scene-spinal-twist,.scene-wrist-stretch,.scene-side-reach,.scene-thoracic-ext,.scene-dead-hang,.scene-scap-retract { display: none; }
 
     /* Cat Coat Color Palettes (CSS variables apply to ALL 12 exercises + main cat!) */
@@ -1001,6 +1001,84 @@
       stroke-width: 0.85;
     }
 
+    /* Dog Breed Palettes */
+    .cat-stage[data-pet="dog"] {
+      --fur: #e29d52;
+      --fur-tail: #d48b3e;
+      --paw: #fff3df;
+      --muzzle: #fff3df;
+      --ear-in: #c97f42;
+      --stripe: transparent;
+      --nose: #231f20;
+      --dog-ear: #c98038;
+    }
+    .cat-stage[data-pet="dog"][data-coat="golden"] {
+      --fur: #e8c27a;
+      --fur-tail: #dbb265;
+      --paw: #faedd4;
+      --muzzle: #faedd4;
+      --ear-in: #cfa055;
+      --nose: #2d2420;
+      --dog-ear: #cfa055;
+    }
+    .cat-stage[data-pet="dog"][data-coat="corgi"] {
+      --fur: #d98a4a;
+      --fur-tail: #d98a4a;
+      --paw: #ffffff;
+      --muzzle: #ffffff;
+      --ear-in: #e5b2a0;
+      --nose: #231f20;
+      --dog-ear: #c97b3c;
+    }
+    .cat-stage[data-pet="dog"][data-coat="husky"] {
+      --fur: #64707d;
+      --fur-tail: #525d69;
+      --paw: #f7f9fc;
+      --muzzle: #f7f9fc;
+      --ear-in: #c9a7ab;
+      --nose: #231f20;
+      --dog-ear: #4e5966;
+    }
+    .cat-stage[data-pet="dog"][data-coat="dalmatian"] {
+      --fur: #ffffff;
+      --fur-tail: #f7f4f2;
+      --paw: #ffffff;
+      --muzzle: #ffffff;
+      --ear-in: #cfa7a7;
+      --nose: #231f20;
+      --dog-ear: #2d2a2d;
+    }
+    .cat-stage[data-pet="dog"][data-coat="poodle"] {
+      --fur: #c98863;
+      --fur-tail: #ba7854;
+      --paw: #e8be9e;
+      --muzzle: #f2d5be;
+      --ear-in: #b06f4c;
+      --nose: #3d2820;
+      --dog-ear: #b57350;
+    }
+
+    /* Dog vs Cat feature toggles */
+    .dog-only, .dog-spots { display: none; }
+    .cat-stage[data-pet="dog"] .cat-only { display: none !important; }
+    .cat-stage[data-pet="dog"] .dog-only { display: block; }
+    .cat-stage[data-pet="dog"][data-coat="dalmatian"] .dog-spots { display: block; }
+    .cat-stage[data-pet="dog"] .eat-fish-prop { display: none !important; }
+    .cat-stage[data-pet="dog"][data-mode="celebrate"] .eat-bone-prop { display: block; animation: fishChomp 0.48s ease-in-out infinite; }
+    .cat-stage[data-pet="dog"] .cat-tail { animation: tailFast 0.9s ease-in-out infinite; }
+    .cat-stage[data-pet="dog"][data-mode="working"] .cat-tail { animation: tail 1.8s ease-in-out infinite; }
+    .cat-stage[data-pet="dog"][data-mode="celebrate"] .cat-tail,
+    .cat-stage[data-pet="dog"].petted:not([data-mode="idle"]) .cat-tail { animation: tailFast 0.28s ease-in-out infinite; }
+    .eat-bone-prop { display: none; transform-origin: 72px 62px; }
+    .dog-ear-left { transform-origin: 55px 38px; }
+    .dog-ear-right { transform-origin: 89px 38px; }
+    .cat-stage[data-pet="dog"][data-mode="celebrate"] .dog-ear-left,
+    .cat-stage[data-pet="dog"].petted .dog-ear-left { animation: dogEarFlopL 0.45s ease-in-out infinite; }
+    .cat-stage[data-pet="dog"][data-mode="celebrate"] .dog-ear-right,
+    .cat-stage[data-pet="dog"].petted .dog-ear-right { animation: dogEarFlopR 0.45s ease-in-out infinite; }
+    @keyframes dogEarFlopL { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(12deg); } }
+    @keyframes dogEarFlopR { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-12deg); } }
+
     /* Unlockable hats / accessories */
     .cat-stage[data-hat="sprout"] .hat-sprout,
     .cat-stage[data-hat="glasses"] .hat-glasses,
@@ -1038,15 +1116,59 @@
     .cat-stage[data-mood="angry"] .face-angry { display: block; }
     .cat-stage[data-mood="sad"] .face-sad { display: block; }
 
-    /* Sleepy state when stopped (idle) */
-    .cat-stage[data-mode="idle"] .face-neutral,
-    .cat-stage[data-mode="idle"] .face-happy,
-    .cat-stage[data-mode="idle"] .face-angry,
-    .cat-stage[data-mode="idle"] .face-sad { display: none; }
-    .cat-stage[data-mode="idle"] .face-sleep,
-    .cat-stage[data-mode="idle"] .sleep-z { display: block; }
-    .cat-stage[data-mode="idle"] .cat-tail { animation: none; }
-    .sleep-z { animation: zFloat 2.4s ease-in-out infinite; }
+    /* Curled-up realistic sleeping cat when stopped (idle) */
+    .cat-stage[data-mode="idle"] .cat-main,
+    .cat-stage[data-mode="idle"] .cat-shadow,
+    .cat-stage[data-mode="idle"] .sleep-z,
+    .cat-stage[data-mode="idle"] .laptop-prop { display: none; }
+    .cat-stage[data-mode="idle"] .scene-sleep { display: block; }
+    .sl-body { transform-origin: 76px 96px; animation: sleepBreathe 4.2s ease-in-out infinite; }
+    .sl-head { transform-origin: 54px 86px; animation: sleepHeadBob 4.2s ease-in-out infinite; }
+    .sl-ear-r { transform-origin: 62px 66px; animation: sleepEarTwitch 7.6s ease-in-out infinite; }
+    .sl-tail-tip { transform-origin: 96px 88px; animation: sleepTailDream 6.4s ease-in-out infinite; }
+    .sl-bubble { transform-origin: 36px 81px; animation: sleepBubble 4.2s ease-in-out infinite; }
+    .sl-z1 { transform-origin: 84px 56px; animation: sleepZDrift 3.6s ease-in-out infinite; }
+    .sl-z2 { transform-origin: 96px 46px; animation: sleepZDrift 3.6s ease-in-out 1.2s infinite; }
+    .sl-z3 { transform-origin: 108px 36px; animation: sleepZDrift 3.6s ease-in-out 2.4s infinite; }
+    .cat-stage.petted[data-mode="idle"] .sl-body { animation: sleepPurrPet 0.55s ease-in-out 2; }
+    .cat-stage.petted[data-mode="idle"] .sl-tail-tip { animation: tailFast 0.4s ease-in-out infinite; }
+    @keyframes sleepBreathe {
+      0%, 100% { transform: scaleY(1) scaleX(1) translateY(0px); }
+      45%      { transform: scaleY(1.06) scaleX(1.018) translateY(-1.1px); }
+      55%      { transform: scaleY(1.06) scaleX(1.018) translateY(-1.1px); }
+    }
+    @keyframes sleepHeadBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      48%      { transform: translateY(-0.9px) rotate(-1.2deg); }
+      54%      { transform: translateY(-0.9px) rotate(-1.2deg); }
+    }
+    @keyframes sleepEarTwitch {
+      0%, 84%, 100% { transform: rotate(0deg); }
+      87%           { transform: rotate(11deg); }
+      90%           { transform: rotate(-2deg); }
+      93%           { transform: rotate(8deg); }
+      96%           { transform: rotate(0deg); }
+    }
+    @keyframes sleepTailDream {
+      0%, 100% { transform: rotate(0deg); }
+      40%      { transform: rotate(5deg); }
+      55%      { transform: rotate(2deg); }
+      75%      { transform: rotate(-4deg); }
+    }
+    @keyframes sleepBubble {
+      0%, 100% { transform: scale(0.72); opacity: 0.55; }
+      45%, 55% { transform: scale(1.18); opacity: 0.92; }
+    }
+    @keyframes sleepZDrift {
+      0%   { transform: translate(0px, 6px) scale(0.75); opacity: 0; }
+      25%  { opacity: 0.85; }
+      75%  { opacity: 0.65; }
+      100% { transform: translate(9px, -14px) scale(1.12); opacity: 0; }
+    }
+    @keyframes sleepPurrPet {
+      0%, 100% { transform: scaleY(1) scaleX(1); }
+      50%      { transform: scaleY(0.92) scaleX(1.06); }
+    }
 
     /* Cute wake-up intro (waking) & farewell wave (goodbye) */
     .cat-stage[data-mode="waking"] .face-neutral,
@@ -1102,8 +1224,7 @@
     .cat-torso { animation: breathe 3.4s ease-in-out infinite; }
     .cat-tail { animation: tail 3.2s ease-in-out infinite; }
 
-    /* Laptop in idle, paused & working (hidden during waking, goodbye, celebrate) */
-    .cat-stage[data-mode="idle"] .laptop-prop,
+    /* Laptop in paused & working (hidden during idle sleep, waking, goodbye, celebrate) */
     .cat-stage[data-mode="paused"] .laptop-prop,
     .cat-stage[data-mode="working"] .laptop-prop { display: block; }
     .cat-stage[data-mode="idle"] .cat-arm-left,
@@ -2138,6 +2259,90 @@
           <circle cx="118" cy="40" r="2" fill="#cfa7a7"/>
         </g>
 
+        <!-- ===== COZY CURLED-UP SLEEPING CAT (IDLE MODE) ===== -->
+        <g class="scene-sleep">
+          <!-- Soft warm cushion / nap bed -->
+          <ellipse cx="72" cy="103" rx="43" ry="5.5" fill="#dfd0c9" fill-opacity="0.7"/>
+          <ellipse cx="72" cy="97.5" rx="41" ry="10.5" fill="#f3e0d9" stroke="#d5b8ae" stroke-width="1.8"/>
+          <ellipse cx="72" cy="96.5" rx="34" ry="7.2" fill="#fbf1ec" stroke="#e4cdc5" stroke-width="1.1" stroke-dasharray="3 3"/>
+
+          <!-- Curled-up breathing body (croissant loaf) -->
+          <g class="sl-body">
+            <!-- Rounded sleeping back & haunch -->
+            <path d="M44 92 C43 76 56 64 76 64 C95 64 107 75 106 89 C105.5 96 96 99 78 99 L52 99 C45 99 44 96 44 92 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.7" stroke-linejoin="round"/>
+            <!-- Soft belly tuck -->
+            <ellipse cx="72" cy="94.5" rx="18" ry="4.6" fill="var(--muzzle)" fill-opacity="0.72"/>
+            <!-- Tabby back stripes curving naturally over spine -->
+            <path class="cat-only" d="M68 65.5 C70 70 70.5 74 69 78 M78 65 C81 70 81.5 75 79.5 79.5 M88 67.5 C91 72 91.5 77 89 81.5 M96 73 C98 76.5 98 80 96 83" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <!-- Dalmatian sleep spots -->
+            <g class="dog-spots">
+              <circle cx="74" cy="74" r="3.2" fill="#2d2a2d"/>
+              <circle cx="88" cy="79" r="2.6" fill="#2d2a2d"/>
+              <circle cx="96" cy="86" r="2.2" fill="#2d2a2d"/>
+              <circle cx="65" cy="82" r="2.1" fill="#2d2a2d"/>
+            </g>
+            <!-- Cozy curled tail wrapped around front with dreamy tip motion -->
+            <g class="sl-tail-tip">
+              <path d="M101 91 C106 96 96 101 81 100 C73 99.5 67 98 63 96" stroke="#231f20" stroke-width="7.2" stroke-linecap="round" fill="none"/>
+              <path d="M101 91 C106 96 96 101 81 100 C73 99.5 67 98 63 96" stroke="var(--fur-tail)" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+              <path d="M93 98.5 L94.5 95.5 M84 100.5 L85 97.2 M75 99.8 L76 96.8" stroke="var(--stripe)" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- Tucked little front paws under cheek -->
+          <ellipse cx="44" cy="94" rx="6.2" ry="3.8" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+          <ellipse cx="55.5" cy="95.2" rx="6.2" ry="3.8" fill="var(--paw)" stroke="#231f20" stroke-width="2.2"/>
+          <path d="M42.5 93.8 V95.6 M45.5 93.8 V95.6 M54 95 V96.8 M57 95 V96.8" stroke="#231f20" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.5"/>
+
+          <!-- Resting sleeping head tucked onto paws -->
+          <g class="sl-head">
+            <!-- Left ear (cat pointy) -->
+            <g class="cat-only">
+              <path d="M40 72 L35 58 L48 65 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M40.5 69.5 L38 62.5 L45 66 Z" fill="var(--ear-in)"/>
+            </g>
+            <!-- Right ear (cat pointy, occasional lifelike sleep twitch!) -->
+            <g class="sl-ear-r cat-only">
+              <path d="M59 66 L67 55 L69 70 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M61.5 66.5 L65.8 60 L66.8 68.5 Z" fill="var(--ear-in)"/>
+            </g>
+            <!-- Chubby resting head -->
+            <ellipse cx="52.5" cy="79" rx="17" ry="13.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.7"/>
+            <!-- Soft muzzle & forehead tabby M -->
+            <ellipse cx="46.5" cy="84" rx="6.5" ry="4.4" fill="var(--muzzle)"/>
+            <path class="cat-only" d="M47 67.5 L48.5 72 M52.5 66.5 L52.5 72.5 M57.5 67.5 L56 72" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
+            <!-- Floppy dog ears while sleeping -->
+            <path class="dog-only" d="M41 72 C34 73 33 83 37 87 C40 89 43 85 43 79 Z" fill="var(--dog-ear)" stroke="#231f20" stroke-width="2.4" stroke-linejoin="round"/>
+            <g class="sl-ear-r dog-only">
+              <path d="M61 68 C69 68 72 79 67 85 C63 87 60 82 61 75 Z" fill="var(--dog-ear)" stroke="#231f20" stroke-width="2.4" stroke-linejoin="round"/>
+            </g>
+            <!-- Dalmatian sleeping head spot -->
+            <circle class="dog-spots" cx="56" cy="72" r="2.6" fill="#2d2a2d"/>
+            <!-- Peaceful closed sleeping eyes (gentle downward arcs) -->
+            <path d="M41.5 78.5 Q44.2 81.2 47 78.8" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+            <path d="M52 79.2 Q54.8 81.8 57.5 79.2" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+            <!-- Rosy cozy blush -->
+            <ellipse cx="40.5" cy="82.5" rx="2.7" ry="1.4" fill="#e8a49c" fill-opacity="0.6"/>
+            <ellipse cx="58.5" cy="83.2" rx="2.7" ry="1.4" fill="#e8a49c" fill-opacity="0.6"/>
+            <!-- Little nose & peaceful smile -->
+            <ellipse cx="48.5" cy="82.4" rx="2.4" ry="1.7" fill="var(--nose)"/>
+            <path d="M46.5 85 Q48.5 86.6 50.5 85" stroke="#231f20" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+            <!-- Relaxed whiskers (cat only) -->
+            <path class="cat-only" d="M36.5 80.5 L30.5 79.5 M36.5 83.5 L31 84.5" stroke="#231f20" stroke-width="1.4" stroke-linecap="round"/>
+            <path class="cat-only" d="M62.5 82 L68.5 81.5 M62 85 L68 86" stroke="#231f20" stroke-width="1.4" stroke-linecap="round"/>
+            <!-- Tiny soft breathing sleep bubble -->
+            <g class="sl-bubble">
+              <circle cx="35.5" cy="80.5" r="3.4" fill="#eef6fc" fill-opacity="0.82" stroke="#a9c6dc" stroke-width="1.2"/>
+              <circle cx="34.5" cy="79.5" r="0.9" fill="#ffffff"/>
+            </g>
+          </g>
+
+          <!-- Staggered drifting Zzz -->
+          <text class="sl-z1" x="82" y="57" fill="#b08787" font-size="10.5" font-weight="800" font-family="ui-rounded,system-ui">z</text>
+          <text class="sl-z2" x="93" y="47" fill="#c39c9c" font-size="9" font-weight="800" font-family="ui-rounded,system-ui">z</text>
+          <text class="sl-z3" x="104" y="38" fill="#d5b3b3" font-size="7.5" font-weight="800" font-family="ui-rounded,system-ui">z</text>
+        </g>
+
         <!-- ===== EXERCISE 1: CHIN TUCKS (Side Profile: Smooth Horizontal Glide to Headrest) ===== -->
         <g class="scene-chin-tuck">
           <!-- Vertical headrest posture wall line -->
@@ -2946,10 +3151,18 @@
             <path d="M55 66 C55 58 62 56 72 56 C82 56 89 58 89 66 L91 95 C91 99 87 101 82 101 L62 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
             <!-- Soft fawn belly/chest patch -->
             <ellipse cx="72" cy="80" rx="10" ry="13" fill="var(--muzzle)"/>
-            <!-- Tabby side stripes -->
-            <path d="M55.5 67 L64 69 M55 73.5 L63.5 75 M54.5 80 L63 81.5 M54.5 86.5 L62 87.5 M88.5 67 L80 69 M89 73.5 L80.5 75 M89.5 80 L81 81.5 M89.5 86.5 L82 87.5" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M60 66 Q72 72 84 66" stroke="var(--stripe)" stroke-width="2.1" stroke-linecap="round" fill="none"/>
-            <path d="M63 72 Q72 77 81 72" stroke="var(--stripe)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            <!-- Tabby side stripes (cat only) -->
+            <g class="cat-only">
+              <path d="M55.5 67 L64 69 M55 73.5 L63.5 75 M54.5 80 L63 81.5 M54.5 86.5 L62 87.5 M88.5 67 L80 69 M89 73.5 L80.5 75 M89.5 80 L81 81.5 M89.5 86.5 L82 87.5" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M60 66 Q72 72 84 66" stroke="var(--stripe)" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+              <path d="M63 72 Q72 77 81 72" stroke="var(--stripe)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            </g>
+            <!-- Dalmatian body spots -->
+            <g class="dog-spots">
+              <circle cx="60" cy="74" r="2.8" fill="#2d2a2d"/>
+              <circle cx="84" cy="79" r="3" fill="#2d2a2d"/>
+              <circle cx="62" cy="89" r="2.3" fill="#2d2a2d"/>
+            </g>
           </g>
           <g class="cat-arm-left">
             <path d="M57 66 C47 67 41 73 44 80" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
@@ -2960,27 +3173,47 @@
             <circle cx="100" cy="81" r="3.6" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
           </g>
           <g class="cat-head">
-            <g class="cat-ear-left">
+            <g class="cat-ear-left cat-only">
               <path d="M56 41 L52 22 L66 32 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
               <path d="M56.5 37 L55 27.5 L62.5 33.5 Z" fill="var(--ear-in)"/>
             </g>
-            <g class="cat-ear-right">
+            <g class="cat-ear-right cat-only">
               <path d="M88 41 L92 22 L78 32 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
               <path d="M87.5 37 L89 27.5 L81.5 33.5 Z" fill="var(--ear-in)"/>
+            </g>
+            <!-- Cute floppy puppy ears (dog only) -->
+            <g class="dog-ear-left dog-only">
+              <path d="M56 36 C47 37 44 48 48 54 C52 57 56 52 56 45 Z" fill="var(--dog-ear)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+            </g>
+            <g class="dog-ear-right dog-only">
+              <path d="M88 36 C97 37 100 48 96 54 C92 57 88 52 88 45 Z" fill="var(--dog-ear)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
             </g>
             <ellipse cx="72" cy="46" rx="19.5" ry="16" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
             <!-- Creamy fawn muzzle & chin -->
             <ellipse cx="72" cy="52.5" rx="9.5" ry="6.2" fill="var(--muzzle)"/>
-            <circle cx="65.8" cy="51.2" r="0.85" fill="var(--stripe)"/><circle cx="67.8" cy="52.4" r="0.8" fill="var(--stripe)"/>
-            <circle cx="78.2" cy="51.2" r="0.85" fill="var(--stripe)"/><circle cx="76.2" cy="52.4" r="0.8" fill="var(--stripe)"/>
-            <!-- Classic tabby M forehead stripes -->
-            <path d="M63 32 L66.5 38.5 L70 33.5 M72 30.2 L72 38.2 M81 32 L77.5 38.5 L74 33.5" stroke="var(--stripe)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Cheek tabby stripes -->
-            <path d="M53.5 42.5 L60.5 44.5 M53 47 L60 48 M54 51 L59.5 51.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M90.5 42.5 L83.5 44.5 M91 47 L84 48 M90 51 L84.5 51.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
-            <!-- Whiskers -->
-            <path d="M54 47 L46 45.5 M54 50.5 L46 51.5" stroke="#231f20" stroke-width="1.7" stroke-linecap="round"/>
-            <path d="M90 47 L98 45.5 M90 50.5 L98 51.5" stroke="#231f20" stroke-width="1.7" stroke-linecap="round"/>
+            <!-- Cute dog eyebrow dots & Dalmatian head spots -->
+            <g class="dog-only">
+              <ellipse cx="65.5" cy="40.5" rx="2.1" ry="1.2" fill="var(--muzzle)" fill-opacity="0.85"/>
+              <ellipse cx="78.5" cy="40.5" rx="2.1" ry="1.2" fill="var(--muzzle)" fill-opacity="0.85"/>
+              <ellipse cx="72" cy="49.3" rx="3.1" ry="2.1" fill="var(--nose)"/>
+              <circle cx="71.1" cy="48.7" r="0.7" fill="#ffffff" fill-opacity="0.7"/>
+            </g>
+            <g class="dog-spots">
+              <circle cx="61" cy="36" r="2.8" fill="#2d2a2d"/>
+              <circle cx="83" cy="38" r="2.2" fill="#2d2a2d"/>
+            </g>
+            <g class="cat-only">
+              <circle cx="65.8" cy="51.2" r="0.85" fill="var(--stripe)"/><circle cx="67.8" cy="52.4" r="0.8" fill="var(--stripe)"/>
+              <circle cx="78.2" cy="51.2" r="0.85" fill="var(--stripe)"/><circle cx="76.2" cy="52.4" r="0.8" fill="var(--stripe)"/>
+              <!-- Classic tabby M forehead stripes -->
+              <path d="M63 32 L66.5 38.5 L70 33.5 M72 30.2 L72 38.2 M81 32 L77.5 38.5 L74 33.5" stroke="var(--stripe)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Cheek tabby stripes -->
+              <path d="M53.5 42.5 L60.5 44.5 M53 47 L60 48 M54 51 L59.5 51.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M90.5 42.5 L83.5 44.5 M91 47 L84 48 M90 51 L84.5 51.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- Whiskers -->
+              <path d="M54 47 L46 45.5 M54 50.5 L46 51.5" stroke="#231f20" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M90 47 L98 45.5 M90 50.5 L98 51.5" stroke="#231f20" stroke-width="1.7" stroke-linecap="round"/>
+            </g>
 
             <g class="face-neutral">
               <g class="eyes-blink">
@@ -3012,6 +3245,8 @@
               <ellipse cx="84" cy="49.6" rx="3.2" ry="1.7" fill="#e89a92" fill-opacity="0.75"/>
               <path d="M70.4 49.2 Q72 51.1 73.6 49.2 Q72 48.3 70.4 49.2 Z" fill="var(--nose)"/>
               <path d="M68 51.5 Q70 54 72 51.8 Q74 54 76 51.5" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <!-- Cute happy puppy tongue -->
+              <path class="dog-only" d="M69.6 52.8 C69.6 56.8 74.4 56.8 74.4 52.8 Z" fill="#f09898" stroke="#231f20" stroke-width="1.4" stroke-linejoin="round"/>
             </g>
 
             <g class="face-angry">
@@ -3103,6 +3338,17 @@
           <path d="M70 60.5 Q71.5 63 70 65.5" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" fill="none"/>
           <!-- Yummy chomp ticks -->
           <path d="M56 58 L52 55 M55 64 L51 65" stroke="#d98a7e" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+
+        <!-- Crunchy Dog Bone being happily munched during celebration dance (dog only)! -->
+        <g class="eat-bone-prop">
+          <rect x="64" y="60.5" width="16" height="5.2" rx="2" fill="#fbf3e4" stroke="#231f20" stroke-width="2"/>
+          <circle cx="63.5" cy="60.5" r="3" fill="#fbf3e4" stroke="#231f20" stroke-width="1.9"/>
+          <circle cx="63.5" cy="65.7" r="3" fill="#fbf3e4" stroke="#231f20" stroke-width="1.9"/>
+          <circle cx="80.5" cy="60.5" r="3" fill="#fbf3e4" stroke="#231f20" stroke-width="1.9"/>
+          <circle cx="80.5" cy="65.7" r="3" fill="#fbf3e4" stroke="#231f20" stroke-width="1.9"/>
+          <rect x="63.5" y="61.5" width="17" height="3.2" fill="#fbf3e4"/>
+          <path d="M55 58 L51 55 M54 64 L50 65" stroke="#d9a57e" stroke-width="1.8" stroke-linecap="round"/>
         </g>
 
         <!-- 25-minute Pomodoro Tomato Buddy -->
@@ -3255,7 +3501,18 @@
       <div id="settingsPrefsView" class="settings-scroll">
       <div class="group">
         <div class="g-head">
-          <strong>Name your cat</strong>
+          <strong>Companion</strong>
+          <span id="petTypeSummary">Cat</span>
+        </div>
+        <div class="hat-grid" id="petGrid" style="grid-template-columns:1fr 1fr;">
+          <button class="chip active" type="button" data-pet="cat">Cat</button>
+          <button class="chip" type="button" data-pet="dog">Dog</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="g-head">
+          <strong id="nameLabel">Name your cat</strong>
           <span id="nameSummary">Pawsture</span>
         </div>
         <div class="name-row">
@@ -3299,20 +3556,10 @@
 
       <div class="group">
         <div class="g-head">
-          <strong>Cat coat</strong>
-          <span id="coatSummary">Milk · 0/5 unlocked</span>
+          <strong id="coatSectionLabel">Cat coat</strong>
+          <span id="coatSummary">White · 0/8</span>
         </div>
-        <div class="hat-grid" id="coatGrid">
-          <button class="chip active" type="button" data-coat="milk" data-req="0">White</button>
-          <button class="chip" type="button" data-coat="tabby" data-req="2">Tabby</button>
-          <button class="chip" type="button" data-coat="orange" data-req="4">Orange</button>
-          <button class="chip" type="button" data-coat="grey" data-req="7">Grey</button>
-          <button class="chip" type="button" data-coat="calico" data-req="10">Calico</button>
-          <button class="chip" type="button" data-coat="tuxedo" data-req="14">Tuxedo</button>
-          <button class="chip" type="button" data-coat="siamese" data-req="50">Siamese</button>
-          <button class="chip" type="button" data-coat="sakura" data-req="100">Sakura</button>
-          <button class="chip" type="button" data-coat="midnight" data-req="200">Midnight</button>
-        </div>
+        <div class="hat-grid" id="coatGrid"></div>
       </div>
 
       <div class="group">
@@ -3455,11 +3702,22 @@
       { id: 'sakura', name: 'Sakura', req: 100 },
       { id: 'midnight', name: 'Midnight', req: 200 }
     ];
+    const DOG_BREEDS = [
+      { id: 'shiba', name: 'Shiba', req: 0 },
+      { id: 'golden', name: 'Golden', req: 3 },
+      { id: 'corgi', name: 'Corgi', req: 8 },
+      { id: 'husky', name: 'Husky', req: 18 },
+      { id: 'dalmatian', name: 'Dalmatian', req: 60 },
+      { id: 'poodle', name: 'Poodle', req: 150 }
+    ];
     const THEME_LABEL = { sunny: 'Sunny', rainy: 'Rainy', sunset: 'Sunset', night: 'Night' };
     const COAT_LABEL = { milk: 'White', tabby: 'Tabby', orange: 'Orange', grey: 'Grey', calico: 'Calico', tuxedo: 'Tuxedo', siamese: 'Siamese', sakura: 'Sakura', midnight: 'Midnight' };
+    const DOG_LABEL = { shiba: 'Shiba', golden: 'Golden', corgi: 'Corgi', husky: 'Husky', dalmatian: 'Dalmatian', poodle: 'Poodle' };
     const SIZE_LABEL = { sm: 'Small', md: 'Medium', lg: 'Large' };
 
     const DEFAULTS = {
+      pet: 'cat', // 'cat' | 'dog'
+      dogBreed: 'shiba',
       interval: 20,
       working: true,
       paused: false,
@@ -3784,6 +4042,7 @@
     let petTimer = null;
     let petIndex = 0;
     const PET_LINES = ['hey!', 'mew~', 'purr~', 'hi!!'];
+    const DOG_LINES = ['woof!', 'arf~', 'hi!!', '*wag*'];
     let guideTimer = null;
     let phaseTimer = null;
     let phaseIdx = 0;
@@ -3834,8 +4093,37 @@
     const ICON_FOLDER = '<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="#9c7e74" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:-1.5px;margin-right:4px;"><path d="M2 4.5a1.5 1.5 0 0 1 1.5-1.5h3l1.4 1.6h4.6A1.5 1.5 0 0 1 14 6.1v5.4a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/></svg>';
     const ICON_DOC = '<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="#9c6e6e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:-1.5px;margin-right:4px;"><path d="M4 2.5h5.5L13 6v7.5H4z"/><path d="M9.5 2.5V6H13"/></svg>';
 
+    function playBark() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        // Two soft, cute playful puppy "arf!" chirps
+        [0, 0.14].forEach((offset, idx) => {
+          const osc = ctx.createOscillator();
+          const f = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          const base = idx === 0 ? 310 : 350;
+          osc.frequency.setValueAtTime(base * 0.85, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(base * 1.45, now + offset + 0.035);
+          osc.frequency.exponentialRampToValueAtTime(base * 0.72, now + offset + 0.105);
+          f.type = 'bandpass';
+          f.frequency.value = 680;
+          f.Q.value = 1.6;
+          g.gain.setValueAtTime(0.0001, now + offset);
+          g.gain.linearRampToValueAtTime(0.11, now + offset + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.11);
+          osc.connect(f); f.connect(g); g.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.12);
+        });
+      } catch {}
+    }
+
     function playMeow() {
       if (!state.soundEnabled) return;
+      if (state.pet === 'dog') { playBark(); return; }
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const now = ctx.currentTime;
@@ -4212,10 +4500,15 @@
       const stage = $('catStage');
       const isPomo = state.interval === 25;
       const theme = THEME_LABEL[state.theme] ? state.theme : 'sunny';
-      const coatObj = COATS.find(c => c.id === state.coat);
-      const coat = (coatObj && state.treatsFed >= coatObj.req) ? coatObj.id : 'milk';
+      const isDog = state.pet === 'dog';
+      const activeList = isDog ? DOG_BREEDS : COATS;
+      const activeLabels = isDog ? DOG_LABEL : COAT_LABEL;
+      const rawCoat = isDog ? (state.dogBreed || 'shiba') : state.coat;
+      const coatObj = activeList.find(c => c.id === rawCoat);
+      const coat = (coatObj && state.treatsFed >= coatObj.req) ? coatObj.id : activeList[0].id;
       const hat = state.hat || 'none';
-      const prevKey = `${stage.dataset.mode}|${stage.dataset.move}|${stage.dataset.pomo}|${stage.dataset.theme}`;
+      const prevKey = `${stage.dataset.pet}|${stage.dataset.mode}|${stage.dataset.move}|${stage.dataset.pomo}|${stage.dataset.theme}`;
+      stage.dataset.pet = isDog ? 'dog' : 'cat';
       stage.dataset.mode = mode;
       stage.dataset.mood = showBreak ? (mood === 'angry' || mood === 'sad' ? mood : 'neutral') : mood;
       stage.dataset.move = m.id;
@@ -4225,7 +4518,7 @@
       stage.dataset.hat = hat;
       stage.classList.toggle('paused', showBreak && animPaused);
       // Force WebKit to cleanly start SVG animations when switching mode/exercise
-      if (prevKey !== `${mode}|${m.id}|${stage.dataset.pomo}|${theme}`) {
+      if (prevKey !== `${stage.dataset.pet}|${mode}|${m.id}|${stage.dataset.pomo}|${theme}`) {
         const svg = stage.querySelector('.cat-svg');
         if (svg) {
           svg.style.display = 'none';
@@ -4247,7 +4540,7 @@
       } else if (mode === 'idle') {
         $('speechTag').textContent = 'sleeping...';
       } else if (mode === 'dancing') {
-        $('speechTag').textContent = 'mew~';
+        $('speechTag').textContent = isDog ? 'arf~' : 'mew~';
       } else if (mode === 'exercise') {
         $('speechTag').textContent = animPaused ? 'paused' : 'follow me~';
       } else {
@@ -4276,7 +4569,13 @@
       if (document.activeElement !== $('catNameInput')) {
         $('catNameInput').value = state.catName || '';
       }
-      $('feedBtn').textContent = state.catName?.trim() ? `Feed ${displayName}` : 'Feed cat';
+      $('feedBtn').textContent = state.catName?.trim() ? `Feed ${displayName}` : (isDog ? 'Feed dog' : 'Feed cat');
+      $('petTypeSummary').textContent = isDog ? 'Dog' : 'Cat';
+      $('nameLabel').textContent = isDog ? 'Name your dog' : 'Name your cat';
+      $('coatSectionLabel').textContent = isDog ? 'Dog breed' : 'Cat coat';
+      document.querySelectorAll('#petGrid .chip').forEach(b => {
+        b.classList.toggle('active', b.dataset.pet === (isDog ? 'dog' : 'cat'));
+      });
 
       $('repsPill').textContent = m.reps;
       $('moveName').textContent = m.name;
@@ -4320,17 +4619,25 @@
         b.classList.toggle('active', b.dataset.size === sz);
       });
 
-      const unlockedCoats = COATS.filter(c => c.req > 0 && state.treatsFed >= c.req).length;
-      $('coatSummary').textContent = `${COAT_LABEL[coat] || 'White'} · ${unlockedCoats}/${COATS.length - 1}`;
-      document.querySelectorAll('#coatGrid .chip').forEach(b => {
-        const req = Number(b.dataset.req || 0);
-        const locked = state.treatsFed < req;
-        const cObj = COATS.find(c => c.id === b.dataset.coat);
-        b.classList.toggle('locked', locked);
-        b.classList.toggle('active', !locked && b.dataset.coat === coat);
-        b.innerHTML = locked ? `${ICON_LOCK}${req}` : (cObj ? cObj.name : b.dataset.coat);
-        b.title = locked ? `Feed ${req} treats to unlock ${cObj ? cObj.name : ''} coat` : `Equip ${cObj ? cObj.name : ''} coat`;
-      });
+      const unlockedCoats = activeList.filter(c => c.req > 0 && state.treatsFed >= c.req).length;
+      $('coatSummary').textContent = `${activeLabels[coat] || activeList[0].name} · ${unlockedCoats}/${activeList.length - 1}`;
+      const cg = $('coatGrid');
+      const sig = `${isDog ? 'dog' : 'cat'}|${state.treatsFed}|${coat}`;
+      if (cg.dataset.sig !== sig) {
+        cg.dataset.sig = sig;
+        cg.innerHTML = '';
+        activeList.forEach(cObj => {
+          const locked = state.treatsFed < cObj.req;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip' + (locked ? ' locked' : '') + (!locked && cObj.id === coat ? ' active' : '');
+          b.dataset.coat = cObj.id;
+          b.dataset.req = String(cObj.req);
+          b.innerHTML = locked ? `${ICON_LOCK}${cObj.req}` : cObj.name;
+          b.title = locked ? `Feed ${cObj.req} treats to unlock ${cObj.name}` : `Equip ${cObj.name}`;
+          cg.appendChild(b);
+        });
+      }
 
       $('themeSummary').textContent = THEME_LABEL[theme] || 'Sunny';
       document.querySelectorAll('#themeGrid .chip').forEach(b => {
@@ -4704,10 +5011,20 @@
       render();
     });
 
+    $('petGrid').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b || !b.dataset.pet) return;
+      state.pet = b.dataset.pet;
+      saveState();
+      render();
+      playMeow();
+    });
+
     $('coatGrid').addEventListener('click', (e) => {
       const b = e.target.closest('.chip');
       if (!b || !b.dataset.coat || b.classList.contains('locked')) return;
-      state.coat = b.dataset.coat;
+      if (state.pet === 'dog') state.dogBreed = b.dataset.coat;
+      else state.coat = b.dataset.coat;
       saveState();
       render();
     });
@@ -5323,9 +5640,10 @@
       stage.classList.add('petted');
 
       if (stage.dataset.mode === 'idle') {
-        $('speechTag').textContent = 'mrrp... zZ';
+        $('speechTag').textContent = state.pet === 'dog' ? '*snooze* zZ' : 'mrrp... zZ';
       } else {
-        $('speechTag').textContent = PET_LINES[petIndex % PET_LINES.length];
+        const lines = state.pet === 'dog' ? DOG_LINES : PET_LINES;
+        $('speechTag').textContent = lines[petIndex % lines.length];
         petIndex += 1;
         playMeow();
       }
