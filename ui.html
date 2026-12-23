@@ -3226,10 +3226,16 @@
         </div>
         <div class="id-crumbs" id="idCrumbs"></div>
         <div class="id-list" id="idList"></div>
+        <div class="id-url-row" id="idCreateRow" style="display:none;margin-top:4px;">
+          <input id="idCreateInput" type="text" placeholder="New folder name...">
+          <button class="btn btn-primary" id="idCreateConfirmBtn" type="button" style="padding:3px 7px;font-size:9px;">Create</button>
+          <button class="btn btn-soft" id="idCreateCancelBtn" type="button" style="padding:3px 6px;font-size:9px;">Cancel</button>
+        </div>
         <div class="id-bar">
-          <button class="btn btn-soft" id="idSharedBtn" type="button" style="padding:3.5px 6px;font-size:9px;">Shared</button>
-          <button class="btn btn-soft" id="idNewBtn" type="button" style="padding:3.5px 6px;font-size:9px;">+ Folder</button>
-          <button class="btn btn-primary" id="idPickHereBtn" type="button" style="flex:1;padding:3.5px 6px;font-size:9px;">Use this folder</button>
+          <button class="btn btn-soft" id="idSharedBtn" type="button" style="padding:3.5px 5px;font-size:8.5px;">Shared</button>
+          <button class="btn btn-soft" id="idNewBtn" type="button" style="padding:3.5px 5px;font-size:8.5px;">+ Folder</button>
+          <button class="btn btn-soft" id="idNewDocBtn" type="button" style="padding:3.5px 5px;font-size:8.5px;">+ Doc</button>
+          <button class="btn btn-primary" id="idPickHereBtn" type="button" style="flex:1;padding:3.5px 6px;font-size:8.5px;">Use folder</button>
         </div>
       </div>
       <div class="actions">
@@ -3585,11 +3591,29 @@
       });
     }
 
-    async function loadInlineDriveFolder() {
+    let driveUserEmail = '';
+
+    async function verifyDriveConnection() {
+      if (!hasDriveToken) { driveUserEmail = ''; render(); return false; }
+      const r = await nativeDriveFetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)');
+      if (r.status === 200 && r.json?.user?.emailAddress) {
+        driveUserEmail = r.json.user.emailAddress;
+        render();
+        return true;
+      }
+      if (r.status === 401) {
+        hasDriveToken = false;
+        driveUserEmail = '';
+        render();
+      }
+      return false;
+    }
+
+    async function loadInlineDriveFolder(keepDocId = '') {
       $('inlineDriveBox').classList.add('open');
       renderInlineDriveCrumbs();
       const cur = currentDriveFolder();
-      selectedDriveDocId = '';
+      selectedDriveDocId = keepDocId || '';
       $('idList').innerHTML = '<div style="font-size:9.5px;color:#8a7b7b;padding:4px;">Loading Drive folders...</div>';
 
       const baseQuery = cur.id === 'shared'
@@ -3625,7 +3649,7 @@
         docs.forEach(d => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'id-item doc';
+          btn.className = 'id-item doc' + (selectedDriveDocId && d.id === selectedDriveDocId ? ' selected' : '');
           btn.innerHTML = `<span>${ICON_DOC}${d.name.replace(/</g, '&lt;')}</span><span style="font-size:8.5px;color:#9c6e6e;">Update</span>`;
           btn.addEventListener('click', () => {
             list.querySelectorAll('.doc').forEach(x => x.classList.remove('selected'));
@@ -3733,15 +3757,18 @@
         settingsOpen = true;
         notesOpen = false;
         render();
+        verifyDriveConnection();
       } else if (action === 'save') {
         notesOpen = true;
         settingsOpen = false;
         render();
+        verifyDriveConnection();
         saveDirectlyToGoogleDrive();
       } else {
         notesOpen = true;
         settingsOpen = false;
         render();
+        verifyDriveConnection();
         loadInlineDriveFolder();
       }
     };
@@ -4274,7 +4301,7 @@
       const dDiscBtn = $('settingsDriveDisconnectBtn');
       if (dStatus && dConnBtn && dDiscBtn) {
         if (hasDriveToken) {
-          dStatus.textContent = 'Connected';
+          dStatus.textContent = driveUserEmail ? `Connected · ${driveUserEmail}` : 'Connected';
           dStatus.style.color = '#4a8c5c';
           dConnBtn.textContent = 'Reconnect';
           dConnBtn.className = 'btn btn-soft';
@@ -5064,21 +5091,88 @@
       loadInlineDriveFolder();
     });
 
-    $('idNewBtn').addEventListener('click', async () => {
+    let idCreateMode = ''; // 'folder' | 'doc'
+
+    function openInlineDriveCreator(mode) {
       const cur = currentDriveFolder();
       if (cur.id === 'shared') { $('noteStatus').textContent = 'Open a folder first'; return; }
-      const name = prompt(`New subfolder inside "${cur.name}":`, 'Pawsture Notes');
-      if (!name || !name.trim()) return;
-      const r = await nativeDriveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name&supportsAllDrives=true', {
-        method: 'POST',
-        contentType: 'application/json',
-        body: JSON.stringify({ name: name.trim(), mimeType: 'application/vnd.google-apps.folder', parents: [cur.id] })
-      });
-      if (r.json && r.json.id) {
-        state.gdriveTrail = [...(state.gdriveTrail || [{ id: 'root', name: 'My Drive', resourceKey: '' }]), { id: r.json.id, name: r.json.name, resourceKey: '' }];
-        saveState();
-        loadInlineDriveFolder();
+      idCreateMode = mode;
+      const row = $('idCreateRow');
+      const inp = $('idCreateInput');
+      row.style.display = 'flex';
+      if (mode === 'folder') {
+        inp.placeholder = `New folder in "${cur.name}"...`;
+        inp.value = '';
+      } else {
+        inp.placeholder = `New Google Doc in "${cur.name}"...`;
+        inp.value = ($('noteTitleInput').value || 'Study Notes').trim();
       }
+      inp.focus();
+      inp.select();
+    }
+
+    function closeInlineDriveCreator() {
+      idCreateMode = '';
+      $('idCreateRow').style.display = 'none';
+      $('idCreateInput').value = '';
+    }
+
+    async function submitInlineDriveCreator() {
+      const cur = currentDriveFolder();
+      const name = ($('idCreateInput').value || '').trim();
+      if (!name || cur.id === 'shared') return;
+      const mode = idCreateMode;
+      closeInlineDriveCreator();
+      if (mode === 'folder') {
+        $('noteStatus').textContent = `Creating folder "${name}"...`;
+        const r = await nativeDriveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name&supportsAllDrives=true', {
+          method: 'POST',
+          contentType: 'application/json',
+          body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: [cur.id] })
+        });
+        if (r.status === 401) { showNotConnectedInNotepad(); return; }
+        if (r.json && r.json.id) {
+          state.gdriveTrail = [...(state.gdriveTrail || [{ id: 'root', name: 'My Drive', resourceKey: '' }]), { id: r.json.id, name: r.json.name, resourceKey: '' }];
+          saveState();
+          $('noteStatus').textContent = `Created folder "${r.json.name}" ✓`;
+          loadInlineDriveFolder();
+        } else {
+          $('noteStatus').textContent = `Could not create folder (${r.status})`;
+        }
+      } else if (mode === 'doc') {
+        $('noteStatus').textContent = `Creating doc "${name}"...`;
+        const html = $('noteEditor').innerHTML || '';
+        const htmlContent = `<!doctype html><html><head><meta charset="utf-8"></head><body>${html}</body></html>`;
+        const boundary = 'pawsture_newdoc_b99';
+        const body =
+          `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, mimeType: 'application/vnd.google-apps.document', parents: [cur.id] })}\r\n` +
+          `--${boundary}\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n${htmlContent}\r\n--${boundary}--`;
+        const r = await nativeDriveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name&supportsAllDrives=true', {
+          method: 'POST',
+          contentType: `multipart/related; boundary=${boundary}`,
+          body
+        });
+        if (r.status === 401) { showNotConnectedInNotepad(); return; }
+        if (r.json && r.json.id) {
+          selectedDriveDocId = r.json.id;
+          state.noteTitle = r.json.name || name;
+          $('noteTitleInput').value = state.noteTitle;
+          saveState();
+          $('noteStatus').textContent = `Created "${state.noteTitle}" ✓`;
+          loadInlineDriveFolder(r.json.id);
+        } else {
+          $('noteStatus').textContent = `Could not create doc (${r.status})`;
+        }
+      }
+    }
+
+    $('idNewBtn').addEventListener('click', () => openInlineDriveCreator('folder'));
+    $('idNewDocBtn').addEventListener('click', () => openInlineDriveCreator('doc'));
+    $('idCreateConfirmBtn').addEventListener('click', submitInlineDriveCreator);
+    $('idCreateCancelBtn').addEventListener('click', closeInlineDriveCreator);
+    $('idCreateInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitInlineDriveCreator(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeInlineDriveCreator(); }
     });
 
     $('idPickHereBtn').addEventListener('click', () => {
