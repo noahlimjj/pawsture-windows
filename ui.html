@@ -4820,13 +4820,42 @@
             const before = node.textContent.slice(0, range.startOffset);
             if (before === '-' || before === '*') {
               e.preventDefault();
-              node.textContent = node.textContent.slice(range.startOffset);
+              const rest = node.textContent.slice(range.startOffset);
+              const editor = $('noteEditor');
+              const ul = document.createElement('ul');
+              const li = document.createElement('li');
+              if (rest) li.textContent = rest;
+              else li.innerHTML = '<br>';
+              ul.appendChild(li);
+
+              // Find if cursor is inside a direct child block (div/p) of editor, or bare inside editor
+              let block = node.parentNode;
+              if (block && block !== editor && (block.tagName === 'DIV' || block.tagName === 'P') && block.parentNode === editor) {
+                // Only replace this line's block if it doesn't contain earlier lines before a <br>
+                const hasPrevBr = node.previousSibling && node.previousSibling.nodeName === 'BR';
+                if (!hasPrevBr && (!node.previousSibling || (node.previousSibling.nodeType === 3 && !node.previousSibling.textContent.trim()))) {
+                  editor.replaceChild(ul, block);
+                } else {
+                  if (hasPrevBr) block.removeChild(node.previousSibling);
+                  node.remove();
+                  editor.insertBefore(ul, block.nextSibling);
+                }
+              } else {
+                if (node.previousSibling && node.previousSibling.nodeName === 'BR') {
+                  node.previousSibling.remove();
+                }
+                node.parentNode.insertBefore(ul, node);
+                node.remove();
+              }
+
               const r = document.createRange();
-              r.setStart(node, 0);
+              r.setStart(li, 0);
               r.collapse(true);
               sel.removeAllRanges();
               sel.addRange(r);
-              applyFormat('insertUnorderedList');
+              state.noteHtml = editor.innerHTML;
+              saveState();
+              persistNoteSoon();
             } else if (before === '[]' || before === '[ ]') {
               e.preventDefault();
               node.textContent = node.textContent.slice(range.startOffset);
