@@ -405,6 +405,18 @@
     .note-editor:focus { border-color: #c8a4a0; background: #ffffff; }
     .note-editor ul { margin: 3px 0 3px 16px; padding: 0; }
     .note-editor li { margin: 2px 0; }
+    .note-editor img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 7px;
+      border: 1px solid #ece0dd;
+      margin: 5px 0;
+      display: block;
+    }
+    .note-editor.drag-over {
+      border-color: #b88b8b;
+      background: #fdf4f2;
+    }
     .note-editor:empty::before {
       content: "Jot quick study notes here...";
       color: #b5a3a3;
@@ -3149,6 +3161,10 @@
         <button class="fmt-btn" id="fmtTodo" type="button" title="Checklist item (or type '[] ')">
           <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2l1.8 1.8 3.4-3.6"/></svg>
         </button>
+        <button class="fmt-btn" id="fmtImage" type="button" title="Insert photo (or paste / drag &amp; drop)">
+          <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><rect x="2" y="3" width="12" height="10" rx="2"/><circle cx="6" cy="6.5" r="1.1"/><path d="M14 10.5l-3-3-4.5 4.5"/></svg>
+        </button>
+        <input id="noteImageInput" type="file" accept="image/*" hidden>
         <button class="fmt-btn" id="fmtClear" type="button" style="margin-left:auto;color:#9c6e6e;" title="Clear note">Clear</button>
       </div>
       <div class="note-editor" id="noteEditor" contenteditable="true" spellcheck="true"></div>
@@ -4661,6 +4677,96 @@
     }
 
     $('fmtTodo').addEventListener('mousedown', (e) => { e.preventDefault(); insertTodoItem(); });
+
+    function compressAndInsertImage(file) {
+      if (!file || !file.type || !file.type.startsWith('image/')) return;
+      $('noteStatus').textContent = 'Adding photo...';
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 720;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+          $('noteEditor').focus();
+          const wrap = document.createElement('div');
+          const el = document.createElement('img');
+          el.src = dataUrl;
+          el.alt = file.name || 'Note photo';
+          wrap.appendChild(el);
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount > 0 && $('noteEditor').contains(sel.anchorNode)) {
+            const range = sel.getRangeAt(0);
+            range.collapse(false);
+            range.insertNode(wrap);
+            range.setStartAfter(wrap);
+            range.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(range);
+          } else {
+            $('noteEditor').appendChild(wrap);
+          }
+          state.noteHtml = $('noteEditor').innerHTML;
+          saveState();
+          persistNoteSoon(true);
+          $('noteStatus').textContent = 'Photo added ✓';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    $('fmtImage').addEventListener('click', () => {
+      $('noteImageInput').value = '';
+      $('noteImageInput').click();
+    });
+    $('noteImageInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) compressAndInsertImage(f);
+    });
+
+    // Paste screenshot or image directly (⌘V / Ctrl+V)
+    $('noteEditor').addEventListener('paste', (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (file) compressAndInsertImage(file);
+          return;
+        }
+      }
+    });
+
+    // Drag & drop photos directly into the notepad
+    $('noteEditor').addEventListener('dragover', (e) => {
+      e.preventDefault();
+      $('noteEditor').classList.add('drag-over');
+    });
+    $('noteEditor').addEventListener('dragleave', () => {
+      $('noteEditor').classList.remove('drag-over');
+    });
+    $('noteEditor').addEventListener('drop', (e) => {
+      $('noteEditor').classList.remove('drag-over');
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (!files || !files.length) return;
+      for (const f of files) {
+        if (f.type && f.type.startsWith('image/')) {
+          e.preventDefault();
+          compressAndInsertImage(f);
+          return;
+        }
+      }
+    });
 
     // Click checkbox in notepad -> toggle done + cute happy cat bounce!
     $('noteEditor').addEventListener('click', (e) => {
