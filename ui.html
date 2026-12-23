@@ -3261,11 +3261,11 @@
         </div>
         <div class="hat-grid" id="coatGrid">
           <button class="chip active" type="button" data-coat="milk" data-req="0">White</button>
-          <button class="chip" type="button" data-coat="tabby" data-req="2">Tabby</button>
-          <button class="chip" type="button" data-coat="orange" data-req="4">Orange</button>
-          <button class="chip" type="button" data-coat="grey" data-req="7">Grey</button>
-          <button class="chip" type="button" data-coat="calico" data-req="10">Calico</button>
-          <button class="chip" type="button" data-coat="tuxedo" data-req="14">Tuxedo</button>
+          <button class="chip" type="button" data-coat="tabby" data-req="3">Tabby</button>
+          <button class="chip" type="button" data-coat="orange" data-req="10">Orange</button>
+          <button class="chip" type="button" data-coat="grey" data-req="30">Grey</button>
+          <button class="chip" type="button" data-coat="calico" data-req="100">Calico</button>
+          <button class="chip" type="button" data-coat="tuxedo" data-req="200">Tuxedo</button>
         </div>
       </div>
 
@@ -3290,10 +3290,10 @@
         <div class="hat-grid" id="hatGrid">
           <button class="chip active" type="button" data-hat="none" data-req="0">None</button>
           <button class="chip" type="button" data-hat="sprout" data-req="1">Sprout</button>
-          <button class="chip" type="button" data-hat="glasses" data-req="3">Glasses</button>
-          <button class="chip" type="button" data-hat="bow" data-req="6">Bow</button>
-          <button class="chip" type="button" data-hat="headphones" data-req="10">Lofi</button>
-          <button class="chip" type="button" data-hat="crown" data-req="15">Crown</button>
+          <button class="chip" type="button" data-hat="glasses" data-req="5">Glasses</button>
+          <button class="chip" type="button" data-hat="bow" data-req="20">Bow</button>
+          <button class="chip" type="button" data-hat="headphones" data-req="75">Lofi</button>
+          <button class="chip" type="button" data-hat="crown" data-req="250">Crown</button>
         </div>
       </div>
 
@@ -3382,18 +3382,18 @@
     const HATS = [
       { id: 'none', name: 'None', req: 0 },
       { id: 'sprout', name: 'Sprout', req: 1 },
-      { id: 'glasses', name: 'Glasses', req: 3 },
-      { id: 'bow', name: 'Bow', req: 6 },
-      { id: 'headphones', name: 'Lofi', req: 10 },
-      { id: 'crown', name: 'Crown', req: 15 }
+      { id: 'glasses', name: 'Glasses', req: 5 },
+      { id: 'bow', name: 'Bow', req: 20 },
+      { id: 'headphones', name: 'Lofi', req: 75 },
+      { id: 'crown', name: 'Crown', req: 250 }
     ];
     const COATS = [
       { id: 'milk', name: 'White', req: 0 },
-      { id: 'tabby', name: 'Tabby', req: 2 },
-      { id: 'orange', name: 'Orange', req: 4 },
-      { id: 'grey', name: 'Grey', req: 7 },
-      { id: 'calico', name: 'Calico', req: 10 },
-      { id: 'tuxedo', name: 'Tuxedo', req: 14 }
+      { id: 'tabby', name: 'Tabby', req: 3 },
+      { id: 'orange', name: 'Orange', req: 10 },
+      { id: 'grey', name: 'Grey', req: 30 },
+      { id: 'calico', name: 'Calico', req: 100 },
+      { id: 'tuxedo', name: 'Tuxedo', req: 200 }
     ];
     const THEME_LABEL = { sunny: 'Sunny', rainy: 'Rainy', sunset: 'Sunset', night: 'Night' };
     const COAT_LABEL = { milk: 'White', tabby: 'Tabby', orange: 'Orange', grey: 'Grey', calico: 'Calico', tuxedo: 'Tuxedo' };
