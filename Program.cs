@@ -241,6 +241,10 @@ internal sealed class FloatingCatForm : Form
                     _ = StartDriveAuthFlowAsync();
                     break;
 
+                case "disconnectDrive":
+                    try { if (File.Exists(_driveTokenFile)) File.Delete(_driveTokenFile); } catch { }
+                    break;
+
                 case "setLaunchAtLogin":
                     if (root.TryGetProperty("enabled", out var enEl))
                     {

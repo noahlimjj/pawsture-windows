@@ -3337,6 +3337,17 @@
         </div>
       </div>
 
+      <div class="group">
+        <div class="g-head">
+          <strong>Google Drive</strong>
+          <span id="driveConnStatus">Not connected</span>
+        </div>
+        <div style="display:flex;gap:5px;margin-top:4px;">
+          <button class="btn btn-primary" id="settingsDriveConnectBtn" type="button" style="flex:1;padding:5px 8px;font-size:10px;">Connect Google Drive</button>
+          <button class="btn btn-soft" id="settingsDriveDisconnectBtn" type="button" style="padding:5px 8px;font-size:10px;" hidden>Disconnect</button>
+        </div>
+      </div>
+
       <div class="group toggles">
         <label class="toggle-row">
           <span>Meow &amp; chime sound</span>
@@ -3527,10 +3538,30 @@
       return t[t.length - 1];
     }
 
-    function openDriveAuthInBrowser(action = 'browse') {
+    function openDriveAuthInBrowser(action = 'settings') {
       pendingDriveAction = action;
-      $('noteStatus').textContent = 'Sign in to Google once (returns here automatically)...';
+      if (action === 'settings') {
+        $('driveConnStatus').textContent = 'Signing in...';
+      } else {
+        $('noteStatus').textContent = 'Sign in to Google once (returns here automatically)...';
+      }
       postNative({ type: 'startDriveAuth' });
+    }
+
+    function showNotConnectedInNotepad() {
+      hasDriveToken = false;
+      render();
+      $('noteStatus').innerHTML = 'Connect Google Drive in <a href="#" id="openSettingsFromNote" style="color:#8f6868;text-decoration:underline;">Settings</a> first';
+      const link = $('openSettingsFromNote');
+      if (link) {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          notesOpen = false;
+          settingsOpen = true;
+          settingsTab = 'prefs';
+          render();
+        });
+      }
     }
 
     function renderInlineDriveCrumbs() {
@@ -3568,7 +3599,7 @@
       const res = await nativeDriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType,resourceKey)&orderBy=folder,name&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true`);
       if (res.status === 401) {
         $('inlineDriveBox').classList.remove('open');
-        openDriveAuthInBrowser('browse');
+        showNotConnectedInNotepad();
         return;
       }
       const items = (res.json && res.json.files) ? res.json.files : [];
@@ -3611,26 +3642,26 @@
     }
 
     async function saveDirectlyToGoogleDrive() {
-      if (!hasDriveToken) { openDriveAuthInBrowser('save'); return; }
+      if (!hasDriveToken) { showNotConnectedInNotepad(); return; }
       const title = ($('noteTitleInput').value || 'Study Notes').trim();
       const html = $('noteEditor').innerHTML || '';
       const cur = currentDriveFolder();
       if (cur.id === 'shared') { $('noteStatus').textContent = 'Pick a folder inside Shared first'; return; }
       const htmlContent = `<!doctype html><html><head><meta charset="utf-8"></head><body>${html}</body></html>`;
 
-      $('noteStatus').textContent = `Saving "${title}" to ${cur.name}...`;
+      $('noteStatus').textContent = 'Saving...';
       let existingId = selectedDriveDocId || '';
       if (!existingId) {
         const safeQ = title.replace(/'/g, "\\'");
         const fq = encodeURIComponent(`name='${safeQ}' and '${cur.id}' in parents and mimeType='application/vnd.google-apps.document' and trashed=false`);
         const fr = await nativeDriveFetch(`https://www.googleapis.com/drive/v3/files?q=${fq}&fields=files(id)&pageSize=1&supportsAllDrives=true&includeItemsFromAllDrives=true`);
-        if (fr.status === 401) { openDriveAuthInBrowser('save'); return; }
+        if (fr.status === 401) { showNotConnectedInNotepad(); return; }
         if (fr.json && fr.json.files && fr.json.files[0]) existingId = fr.json.files[0].id;
       }
 
       if (existingId) {
         let mergedHtml = htmlContent;
-        let verb = 'Synced';
+        let appended = false;
         try {
           const er = await nativeDriveFetch(`https://www.googleapis.com/drive/v3/files/${existingId}/export?mimeType=text/html`);
           if (er.status === 200 && er.text) {
@@ -3642,11 +3673,15 @@
             const tmpNew = document.createElement('div'); tmpNew.innerHTML = html;
             const oldWords = (tmpOld.textContent || '').toLowerCase().match(/\w{2,}/g) || [];
             const newSet = new Set((tmpNew.textContent || '').toLowerCase().match(/\w{2,}/g) || []);
-            const overlap = oldWords.length ? (oldWords.filter(w => newSet.has(w)).length / oldWords.length) : 1;
-            if (oldWords.length > 0 && newSet.size > 0 && overlap < 0.45) {
+            const oldHasImg = /<img\b/i.test(oldBody);
+            const newHasImg = /<img\b/i.test(html);
+            const oldHasContent = oldWords.length > 0 || oldHasImg;
+            const newHasContent = newSet.size > 0 || newHasImg;
+            const overlap = oldWords.length ? (oldWords.filter(w => newSet.has(w)).length / oldWords.length) : (oldHasImg ? 0 : 1);
+            if (oldHasContent && newHasContent && (overlap < 0.45 || (newHasImg && newSet.size === 0))) {
               const stamp = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
               mergedHtml = `<!doctype html><html><head><meta charset="utf-8">${oldStyle}</head><body>${oldBody}<hr><p style="color:#8a7b7b;font-size:10pt;"><i>Added ${stamp}</i></p>${html}</body></html>`;
-              verb = 'Appended to';
+              appended = true;
             }
           }
         } catch {}
@@ -3655,12 +3690,17 @@
           contentType: 'text/html; charset=UTF-8',
           body: mergedHtml
         });
-        if (r.status === 401) { openDriveAuthInBrowser('save'); return; }
+        if (r.status === 401) { showNotConnectedInNotepad(); return; }
         if (r.status === 403) {
-          $('noteStatus').textContent = 'Can only edit docs created by Pawsture — rename title to create new';
+          $('noteStatus').textContent = 'Can only edit docs created by Pawsture — rename title to save new';
           return;
         }
-        $('noteStatus').textContent = r.json && r.json.id ? `${verb} "${title}" in Drive ✓` : `Drive update failed (${r.status})`;
+        if (r.json && r.json.id) {
+          selectedDriveDocId = r.json.id;
+          $('noteStatus').textContent = appended ? 'Saved (appended) ✓' : 'Saved ✓';
+        } else {
+          $('noteStatus').textContent = `Save failed (${r.status})`;
+        }
         return;
       }
 
@@ -3673,23 +3713,35 @@
         contentType: `multipart/related; boundary=${boundary}`,
         body
       });
-      if (r.status === 401) { openDriveAuthInBrowser('save'); return; }
-      $('noteStatus').textContent = r.json && r.json.id ? `Saved "${title}" to ${cur.name} ✓` : 'Drive save failed';
+      if (r.status === 401) { showNotConnectedInNotepad(); return; }
+      if (r.json && r.json.id) {
+        selectedDriveDocId = r.json.id;
+        $('noteStatus').textContent = 'Saved ✓';
+      } else {
+        $('noteStatus').textContent = 'Drive save failed';
+      }
     }
 
     window.pawstureDriveTokenReceived = () => {
       hasDriveToken = true;
       state.saveTarget = 'gdrive';
-      notesOpen = true;
-      settingsOpen = false;
       minimized = false;
       const action = pendingDriveAction;
       pendingDriveAction = '';
       saveState();
-      render();
-      if (action === 'save') {
+      if (action === 'settings') {
+        settingsOpen = true;
+        notesOpen = false;
+        render();
+      } else if (action === 'save') {
+        notesOpen = true;
+        settingsOpen = false;
+        render();
         saveDirectlyToGoogleDrive();
       } else {
+        notesOpen = true;
+        settingsOpen = false;
+        render();
         loadInlineDriveFolder();
       }
     };
@@ -4217,6 +4269,25 @@
       $('loginToggle').checked = !!state.launchAtLogin;
       $('extrasToggle').checked = state.includeExtras;
 
+      const dStatus = $('driveConnStatus');
+      const dConnBtn = $('settingsDriveConnectBtn');
+      const dDiscBtn = $('settingsDriveDisconnectBtn');
+      if (dStatus && dConnBtn && dDiscBtn) {
+        if (hasDriveToken) {
+          dStatus.textContent = 'Connected';
+          dStatus.style.color = '#4a8c5c';
+          dConnBtn.textContent = 'Reconnect';
+          dConnBtn.className = 'btn btn-soft';
+          dDiscBtn.hidden = false;
+        } else {
+          dStatus.textContent = 'Not connected';
+          dStatus.style.color = '#9c8686';
+          dConnBtn.textContent = 'Connect Google Drive';
+          dConnBtn.className = 'btn btn-primary';
+          dDiscBtn.hidden = true;
+        }
+      }
+
       $('sizeSummary').textContent = SIZE_LABEL[sz] || 'Small';
       document.querySelectorAll('#sizeGrid .chip').forEach(b => {
         b.classList.toggle('active', b.dataset.size === sz);
@@ -4647,6 +4718,17 @@
       postNative({ type: 'setLaunchAtLogin', enabled: state.launchAtLogin });
     });
 
+    $('settingsDriveConnectBtn').addEventListener('click', () => {
+      openDriveAuthInBrowser('settings');
+    });
+
+    $('settingsDriveDisconnectBtn').addEventListener('click', () => {
+      hasDriveToken = false;
+      selectedDriveDocId = '';
+      postNative({ type: 'disconnectDrive' });
+      render();
+    });
+
     $('animPauseBtn').addEventListener('click', () => {
       animPaused = !animPaused;
       render();
@@ -4954,7 +5036,7 @@
       if (hasDriveToken) {
         loadInlineDriveFolder();
       } else {
-        openDriveAuthInBrowser();
+        showNotConnectedInNotepad();
       }
     });
 
