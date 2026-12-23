@@ -3489,6 +3489,7 @@
     let celebrateOpen = false;
     let minimized = false;
     let hasDriveToken = false;
+    let pendingDriveAction = '';
     let selectedDriveDocId = '';
     let driveReqSeq = 0;
     const drivePending = new Map();
@@ -3526,9 +3527,10 @@
       return t[t.length - 1];
     }
 
-    function openDriveAuthInBrowser() {
+    function openDriveAuthInBrowser(action = 'browse') {
+      pendingDriveAction = action;
       $('noteStatus').textContent = 'Sign in to Google once (returns here automatically)...';
-      postNative({ type: 'openURL', url: 'https://pawstureapp.vercel.app/drive#connect=1&app=1' });
+      postNative({ type: 'startDriveAuth' });
     }
 
     function renderInlineDriveCrumbs() {
@@ -3566,7 +3568,7 @@
       const res = await nativeDriveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType,resourceKey)&orderBy=folder,name&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true`);
       if (res.status === 401) {
         $('inlineDriveBox').classList.remove('open');
-        openDriveAuthInBrowser();
+        openDriveAuthInBrowser('browse');
         return;
       }
       const items = (res.json && res.json.files) ? res.json.files : [];
@@ -3609,7 +3611,7 @@
     }
 
     async function saveDirectlyToGoogleDrive() {
-      if (!hasDriveToken) { openDriveAuthInBrowser(); return; }
+      if (!hasDriveToken) { openDriveAuthInBrowser('save'); return; }
       const title = ($('noteTitleInput').value || 'Study Notes').trim();
       const html = $('noteEditor').innerHTML || '';
       const cur = currentDriveFolder();
@@ -3622,7 +3624,7 @@
         const safeQ = title.replace(/'/g, "\\'");
         const fq = encodeURIComponent(`name='${safeQ}' and '${cur.id}' in parents and mimeType='application/vnd.google-apps.document' and trashed=false`);
         const fr = await nativeDriveFetch(`https://www.googleapis.com/drive/v3/files?q=${fq}&fields=files(id)&pageSize=1&supportsAllDrives=true&includeItemsFromAllDrives=true`);
-        if (fr.status === 401) { openDriveAuthInBrowser(); return; }
+        if (fr.status === 401) { openDriveAuthInBrowser('save'); return; }
         if (fr.json && fr.json.files && fr.json.files[0]) existingId = fr.json.files[0].id;
       }
 
@@ -3653,7 +3655,7 @@
           contentType: 'text/html; charset=UTF-8',
           body: mergedHtml
         });
-        if (r.status === 401) { openDriveAuthInBrowser(); return; }
+        if (r.status === 401) { openDriveAuthInBrowser('save'); return; }
         if (r.status === 403) {
           $('noteStatus').textContent = 'Can only edit docs created by Pawsture — rename title to create new';
           return;
@@ -3671,7 +3673,7 @@
         contentType: `multipart/related; boundary=${boundary}`,
         body
       });
-      if (r.status === 401) { openDriveAuthInBrowser(); return; }
+      if (r.status === 401) { openDriveAuthInBrowser('save'); return; }
       $('noteStatus').textContent = r.json && r.json.id ? `Saved "${title}" to ${cur.name} ✓` : 'Drive save failed';
     }
 
@@ -3681,9 +3683,15 @@
       notesOpen = true;
       settingsOpen = false;
       minimized = false;
+      const action = pendingDriveAction;
+      pendingDriveAction = '';
       saveState();
       render();
-      loadInlineDriveFolder();
+      if (action === 'save') {
+        saveDirectlyToGoogleDrive();
+      } else {
+        loadInlineDriveFolder();
+      }
     };
     let rainNodes = null;
     let secSaveCounter = 0;

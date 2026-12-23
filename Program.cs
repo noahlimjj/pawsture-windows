@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Drawing;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
@@ -235,6 +237,10 @@ internal sealed class FloatingCatForm : Form
                     }
                     break;
 
+                case "startDriveAuth":
+                    _ = StartDriveAuthFlowAsync();
+                    break;
+
                 case "setLaunchAtLogin":
                     if (root.TryGetProperty("enabled", out var enEl))
                     {
@@ -357,6 +363,63 @@ internal sealed class FloatingCatForm : Form
             File.WriteAllText(_notesPersistFile, json);
         }
         catch { }
+    }
+
+    private HttpListener? _authListener;
+
+    private async Task StartDriveAuthFlowAsync()
+    {
+        try { _authListener?.Stop(); _authListener?.Close(); } catch { }
+        try
+        {
+            var probe = new TcpListener(IPAddress.Loopback, 0);
+            probe.Start();
+            var port = ((IPEndPoint)probe.LocalEndpoint).Port;
+            probe.Stop();
+
+            var listener = new HttpListener();
+            listener.Prefixes.Add($"http://127.0.0.1:{port}/");
+            listener.Start();
+            _authListener = listener;
+
+            Process.Start(new ProcessStartInfo($"https://pawstureapp.vercel.app/drive#connect=1&app=1&cb={port}") { UseShellExecute = true });
+
+            var ctx = await listener.GetContextAsync();
+            var query = ctx.Request.Url?.Query ?? "";
+            var token = "";
+            foreach (var part in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var kv = part.Split('=', 2);
+                if (kv.Length == 2 && kv[0] == "token")
+                    token = Uri.UnescapeDataString(kv[1]);
+            }
+            var ok = !string.IsNullOrEmpty(token);
+            if (ok)
+            {
+                try { File.WriteAllText(_driveTokenFile, token); } catch { }
+                BeginInvoke(() =>
+                {
+                    ShowPanel();
+                    Activate();
+                    RunJs($"window.pawstureDriveTokenReceived && window.pawstureDriveTokenReceived({JsonSerializer.Serialize(token)})");
+                });
+            }
+            var html = ok
+                ? "<!doctype html><html><head><meta charset='utf-8'><title>Pawsture Connected</title></head><body style='font-family:Segoe UI,sans-serif;text-align:center;padding:48px;color:#3d3030;background:#fcf8f5;'><h2>Connected to Pawsture</h2><p>Uploading your note automatically — you can close this tab.</p><script>setTimeout(function(){window.close();},450);</script></body></html>"
+                : "<!doctype html><html><body style='font-family:Segoe UI,sans-serif;text-align:center;padding:48px;'><h2>Pawsture Auth</h2><p>Missing token — please try Connect Google Drive again.</p></body></html>";
+            var bytes = Encoding.UTF8.GetBytes(html);
+            ctx.Response.StatusCode = 200;
+            ctx.Response.ContentType = "text/html; charset=utf-8";
+            ctx.Response.ContentLength64 = bytes.Length;
+            await ctx.Response.OutputStream.WriteAsync(bytes);
+            ctx.Response.OutputStream.Close();
+            listener.Stop();
+            listener.Close();
+        }
+        catch
+        {
+            try { Process.Start(new ProcessStartInfo("https://pawstureapp.vercel.app/drive#connect=1&app=1") { UseShellExecute = true }); } catch { }
+        }
     }
 
     private async Task DriveApiRequestAsync(string reqId, string urlStr, string method, string contentType, string bodyStr, string resourceKeys)
