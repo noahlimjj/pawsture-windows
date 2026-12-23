@@ -43,6 +43,7 @@
     .card.minimized .work-foot,
     .card.minimized .break-panel,
     .card.minimized .summary-panel,
+    .card.minimized .welcome-panel,
     .card.minimized .celebrate-panel,
     .card.minimized .notes-panel,
     .card.minimized .settings-panel {
@@ -342,16 +343,36 @@
     .pill-btn.soft:hover { background: #eadbd8; color: #231f20; }
 
     /* Panels */
-    .break-panel, .settings-panel, .summary-panel, .celebrate-panel, .notes-panel { display: none; }
+    .break-panel, .settings-panel, .summary-panel, .welcome-panel, .celebrate-panel, .notes-panel { display: none; }
     .card.mode-break .work-foot,
     .card.mode-settings .work-foot,
     .card.mode-summary .work-foot,
+    .card.mode-welcome .work-foot,
+    .card.mode-welcome .cat-stage,
     .card.mode-celebrate .work-foot,
     .card.mode-settings .cat-stage { display: none; }
     .card.mode-break .break-panel { display: block; }
     .card.mode-settings .settings-panel { display: block; }
     .card.mode-summary .summary-panel { display: block; text-align: center; }
+    .card.mode-welcome { width: 224px; background: #ffffff; padding: 10px 11px 11px; }
+    .card.mode-welcome .welcome-panel { display: block; text-align: center; }
     .card.mode-celebrate .celebrate-panel { display: block; text-align: center; }
+    .welcome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .welcome-card {
+      border: 1.5px solid #eee2df;
+      background: #fdf9f8;
+      border-radius: 12px;
+      padding: 10px 6px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .welcome-card:hover { border-color: #231f20; background: #ffffff; transform: translateY(-1px); }
+    .welcome-card b { font-size: 11px; color: #231f20; }
+    .welcome-card span { font-size: 9px; color: #8a7b7b; font-weight: 600; }
 
     /* Side Notepad */
     .note-title-input {
@@ -1001,68 +1022,117 @@
       stroke-width: 0.85;
     }
 
-    /* Dog Breed Palettes */
+    /* Top 10 Most Popular Dog Breeds (AKC) */
     .cat-stage[data-pet="dog"] {
-      --fur: #e29d52;
-      --fur-tail: #d48b3e;
-      --paw: #fff3df;
-      --muzzle: #fff3df;
-      --ear-in: #c97f42;
+      --fur: #e6d2bc;
+      --fur-tail: #d8c0a6;
+      --paw: #f2e4d3;
+      --muzzle: #4f4642;
+      --ear-in: #c9a79d;
       --stripe: transparent;
       --nose: #231f20;
-      --dog-ear: #c98038;
+      --dog-ear: #c8b098;
+      --spot: #332f2e;
+    }
+    .cat-stage[data-pet="dog"][data-coat="lab"] {
+      --fur: #f0d7a3;
+      --fur-tail: #e3c68a;
+      --paw: #fdf4de;
+      --muzzle: #fdf4de;
+      --ear-in: #d9bc82;
+      --nose: #2d2420;
+      --dog-ear: #d9bc82;
     }
     .cat-stage[data-pet="dog"][data-coat="golden"] {
-      --fur: #e8c27a;
-      --fur-tail: #dbb265;
-      --paw: #faedd4;
-      --muzzle: #faedd4;
-      --ear-in: #cfa055;
+      --fur: #e5b96c;
+      --fur-tail: #d6a756;
+      --paw: #faecd2;
+      --muzzle: #faecd2;
+      --ear-in: #cc9b4d;
       --nose: #2d2420;
-      --dog-ear: #cfa055;
+      --dog-ear: #cc9b4d;
     }
-    .cat-stage[data-pet="dog"][data-coat="corgi"] {
-      --fur: #d98a4a;
-      --fur-tail: #d98a4a;
-      --paw: #ffffff;
-      --muzzle: #ffffff;
-      --ear-in: #e5b2a0;
-      --nose: #231f20;
-      --dog-ear: #c97b3c;
+    .cat-stage[data-pet="dog"][data-coat="gsd"] {
+      --fur: #d49a5a;
+      --fur-tail: #36312e;
+      --paw: #e8bc84;
+      --muzzle: #3e3733;
+      --ear-in: #b88250;
+      --nose: #1f1b19;
+      --dog-ear: #36312e;
     }
-    .cat-stage[data-pet="dog"][data-coat="husky"] {
-      --fur: #64707d;
-      --fur-tail: #525d69;
-      --paw: #f7f9fc;
-      --muzzle: #f7f9fc;
-      --ear-in: #c9a7ab;
+    .cat-stage[data-pet="dog"][data-coat="dachshund"] {
+      --fur: #8c4a2e;
+      --fur-tail: #783d24;
+      --paw: #d99660;
+      --muzzle: #d99660;
+      --ear-in: #6b351e;
       --nose: #231f20;
-      --dog-ear: #4e5966;
-    }
-    .cat-stage[data-pet="dog"][data-coat="dalmatian"] {
-      --fur: #ffffff;
-      --fur-tail: #f7f4f2;
-      --paw: #ffffff;
-      --muzzle: #ffffff;
-      --ear-in: #cfa7a7;
-      --nose: #231f20;
-      --dog-ear: #2d2a2d;
+      --dog-ear: #6b351e;
     }
     .cat-stage[data-pet="dog"][data-coat="poodle"] {
-      --fur: #c98863;
-      --fur-tail: #ba7854;
-      --paw: #e8be9e;
-      --muzzle: #f2d5be;
-      --ear-in: #b06f4c;
+      --fur: #d69870;
+      --fur-tail: #c4845c;
+      --paw: #f5decb;
+      --muzzle: #f5decb;
+      --ear-in: #b87752;
       --nose: #3d2820;
-      --dog-ear: #b57350;
+      --dog-ear: #bd7e58;
+    }
+    .cat-stage[data-pet="dog"][data-coat="beagle"] {
+      --fur: #faf6f0;
+      --fur-tail: #faf6f0;
+      --paw: #ffffff;
+      --muzzle: #ffffff;
+      --ear-in: #b56e43;
+      --nose: #231f20;
+      --dog-ear: #9e5830;
+      --spot: #332f2e;
+    }
+    .cat-stage[data-pet="dog"][data-coat="rottie"] {
+      --fur: #2f2d30;
+      --fur-tail: #262427;
+      --paw: #c97b42;
+      --muzzle: #c97b42;
+      --ear-in: #4a4345;
+      --nose: #171618;
+      --dog-ear: #262427;
+    }
+    .cat-stage[data-pet="dog"][data-coat="rottie"] .face-neutral ellipse[fill="#231f20"] {
+      fill: #171618;
+      stroke: #e8c7a3;
+      stroke-width: 0.75;
+    }
+    .cat-stage[data-pet="dog"][data-coat="bulldog"] {
+      --fur: #d99a6c;
+      --fur-tail: #c48558;
+      --paw: #ffffff;
+      --muzzle: #ffffff;
+      --ear-in: #cfa08a;
+      --nose: #231f20;
+      --dog-ear: #b5754a;
+    }
+    .cat-stage[data-pet="dog"][data-coat="gsp"] {
+      --fur: #f7f3ee;
+      --fur-tail: #5c3b2e;
+      --paw: #ffffff;
+      --muzzle: #ffffff;
+      --ear-in: #7a5242;
+      --nose: #4a2e23;
+      --dog-ear: #5c3b2e;
+      --spot: #6b4536;
     }
 
     /* Dog vs Cat feature toggles */
-    .dog-only, .dog-spots { display: none; }
+    .dog-only, .dog-spots, .dog-perk-ears { display: none; }
     .cat-stage[data-pet="dog"] .cat-only { display: none !important; }
     .cat-stage[data-pet="dog"] .dog-only { display: block; }
-    .cat-stage[data-pet="dog"][data-coat="dalmatian"] .dog-spots { display: block; }
+    .cat-stage[data-pet="dog"][data-coat="frenchie"] .dog-flop-ears,
+    .cat-stage[data-pet="dog"][data-coat="gsd"] .dog-flop-ears { display: none !important; }
+    .cat-stage[data-pet="dog"][data-coat="frenchie"] .dog-perk-ears,
+    .cat-stage[data-pet="dog"][data-coat="gsd"] .dog-perk-ears { display: block; }
+    .cat-stage[data-pet="dog"][data-coat="beagle"] .dog-spots,
+    .cat-stage[data-pet="dog"][data-coat="gsp"] .dog-spots { display: block; }
     .cat-stage[data-pet="dog"] .eat-fish-prop { display: none !important; }
     .cat-stage[data-pet="dog"][data-mode="celebrate"] .eat-bone-prop { display: block; animation: fishChomp 0.48s ease-in-out infinite; }
     .cat-stage[data-pet="dog"] .cat-tail { animation: tailFast 0.9s ease-in-out infinite; }
@@ -2274,12 +2344,12 @@
             <ellipse cx="72" cy="94.5" rx="18" ry="4.6" fill="var(--muzzle)" fill-opacity="0.72"/>
             <!-- Tabby back stripes curving naturally over spine -->
             <path class="cat-only" d="M68 65.5 C70 70 70.5 74 69 78 M78 65 C81 70 81.5 75 79.5 79.5 M88 67.5 C91 72 91.5 77 89 81.5 M96 73 C98 76.5 98 80 96 83" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-            <!-- Dalmatian sleep spots -->
+            <!-- Beagle / GSP sleep spots -->
             <g class="dog-spots">
-              <circle cx="74" cy="74" r="3.2" fill="#2d2a2d"/>
-              <circle cx="88" cy="79" r="2.6" fill="#2d2a2d"/>
-              <circle cx="96" cy="86" r="2.2" fill="#2d2a2d"/>
-              <circle cx="65" cy="82" r="2.1" fill="#2d2a2d"/>
+              <circle cx="74" cy="74" r="3.4" fill="var(--spot)"/>
+              <circle cx="88" cy="79" r="2.8" fill="var(--spot)"/>
+              <circle cx="96" cy="86" r="2.2" fill="var(--spot)"/>
+              <circle cx="65" cy="82" r="2.2" fill="var(--spot)"/>
             </g>
             <!-- Cozy curled tail wrapped around front with dreamy tip motion -->
             <g class="sl-tail-tip">
@@ -2316,8 +2386,8 @@
             <g class="sl-ear-r dog-only">
               <path d="M61 68 C69 68 72 79 67 85 C63 87 60 82 61 75 Z" fill="var(--dog-ear)" stroke="#231f20" stroke-width="2.4" stroke-linejoin="round"/>
             </g>
-            <!-- Dalmatian sleeping head spot -->
-            <circle class="dog-spots" cx="56" cy="72" r="2.6" fill="#2d2a2d"/>
+            <!-- Beagle / GSP sleeping head spot -->
+            <circle class="dog-spots" cx="56" cy="72" r="2.6" fill="var(--spot)"/>
             <!-- Peaceful closed sleeping eyes (gentle downward arcs) -->
             <path d="M41.5 78.5 Q44.2 81.2 47 78.8" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
             <path d="M52 79.2 Q54.8 81.8 57.5 79.2" stroke="#231f20" stroke-width="2.1" stroke-linecap="round" fill="none"/>
@@ -3157,11 +3227,11 @@
               <path d="M60 66 Q72 72 84 66" stroke="var(--stripe)" stroke-width="2.1" stroke-linecap="round" fill="none"/>
               <path d="M63 72 Q72 77 81 72" stroke="var(--stripe)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
             </g>
-            <!-- Dalmatian body spots -->
+            <!-- Beagle / GSP body spots -->
             <g class="dog-spots">
-              <circle cx="60" cy="74" r="2.8" fill="#2d2a2d"/>
-              <circle cx="84" cy="79" r="3" fill="#2d2a2d"/>
-              <circle cx="62" cy="89" r="2.3" fill="#2d2a2d"/>
+              <circle cx="60" cy="74" r="3" fill="var(--spot)"/>
+              <circle cx="84" cy="79" r="3.2" fill="var(--spot)"/>
+              <circle cx="62" cy="89" r="2.3" fill="var(--spot)"/>
             </g>
           </g>
           <g class="cat-arm-left">
@@ -3181,17 +3251,26 @@
               <path d="M88 41 L92 22 L78 32 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
               <path d="M87.5 37 L89 27.5 L81.5 33.5 Z" fill="var(--ear-in)"/>
             </g>
-            <!-- Cute floppy puppy ears (dog only) -->
-            <g class="dog-ear-left dog-only">
+            <!-- Cute floppy puppy ears (Lab, Golden, Dachshund, Poodle, Beagle, Rottie, Bulldog, GSP) -->
+            <g class="dog-ear-left dog-only dog-flop-ears">
               <path d="M56 36 C47 37 44 48 48 54 C52 57 56 52 56 45 Z" fill="var(--dog-ear)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
             </g>
-            <g class="dog-ear-right dog-only">
+            <g class="dog-ear-right dog-only dog-flop-ears">
               <path d="M88 36 C97 37 100 48 96 54 C92 57 88 52 88 45 Z" fill="var(--dog-ear)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+            </g>
+            <!-- Upright bat / shepherd ears (French Bulldog & German Shepherd) -->
+            <g class="dog-ear-left dog-perk-ears">
+              <path d="M56 40 C50 28 53 20 59 22 C64 24 66 30 66 34 Z" fill="var(--dog-ear)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M57 36 C54 29 56 25 59.5 26 C62 27 63 31 63 34 Z" fill="var(--ear-in)"/>
+            </g>
+            <g class="dog-ear-right dog-perk-ears">
+              <path d="M88 40 C94 28 91 20 85 22 C80 24 78 30 78 34 Z" fill="var(--dog-ear)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M87 36 C90 29 88 25 84.5 26 C82 27 81 31 81 34 Z" fill="var(--ear-in)"/>
             </g>
             <ellipse cx="72" cy="46" rx="19.5" ry="16" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
             <!-- Creamy fawn muzzle & chin -->
             <ellipse cx="72" cy="52.5" rx="9.5" ry="6.2" fill="var(--muzzle)"/>
-            <!-- Cute dog eyebrow dots & Dalmatian head spots -->
+            <!-- Cute dog eyebrow dots & breed spots -->
             <g class="dog-only">
               <ellipse cx="65.5" cy="40.5" rx="2.1" ry="1.2" fill="var(--muzzle)" fill-opacity="0.85"/>
               <ellipse cx="78.5" cy="40.5" rx="2.1" ry="1.2" fill="var(--muzzle)" fill-opacity="0.85"/>
@@ -3199,8 +3278,8 @@
               <circle cx="71.1" cy="48.7" r="0.7" fill="#ffffff" fill-opacity="0.7"/>
             </g>
             <g class="dog-spots">
-              <circle cx="61" cy="36" r="2.8" fill="#2d2a2d"/>
-              <circle cx="83" cy="38" r="2.2" fill="#2d2a2d"/>
+              <circle cx="61" cy="36" r="2.8" fill="var(--spot)"/>
+              <circle cx="83" cy="38" r="2.2" fill="var(--spot)"/>
             </g>
             <g class="cat-only">
               <circle cx="65.8" cy="51.2" r="0.85" fill="var(--stripe)"/><circle cx="67.8" cy="52.4" r="0.8" fill="var(--stripe)"/>
@@ -3374,6 +3453,41 @@
         <button class="pill-btn soft icon-only" id="muteQuickBtn" type="button" title="Mute / Unmute sounds"></button>
         <button class="pill-btn soft icon-only" id="pauseTimerBtn" type="button" title="Pause timer"></button>
         <button class="pill-btn" id="toggleWork" type="button" title="Start or end session">Start</button>
+      </div>
+    </div>
+
+    <!-- First-Launch Companion Picker (Cat or Dog) -->
+    <div class="welcome-panel">
+      <div class="summary-title" style="margin-bottom:2px;">Choose your buddy</div>
+      <div class="summary-sub">You can switch anytime in Settings</div>
+      <div class="welcome-grid">
+        <button class="welcome-card" id="chooseCatStart" type="button">
+          <svg viewBox="0 0 48 44" width="42" height="38" fill="none">
+            <path d="M13 18 L10 6 L20 13 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M35 18 L38 6 L28 13 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.2" stroke-linejoin="round"/>
+            <ellipse cx="24" cy="24" rx="14" ry="11.5" fill="#ffffff" stroke="#231f20" stroke-width="2.2"/>
+            <circle cx="19.5" cy="23.5" r="1.8" fill="#231f20"/>
+            <circle cx="28.5" cy="23.5" r="1.8" fill="#231f20"/>
+            <path d="M22.8 26.5 Q24 27.8 25.2 26.5 Z" fill="#c47462"/>
+            <path d="M21 28.5 Q22.5 30 24 28.6 Q25.5 30 27 28.5" stroke="#231f20" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <b>Cat</b>
+          <span>9 coats</span>
+        </button>
+        <button class="welcome-card" id="chooseDogStart" type="button">
+          <svg viewBox="0 0 48 44" width="42" height="38" fill="none">
+            <path d="M13 17 C6 18 4 27 8 31 C11 33 14 29 14 23 Z" fill="#c8b098" stroke="#231f20" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M35 17 C42 18 44 27 40 31 C37 33 34 29 34 23 Z" fill="#c8b098" stroke="#231f20" stroke-width="2.2" stroke-linejoin="round"/>
+            <ellipse cx="24" cy="24" rx="14" ry="11.5" fill="#e6d2bc" stroke="#231f20" stroke-width="2.2"/>
+            <ellipse cx="24" cy="28.5" rx="6.5" ry="4.2" fill="#f7efe5"/>
+            <circle cx="19.5" cy="23" r="1.8" fill="#231f20"/>
+            <circle cx="28.5" cy="23" r="1.8" fill="#231f20"/>
+            <ellipse cx="24" cy="26.4" rx="2.5" ry="1.7" fill="#231f20"/>
+            <path d="M21.2 28.8 Q24 31 26.8 28.8" stroke="#231f20" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <b>Dog</b>
+          <span>Top 10 breeds</span>
+        </button>
       </div>
     </div>
 
@@ -3703,21 +3817,26 @@
       { id: 'midnight', name: 'Midnight', req: 200 }
     ];
     const DOG_BREEDS = [
-      { id: 'shiba', name: 'Shiba', req: 0 },
-      { id: 'golden', name: 'Golden', req: 3 },
-      { id: 'corgi', name: 'Corgi', req: 8 },
-      { id: 'husky', name: 'Husky', req: 18 },
-      { id: 'dalmatian', name: 'Dalmatian', req: 60 },
-      { id: 'poodle', name: 'Poodle', req: 150 }
+      { id: 'frenchie', name: 'Frenchie', req: 0 },
+      { id: 'lab', name: 'Labrador', req: 2 },
+      { id: 'golden', name: 'Golden', req: 4 },
+      { id: 'gsd', name: 'Shepherd', req: 7 },
+      { id: 'dachshund', name: 'Dachshund', req: 12 },
+      { id: 'poodle', name: 'Poodle', req: 20 },
+      { id: 'beagle', name: 'Beagle', req: 35 },
+      { id: 'rottie', name: 'Rottie', req: 60 },
+      { id: 'bulldog', name: 'Bulldog', req: 100 },
+      { id: 'gsp', name: 'Pointer', req: 200 }
     ];
     const THEME_LABEL = { sunny: 'Sunny', rainy: 'Rainy', sunset: 'Sunset', night: 'Night' };
     const COAT_LABEL = { milk: 'White', tabby: 'Tabby', orange: 'Orange', grey: 'Grey', calico: 'Calico', tuxedo: 'Tuxedo', siamese: 'Siamese', sakura: 'Sakura', midnight: 'Midnight' };
-    const DOG_LABEL = { shiba: 'Shiba', golden: 'Golden', corgi: 'Corgi', husky: 'Husky', dalmatian: 'Dalmatian', poodle: 'Poodle' };
+    const DOG_LABEL = { frenchie: 'Frenchie', lab: 'Labrador', golden: 'Golden', gsd: 'Shepherd', dachshund: 'Dachshund', poodle: 'Poodle', beagle: 'Beagle', rottie: 'Rottie', bulldog: 'Bulldog', gsp: 'Pointer' };
     const SIZE_LABEL = { sm: 'Small', md: 'Medium', lg: 'Large' };
 
     const DEFAULTS = {
       pet: 'cat', // 'cat' | 'dog'
-      dogBreed: 'shiba',
+      petChosen: false,
+      dogBreed: 'frenchie',
       interval: 20,
       working: true,
       paused: false,
@@ -4470,16 +4589,18 @@
       const card = $('card');
       const m = currentMove();
       const isMin = minimized;
-      const showSettings = !isMin && settingsOpen;
-      const showSummary = !isMin && summaryOpen && !settingsOpen;
-      const showCelebrate = !isMin && celebrateOpen && !settingsOpen && !summaryOpen;
-      const showBreak = !isMin && state.due && !settingsOpen && !summaryOpen && !celebrateOpen;
-      const showNotes = !isMin && notesOpen && !settingsOpen && !showBreak && !showCelebrate && !showSummary;
+      const showWelcome = !isMin && !state.petChosen;
+      const showSettings = !isMin && !showWelcome && settingsOpen;
+      const showSummary = !isMin && !showWelcome && summaryOpen && !settingsOpen;
+      const showCelebrate = !isMin && !showWelcome && celebrateOpen && !settingsOpen && !summaryOpen;
+      const showBreak = !isMin && !showWelcome && state.due && !settingsOpen && !summaryOpen && !celebrateOpen;
+      const showNotes = !isMin && !showWelcome && notesOpen && !settingsOpen && !showBreak && !showCelebrate && !showSummary;
 
       const sz = SIZE_LABEL[state.uiSize] ? state.uiSize : 'sm';
       card.dataset.size = sz;
       card.classList.toggle('minimized', isMin);
       card.classList.toggle('expanded', !isMin && (showSettings || showBreak));
+      card.classList.toggle('mode-welcome', showWelcome);
       card.classList.toggle('mode-summary', showSummary);
       card.classList.toggle('mode-celebrate', showCelebrate);
       card.classList.toggle('mode-notes', showNotes);
@@ -4503,7 +4624,7 @@
       const isDog = state.pet === 'dog';
       const activeList = isDog ? DOG_BREEDS : COATS;
       const activeLabels = isDog ? DOG_LABEL : COAT_LABEL;
-      const rawCoat = isDog ? (state.dogBreed || 'shiba') : state.coat;
+      const rawCoat = isDog ? (state.dogBreed || 'frenchie') : state.coat;
       const coatObj = activeList.find(c => c.id === rawCoat);
       const coat = (coatObj && state.treatsFed >= coatObj.req) ? coatObj.id : activeList[0].id;
       const hat = state.hat || 'none';
@@ -5011,10 +5132,27 @@
       render();
     });
 
+    $('chooseCatStart').addEventListener('click', () => {
+      state.pet = 'cat';
+      state.petChosen = true;
+      saveState();
+      render();
+      playMeow();
+    });
+
+    $('chooseDogStart').addEventListener('click', () => {
+      state.pet = 'dog';
+      state.petChosen = true;
+      saveState();
+      render();
+      playMeow();
+    });
+
     $('petGrid').addEventListener('click', (e) => {
       const b = e.target.closest('.chip');
       if (!b || !b.dataset.pet) return;
       state.pet = b.dataset.pet;
+      state.petChosen = true;
       saveState();
       render();
       playMeow();
