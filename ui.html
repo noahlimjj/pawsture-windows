@@ -3528,7 +3528,7 @@
 
     function openDriveAuthInBrowser() {
       $('noteStatus').textContent = 'Sign in to Google once (returns here automatically)...';
-      postNative({ type: 'openURL', url: 'https://pawsture-web.vercel.app/drive#connect=1&app=1' });
+      postNative({ type: 'openURL', url: 'https://pawstureapp.vercel.app/drive#connect=1&app=1' });
     }
 
     function renderInlineDriveCrumbs() {
@@ -4675,6 +4675,7 @@
     });
 
     $('noteTitleInput').addEventListener('input', (e) => {
+      selectedDriveDocId = '';
       state.noteTitle = e.target.value;
       saveState();
       persistNoteSoon();

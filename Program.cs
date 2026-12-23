@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using System.Drawing;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -54,6 +57,8 @@ internal sealed class FloatingCatForm : Form
     private readonly string _posFile;
     private readonly string _notesDirFile;
     private readonly string _notesPersistFile;
+    private readonly string _driveTokenFile;
+    private static readonly HttpClient _http = new();
     private bool _wasIdle;
     private bool _isReady;
 
@@ -72,6 +77,7 @@ internal sealed class FloatingCatForm : Form
         _posFile = Path.Combine(dataDir, "pos.txt");
         _notesDirFile = Path.Combine(dataDir, "notes_dir.txt");
         _notesPersistFile = Path.Combine(dataDir, "notes.json");
+        _driveTokenFile = Path.Combine(dataDir, "drive_token.txt");
 
         Location = LoadOrDefaultLocation(Size);
         UpdateRoundedRegion();
@@ -259,6 +265,16 @@ internal sealed class FloatingCatForm : Form
                         _isResizable = resEl.GetBoolean();
                     }
                     break;
+
+                case "driveFetch":
+                    var reqId = root.TryGetProperty("id", out var idEl) ? idEl.GetString() ?? "" : "";
+                    var urlStr = root.TryGetProperty("url", out var urlEl) ? urlEl.GetString() ?? "" : "";
+                    var method = root.TryGetProperty("method", out var mEl) ? mEl.GetString() ?? "GET" : "GET";
+                    var ct = root.TryGetProperty("contentType", out var ctEl) ? ctEl.GetString() ?? "" : "";
+                    var bodyStr = root.TryGetProperty("body", out var bEl) ? bEl.GetString() ?? "" : "";
+                    var rks = root.TryGetProperty("resourceKeys", out var rkEl) ? rkEl.GetString() ?? "" : "";
+                    _ = DriveApiRequestAsync(reqId, urlStr, method, ct, bodyStr, rks);
+                    break;
             }
         }
         catch { }
@@ -341,6 +357,35 @@ internal sealed class FloatingCatForm : Form
             File.WriteAllText(_notesPersistFile, json);
         }
         catch { }
+    }
+
+    private async Task DriveApiRequestAsync(string reqId, string urlStr, string method, string contentType, string bodyStr, string resourceKeys)
+    {
+        try
+        {
+            var token = File.Exists(_driveTokenFile) ? File.ReadAllText(_driveTokenFile).Trim() : "";
+            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(urlStr))
+            {
+                BeginInvoke(() => RunJs($"window.pawstureDriveResponse && window.pawstureDriveResponse({JsonSerializer.Serialize(reqId)}, 401, \"{{}}\")"));
+                return;
+            }
+            using var req = new HttpRequestMessage(new HttpMethod(method), urlStr);
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            if (!string.IsNullOrEmpty(resourceKeys))
+                req.Headers.TryAddWithoutValidation("X-Goog-Drive-Resource-Keys", resourceKeys);
+            if (!string.IsNullOrEmpty(bodyStr))
+                req.Content = new StringContent(bodyStr, Encoding.UTF8, string.IsNullOrEmpty(contentType) ? "application/json" : contentType);
+
+            using var resp = await _http.SendAsync(req);
+            var status = (int)resp.StatusCode;
+            if (status == 401 && File.Exists(_driveTokenFile)) File.Delete(_driveTokenFile);
+            var text = await resp.Content.ReadAsStringAsync();
+            BeginInvoke(() => RunJs($"window.pawstureDriveResponse && window.pawstureDriveResponse({JsonSerializer.Serialize(reqId)}, {status}, {JsonSerializer.Serialize(text)})"));
+        }
+        catch
+        {
+            BeginInvoke(() => RunJs($"window.pawstureDriveResponse && window.pawstureDriveResponse({JsonSerializer.Serialize(reqId)}, 0, \"{{}}\")"));
+        }
     }
 
     private string LoadNotesFolder()
