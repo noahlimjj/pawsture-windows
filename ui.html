@@ -4678,6 +4678,39 @@
 
     $('fmtTodo').addEventListener('mousedown', (e) => { e.preventDefault(); insertTodoItem(); });
 
+    function insertImageDataUrl(dataUrl, altText = 'Note photo') {
+      if (!notesOpen) {
+        notesOpen = true;
+        settingsOpen = false;
+        minimized = false;
+        render();
+      }
+      $('noteEditor').focus();
+      const wrap = document.createElement('div');
+      const el = document.createElement('img');
+      el.src = dataUrl;
+      el.alt = altText;
+      wrap.appendChild(el);
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && $('noteEditor').contains(sel.anchorNode)) {
+        const range = sel.getRangeAt(0);
+        range.collapse(false);
+        range.insertNode(wrap);
+        range.setStartAfter(wrap);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } else {
+        $('noteEditor').appendChild(wrap);
+      }
+      state.noteHtml = $('noteEditor').innerHTML;
+      saveState();
+      persistNoteSoon(true);
+      $('noteStatus').textContent = 'Photo pasted ✓';
+    }
+
+    window.pawstureInsertImageDataUrl = (dataUrl) => insertImageDataUrl(dataUrl, 'Screenshot');
+
     function compressAndInsertImage(file) {
       if (!file || !file.type || !file.type.startsWith('image/')) return;
       $('noteStatus').textContent = 'Adding photo...';
@@ -4694,30 +4727,7 @@
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-
-          $('noteEditor').focus();
-          const wrap = document.createElement('div');
-          const el = document.createElement('img');
-          el.src = dataUrl;
-          el.alt = file.name || 'Note photo';
-          wrap.appendChild(el);
-          const sel = window.getSelection();
-          if (sel && sel.rangeCount > 0 && $('noteEditor').contains(sel.anchorNode)) {
-            const range = sel.getRangeAt(0);
-            range.collapse(false);
-            range.insertNode(wrap);
-            range.setStartAfter(wrap);
-            range.collapse(true);
-            sel.removeAllRanges();
-            sel.addRange(range);
-          } else {
-            $('noteEditor').appendChild(wrap);
-          }
-          state.noteHtml = $('noteEditor').innerHTML;
-          saveState();
-          persistNoteSoon(true);
-          $('noteStatus').textContent = 'Photo added ✓';
+          insertImageDataUrl(canvas.toDataURL('image/jpeg', 0.82), file.name || 'Note photo');
         };
         img.src = reader.result;
       };
