@@ -929,7 +929,7 @@
     .scene-sleep,.scene-chin-tuck,.scene-wall-angels,.scene-shoulder-rolls,.scene-chest-opener,.scene-cat-cow,.scene-neck-tilt,
     .scene-spinal-twist,.scene-wrist-stretch,.scene-side-reach,.scene-thoracic-ext,.scene-dead-hang,.scene-scap-retract { display: none; }
 
-    /* Cat Coat Color Palettes (CSS variables apply to ALL 12 exercises + main cat!) */
+    /* Top 10 Most Popular Cat Breeds (Tabby + CFA Top 9) */
     .cat-stage {
       --fur: #ad977d;
       --fur-tail: #9a846b;
@@ -939,88 +939,124 @@
       --stripe: #261e18;
       --nose: #c47462;
     }
-    .cat-stage[data-coat="milk"] {
-      --fur: #ffffff;
-      --fur-tail: #f7f0ee;
+    .cat-stage[data-pet="cat"][data-coat="mainecoon"] {
+      --fur: #9c7e63;
+      --fur-tail: #876a50;
+      --paw: #f5ece2;
+      --muzzle: #f5ece2;
+      --ear-in: #c9a396;
+      --stripe: #3b2a1e;
+      --nose: #b86c5c;
+    }
+    .cat-stage[data-pet="cat"][data-coat="ragdoll"] {
+      --fur: #f7f1e6;
+      --fur-tail: #594337;
       --paw: #ffffff;
       --muzzle: #ffffff;
-      --ear-in: #cfa7a7;
-      --stripe: #b88b8b;
-      --nose: #231f20;
+      --ear-in: #6e5548;
+      --stripe: transparent;
+      --nose: #4a372d;
     }
-    .cat-stage[data-coat="orange"] {
-      --fur: #e8a760;
-      --fur-tail: #d9944c;
-      --paw: #f5d8b3;
-      --muzzle: #faebd4;
-      --ear-in: #e5b2a0;
-      --stripe: #9e4f1e;
-      --nose: #d47968;
-    }
-    .cat-stage[data-coat="tuxedo"] {
-      --fur: #3c3a3e;
-      --fur-tail: #333135;
-      --paw: #ffffff;
-      --muzzle: #ffffff;
-      --ear-in: #c9a1a4;
-      --stripe: #3c3a3e;
-      --nose: #e0969a;
-    }
-    .cat-stage[data-coat="tuxedo"] .face-neutral ellipse[fill="#231f20"] {
-      fill: #18171a;
-      stroke: #e8e2d8;
+    .cat-stage[data-pet="cat"][data-coat="ragdoll"] .face-neutral ellipse[fill="#231f20"] {
+      fill: #3d7ec7;
+      stroke: #1c3a5e;
       stroke-width: 0.7;
     }
-    .cat-stage[data-coat="grey"] {
-      --fur: #a8b1ba;
-      --fur-tail: #949ea8;
-      --paw: #cfd6dc;
-      --muzzle: #e4e8ec;
-      --ear-in: #cca5a8;
-      --stripe: #535c66;
-      --nose: #b88388;
-    }
-    .cat-stage[data-coat="calico"] {
-      --fur: #f5eadb;
-      --fur-tail: #d9945a;
+    .cat-stage[data-pet="cat"][data-coat="persian"] {
+      --fur: #ffffff;
+      --fur-tail: #f5efeb;
       --paw: #ffffff;
       --muzzle: #ffffff;
-      --ear-in: #dfb2a6;
-      --stripe: #b0653a;
-      --nose: #d4847a;
+      --ear-in: #e5b8b8;
+      --stripe: transparent;
+      --nose: #e0969a;
     }
-    .cat-stage[data-coat="siamese"] {
-      --fur: #f5ecdc;
-      --fur-tail: #63493b;
-      --paw: #735747;
-      --muzzle: #b3927d;
-      --ear-in: #7a5c4c;
-      --stripe: #735747;
-      --nose: #4a3428;
+    .cat-stage[data-pet="cat"][data-coat="british"] {
+      --fur: #8e9aa6;
+      --fur-tail: #7d8996;
+      --paw: #a3aeb8;
+      --muzzle: #b3bdc7;
+      --ear-in: #b0989c;
+      --stripe: transparent;
+      --nose: #5e6670;
     }
-    .cat-stage[data-coat="sakura"] {
-      --fur: #f6d5dc;
-      --fur-tail: #e8b5c0;
-      --paw: #fff0f3;
-      --muzzle: #fff3f6;
-      --ear-in: #e89eb0;
-      --stripe: #b56578;
-      --nose: #c96f84;
+    .cat-stage[data-pet="cat"][data-coat="british"] .face-neutral ellipse[fill="#231f20"] {
+      fill: #c9862c;
+      stroke: #3d280c;
+      stroke-width: 0.7;
     }
-    .cat-stage[data-coat="midnight"] {
-      --fur: #2e344d;
-      --fur-tail: #24283d;
-      --paw: #e2e7f7;
-      --muzzle: #e8ecfa;
-      --ear-in: #7d82a6;
-      --stripe: #e5c470;
-      --nose: #e5b670;
+    .cat-stage[data-pet="cat"][data-coat="devonrex"] {
+      --fur: #e6d5c3;
+      --fur-tail: #d9c5b0;
+      --paw: #f2e8dc;
+      --muzzle: #f5ede4;
+      --ear-in: #deb0a8;
+      --stripe: transparent;
+      --nose: #cfa09a;
     }
-    .cat-stage[data-coat="midnight"] .face-neutral ellipse[fill="#231f20"] {
-      fill: #171a26;
-      stroke: #f0d78c;
-      stroke-width: 0.85;
+    .cat-stage[data-pet="cat"][data-coat="abyssinian"] {
+      --fur: #c97f45;
+      --fur-tail: #a85e2b;
+      --paw: #e0a36e;
+      --muzzle: #f0cca3;
+      --ear-in: #cfa08a;
+      --stripe: #6e3714;
+      --nose: #9c4a32;
     }
+    .cat-stage[data-pet="cat"][data-coat="siberian"] {
+      --fur: #d9d6d2;
+      --fur-tail: #c2beb8;
+      --paw: #ffffff;
+      --muzzle: #ffffff;
+      --ear-in: #d6b2b0;
+      --stripe: #6e6a66;
+      --nose: #c98a88;
+    }
+    .cat-stage[data-pet="cat"][data-coat="sphynx"] {
+      --fur: #ecc7ba;
+      --fur-tail: #e0b6a8;
+      --paw: #f2d4c9;
+      --muzzle: #f2d4c9;
+      --ear-in: #d99e94;
+      --stripe: transparent;
+      --nose: #cf8c84;
+    }
+    .cat-stage[data-pet="cat"][data-coat="russianblue"] {
+      --fur: #7c8c9e;
+      --fur-tail: #6d7d8f;
+      --paw: #96a5b5;
+      --muzzle: #a8b5c4;
+      --ear-in: #9c9199;
+      --stripe: transparent;
+      --nose: #525d69;
+    }
+    .cat-stage[data-pet="cat"][data-coat="russianblue"] .face-neutral ellipse[fill="#231f20"] {
+      fill: #3d9e68;
+      stroke: #18422b;
+      stroke-width: 0.7;
+    }
+    /* Cat breed distinctive anatomy toggles */
+    .cbreed-mainecoon, .cbreed-ragdoll, .cbreed-persian, .cbreed-british,
+    .cbreed-devonrex, .cbreed-abyssinian, .cbreed-siberian, .cbreed-sphynx { display: none; }
+    .cat-stage[data-pet="cat"][data-coat="mainecoon"] .cbreed-mainecoon { display: block; }
+    .cat-stage[data-pet="cat"][data-coat="ragdoll"] .cbreed-ragdoll { display: block; }
+    .cat-stage[data-pet="cat"][data-coat="persian"] .cbreed-persian { display: block; }
+    .cat-stage[data-pet="cat"][data-coat="british"] .cbreed-british { display: block; }
+    .cat-stage[data-pet="cat"][data-coat="devonrex"] .cbreed-devonrex { display: block; }
+    .cat-stage[data-pet="cat"][data-coat="abyssinian"] .cbreed-abyssinian { display: block; }
+    .cat-stage[data-pet="cat"][data-coat="siberian"] .cbreed-siberian { display: block; }
+    .cat-stage[data-pet="cat"][data-coat="sphynx"] .cbreed-sphynx { display: block; }
+    /* Hide default cat ears for Devon Rex, Sphynx & Persian (they have custom breed ears!) */
+    .cat-stage[data-pet="cat"][data-coat="devonrex"] .cat-std-ears,
+    .cat-stage[data-pet="cat"][data-coat="sphynx"] .cat-std-ears,
+    .cat-stage[data-pet="cat"][data-coat="persian"] .cat-std-ears { display: none !important; }
+    /* Hide tabby forehead/cheek stripes for solid/non-tabby cat breeds */
+    .cat-stage[data-pet="cat"][data-coat="ragdoll"] .cat-tabby-marks,
+    .cat-stage[data-pet="cat"][data-coat="persian"] .cat-tabby-marks,
+    .cat-stage[data-pet="cat"][data-coat="british"] .cat-tabby-marks,
+    .cat-stage[data-pet="cat"][data-coat="devonrex"] .cat-tabby-marks,
+    .cat-stage[data-pet="cat"][data-coat="sphynx"] .cat-tabby-marks,
+    .cat-stage[data-pet="cat"][data-coat="russianblue"] .cat-tabby-marks { display: none !important; }
 
     /* Top 10 Most Popular Dog Breeds (AKC) */
     .cat-stage[data-pet="dog"] {
@@ -3232,6 +3268,8 @@
               <path d="M88 86 C103 84 109 69 103 57" stroke="#231f20" stroke-width="4.8" stroke-linecap="round"/>
               <path d="M88 86 C103 84 109 69 103 57" stroke="var(--fur-tail)" stroke-width="2.2" stroke-linecap="round"/>
               <path class="cat-only" d="M97 80 L100 82 M103 72 L106 73 M104 63 L107 62" stroke="var(--stripe)" stroke-width="2" stroke-linecap="round"/>
+              <!-- Maine Coon & Siberian fluffy plume tail -->
+              <path class="cbreed-mainecoon cbreed-siberian" d="M88 86 C105 84 111 67 104 54" stroke="var(--fur-tail)" stroke-width="6.5" stroke-linecap="round"/>
               <!-- Poodle fluffy pom-pom tail tip -->
               <circle class="breed-poodle" cx="103" cy="56" r="5.2" fill="var(--fur)" stroke="#231f20" stroke-width="2.2"/>
               <!-- Labrador thick otter tail -->
@@ -3245,12 +3283,14 @@
             <path d="M55 66 C55 58 62 56 72 56 C82 56 89 58 89 66 L91 95 C91 99 87 101 82 101 L62 101 C57 101 53 99 53 95 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
             <!-- Soft fawn belly/chest patch -->
             <ellipse cx="72" cy="80" rx="10" ry="13" fill="var(--muzzle)"/>
-            <!-- Tabby side stripes (cat only) -->
-            <g class="cat-only">
+            <!-- Tabby side stripes (tabby/striped cats only) -->
+            <g class="cat-only cat-tabby-marks">
               <path d="M55.5 67 L64 69 M55 73.5 L63.5 75 M54.5 80 L63 81.5 M54.5 86.5 L62 87.5 M88.5 67 L80 69 M89 73.5 L80.5 75 M89.5 80 L81 81.5 M89.5 86.5 L82 87.5" stroke="var(--stripe)" stroke-width="2.4" stroke-linecap="round"/>
               <path d="M60 66 Q72 72 84 66" stroke="var(--stripe)" stroke-width="2.1" stroke-linecap="round" fill="none"/>
               <path d="M63 72 Q72 77 81 72" stroke="var(--stripe)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
             </g>
+            <!-- Maine Coon, Persian & Siberian fluffy neck ruff / mane -->
+            <path class="cbreed-mainecoon cbreed-persian cbreed-siberian" d="M58 61 Q62 72 67 66 Q72 76 77 66 Q82 72 86 61" fill="#ffffff" fill-opacity="0.92" stroke="#231f20" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- German Shepherd dark saddle -->
             <path class="breed-gsd" d="M55 66 C58 76 62 82 62 94 L54 94 Z M89 66 C86 76 82 82 82 94 L90 94 Z" fill="#36312e"/>
             <!-- Golden Retriever fluffy wavy chest ruff -->
@@ -3283,13 +3323,47 @@
             <circle cx="100" cy="81" r="3.6" fill="var(--paw)" stroke="#231f20" stroke-width="2.4"/>
           </g>
           <g class="cat-head">
-            <g class="cat-ear-left cat-only">
+            <g class="cat-ear-left cat-only cat-std-ears">
               <path d="M56 41 L52 22 L66 32 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
               <path d="M56.5 37 L55 27.5 L62.5 33.5 Z" fill="var(--ear-in)"/>
+              <!-- Ragdoll dark seal-point ear tips -->
+              <path class="cbreed-ragdoll" d="M56 41 L52 22 L66 32 Z" fill="#594337" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <!-- Maine Coon iconic lynx ear tufts -->
+              <path class="cbreed-mainecoon" d="M52 22 L49 16 M52 22 L54 16" stroke="#231f20" stroke-width="2" stroke-linecap="round"/>
+              <!-- Abyssinian dark ear tips -->
+              <path class="cbreed-abyssinian" d="M53.5 27 L52 22 L57 25.5 Z" fill="#5e2e12"/>
             </g>
-            <g class="cat-ear-right cat-only">
+            <g class="cat-ear-right cat-only cat-std-ears">
               <path d="M88 41 L92 22 L78 32 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
               <path d="M87.5 37 L89 27.5 L81.5 33.5 Z" fill="var(--ear-in)"/>
+              <path class="cbreed-ragdoll" d="M88 41 L92 22 L78 32 Z" fill="#594337" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path class="cbreed-mainecoon" d="M92 22 L95 16 M92 22 L90 16" stroke="#231f20" stroke-width="2" stroke-linecap="round"/>
+              <path class="cbreed-abyssinian" d="M90.5 27 L92 22 L87 25.5 Z" fill="#5e2e12"/>
+            </g>
+            <!-- Devon Rex: huge low-set pixie/elf ears -->
+            <g class="cat-ear-left cbreed-devonrex">
+              <path d="M55 44 C41 37 40 24 50 26 C57 27.5 61 33 62 37 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M53 40 C45 36 45 29 51 30 C55 31 58 34 59 37 Z" fill="var(--ear-in)"/>
+            </g>
+            <g class="cat-ear-right cbreed-devonrex">
+              <path d="M89 44 C103 37 104 24 94 26 C87 27.5 83 33 82 37 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M91 40 C99 36 99 29 93 30 C89 31 86 34 85 37 Z" fill="var(--ear-in)"/>
+            </g>
+            <!-- Sphynx: huge tall sculpted hairless ears -->
+            <g class="cat-ear-left cbreed-sphynx">
+              <path d="M55 41 L46 15 L66 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M55 36 L50 21 L62 32 Z" fill="var(--ear-in)"/>
+            </g>
+            <g class="cat-ear-right cbreed-sphynx">
+              <path d="M89 41 L98 15 L78 31 Z" fill="var(--fur)" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M89 36 L94 21 L82 32 Z" fill="var(--ear-in)"/>
+            </g>
+            <!-- Persian: tiny low-set round fluffy ears -->
+            <g class="cat-ear-left cbreed-persian">
+              <path d="M55 40 C51 31 54 27 61 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.5" stroke-linejoin="round"/>
+            </g>
+            <g class="cat-ear-right cbreed-persian">
+              <path d="M89 40 C93 31 90 27 83 31 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.5" stroke-linejoin="round"/>
             </g>
             <!-- === BREED-SPECIFIC DISTINCTIVE DOG EARS === -->
             <!-- 1. French Bulldog: oversized tall rounded BAT EARS -->
@@ -3355,6 +3429,29 @@
             <!-- Base Head -->
             <ellipse cx="72" cy="46" rx="19.5" ry="16" fill="var(--fur)" stroke="#231f20" stroke-width="2.8"/>
 
+            <!-- === CAT BREED DISTINCTIVE HEAD SILHOUETTE & MARKINGS === -->
+            <!-- Persian: ultra-fluffy cloud cheeks -->
+            <g class="cbreed-persian">
+              <circle cx="52.5" cy="50" r="6" fill="#ffffff" stroke="#231f20" stroke-width="2.3"/>
+              <circle cx="91.5" cy="50" r="6" fill="#ffffff" stroke="#231f20" stroke-width="2.3"/>
+              <ellipse cx="72" cy="48" rx="18" ry="13.5" fill="#ffffff"/>
+            </g>
+            <!-- British Shorthair: plush chubby chipmunk cheeks -->
+            <g class="cbreed-british">
+              <ellipse cx="55.5" cy="51.5" rx="6.5" ry="5.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
+              <ellipse cx="88.5" cy="51.5" rx="6.5" ry="5.5" fill="var(--fur)" stroke="#231f20" stroke-width="2.3"/>
+              <ellipse cx="72" cy="48" rx="17.8" ry="13.5" fill="var(--fur)"/>
+            </g>
+            <!-- Ragdoll: iconic dark seal-point face mask with white inverted-V blaze -->
+            <g class="cbreed-ragdoll">
+              <ellipse cx="72" cy="46.5" rx="15" ry="10.5" fill="#6b5143" fill-opacity="0.88"/>
+              <path d="M72 41 L64 56 L80 56 Z" fill="#ffffff"/>
+            </g>
+            <!-- Sphynx: cute forehead wrinkle lines -->
+            <g class="cbreed-sphynx">
+              <path d="M66 35 Q72 33 78 35 M67.5 38 Q72 36.5 76.5 38 M69 41 Q72 40 75 41" stroke="#b88578" stroke-width="1.35" stroke-linecap="round" fill="none"/>
+            </g>
+
             <!-- === BREED-SPECIFIC HEAD SILHOUETTE & MARKINGS === -->
             <!-- GSP: solid chocolate-liver head overlay -->
             <ellipse class="breed-gsp" cx="72" cy="46" rx="18.2" ry="14.7" fill="#5c3b2e"/>
@@ -3405,13 +3502,15 @@
               <circle cx="83" cy="38" r="2.2" fill="var(--spot)"/>
             </g>
             <g class="cat-only">
-              <circle cx="65.8" cy="51.2" r="0.85" fill="var(--stripe)"/><circle cx="67.8" cy="52.4" r="0.8" fill="var(--stripe)"/>
-              <circle cx="78.2" cy="51.2" r="0.85" fill="var(--stripe)"/><circle cx="76.2" cy="52.4" r="0.8" fill="var(--stripe)"/>
-              <!-- Classic tabby M forehead stripes -->
-              <path d="M63 32 L66.5 38.5 L70 33.5 M72 30.2 L72 38.2 M81 32 L77.5 38.5 L74 33.5" stroke="var(--stripe)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- Cheek tabby stripes -->
-              <path d="M53.5 42.5 L60.5 44.5 M53 47 L60 48 M54 51 L59.5 51.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M90.5 42.5 L83.5 44.5 M91 47 L84 48 M90 51 L84.5 51.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+              <g class="cat-tabby-marks">
+                <circle cx="65.8" cy="51.2" r="0.85" fill="var(--stripe)"/><circle cx="67.8" cy="52.4" r="0.8" fill="var(--stripe)"/>
+                <circle cx="78.2" cy="51.2" r="0.85" fill="var(--stripe)"/><circle cx="76.2" cy="52.4" r="0.8" fill="var(--stripe)"/>
+                <!-- Classic tabby M forehead stripes -->
+                <path d="M63 32 L66.5 38.5 L70 33.5 M72 30.2 L72 38.2 M81 32 L77.5 38.5 L74 33.5" stroke="var(--stripe)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Cheek tabby stripes -->
+                <path d="M53.5 42.5 L60.5 44.5 M53 47 L60 48 M54 51 L59.5 51.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M90.5 42.5 L83.5 44.5 M91 47 L84 48 M90 51 L84.5 51.5" stroke="var(--stripe)" stroke-width="2.2" stroke-linecap="round"/>
+              </g>
               <!-- Whiskers -->
               <path d="M54 47 L46 45.5 M54 50.5 L46 51.5" stroke="#231f20" stroke-width="1.7" stroke-linecap="round"/>
               <path d="M90 47 L98 45.5 M90 50.5 L98 51.5" stroke="#231f20" stroke-width="1.7" stroke-linecap="round"/>
@@ -3579,23 +3678,24 @@
       </div>
     </div>
 
-    <!-- First-Launch Companion Picker (Cat or Dog) -->
+    <!-- First-Launch Companion Picker (Cat or Dog Person?) -->
     <div class="welcome-panel">
-      <div class="summary-title" style="margin-bottom:2px;">Choose your buddy</div>
+      <div class="summary-title" style="margin-bottom:2px;">Are you a cat or dog person?</div>
       <div class="summary-sub">You can switch anytime in Settings</div>
       <div class="welcome-grid">
         <button class="welcome-card" id="chooseCatStart" type="button">
           <svg viewBox="0 0 48 44" width="42" height="38" fill="none">
-            <path d="M13 18 L10 6 L20 13 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M35 18 L38 6 L28 13 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.2" stroke-linejoin="round"/>
-            <ellipse cx="24" cy="24" rx="14" ry="11.5" fill="#ffffff" stroke="#231f20" stroke-width="2.2"/>
+            <path d="M13 18 L10 6 L20 13 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M35 18 L38 6 L28 13 Z" fill="#ad977d" stroke="#231f20" stroke-width="2.2" stroke-linejoin="round"/>
+            <ellipse cx="24" cy="24" rx="14" ry="11.5" fill="#ad977d" stroke="#231f20" stroke-width="2.2"/>
+            <ellipse cx="24" cy="28" rx="6" ry="4" fill="#decab0"/>
             <circle cx="19.5" cy="23.5" r="1.8" fill="#231f20"/>
             <circle cx="28.5" cy="23.5" r="1.8" fill="#231f20"/>
             <path d="M22.8 26.5 Q24 27.8 25.2 26.5 Z" fill="#c47462"/>
             <path d="M21 28.5 Q22.5 30 24 28.6 Q25.5 30 27 28.5" stroke="#231f20" stroke-width="1.5" stroke-linecap="round"/>
           </svg>
-          <b>Cat</b>
-          <span>9 coats</span>
+          <b>Cat person</b>
+          <span>Top 10 breeds</span>
         </button>
         <button class="welcome-card" id="chooseDogStart" type="button">
           <svg viewBox="0 0 48 44" width="42" height="38" fill="none">
@@ -3608,7 +3708,7 @@
             <ellipse cx="24" cy="26.4" rx="2.5" ry="1.7" fill="#231f20"/>
             <path d="M21.2 28.8 Q24 31 26.8 28.8" stroke="#231f20" stroke-width="1.5" stroke-linecap="round"/>
           </svg>
-          <b>Dog</b>
+          <b>Dog person</b>
           <span>Top 10 breeds</span>
         </button>
       </div>
@@ -3929,15 +4029,16 @@
       { id: 'crown', name: 'Crown', req: 250 }
     ];
     const COATS = [
-      { id: 'milk', name: 'White', req: 0 },
-      { id: 'tabby', name: 'Tabby', req: 2 },
-      { id: 'orange', name: 'Orange', req: 4 },
-      { id: 'grey', name: 'Grey', req: 7 },
-      { id: 'calico', name: 'Calico', req: 10 },
-      { id: 'tuxedo', name: 'Tuxedo', req: 14 },
-      { id: 'siamese', name: 'Siamese', req: 50 },
-      { id: 'sakura', name: 'Sakura', req: 100 },
-      { id: 'midnight', name: 'Midnight', req: 200 }
+      { id: 'tabby', name: 'Tabby', req: 0 },
+      { id: 'mainecoon', name: 'Maine Coon', req: 2 },
+      { id: 'ragdoll', name: 'Ragdoll', req: 4 },
+      { id: 'persian', name: 'Persian', req: 7 },
+      { id: 'british', name: 'British', req: 12 },
+      { id: 'devonrex', name: 'Devon Rex', req: 20 },
+      { id: 'abyssinian', name: 'Abyssinian', req: 35 },
+      { id: 'siberian', name: 'Siberian', req: 60 },
+      { id: 'sphynx', name: 'Sphynx', req: 100 },
+      { id: 'russianblue', name: 'Russian Blue', req: 200 }
     ];
     const DOG_BREEDS = [
       { id: 'frenchie', name: 'Frenchie', req: 0 },
@@ -3952,7 +4053,7 @@
       { id: 'gsp', name: 'Pointer', req: 200 }
     ];
     const THEME_LABEL = { sunny: 'Sunny', rainy: 'Rainy', sunset: 'Sunset', night: 'Night' };
-    const COAT_LABEL = { milk: 'White', tabby: 'Tabby', orange: 'Orange', grey: 'Grey', calico: 'Calico', tuxedo: 'Tuxedo', siamese: 'Siamese', sakura: 'Sakura', midnight: 'Midnight' };
+    const COAT_LABEL = { tabby: 'Tabby', mainecoon: 'Maine Coon', ragdoll: 'Ragdoll', persian: 'Persian', british: 'British', devonrex: 'Devon Rex', abyssinian: 'Abyssinian', siberian: 'Siberian', sphynx: 'Sphynx', russianblue: 'Russian Blue' };
     const DOG_LABEL = { frenchie: 'Frenchie', lab: 'Labrador', golden: 'Golden', gsd: 'Shepherd', dachshund: 'Dachshund', poodle: 'Poodle', beagle: 'Beagle', rottie: 'Rottie', bulldog: 'Bulldog', gsp: 'Pointer' };
     const SIZE_LABEL = { sm: 'Small', md: 'Medium', lg: 'Large' };
 
@@ -3987,7 +4088,7 @@
       saveTarget: 'local', // 'local' | 'gdrive'
       gdriveTrail: [{ id: 'root', name: 'My Drive', resourceKey: '' }],
       uiSize: 'sm',
-      coat: 'milk',
+      coat: 'tabby',
       theme: 'sunny',
       hat: 'none',
       rainAudio: false,
@@ -4816,7 +4917,7 @@
       $('feedBtn').textContent = state.catName?.trim() ? `Feed ${displayName}` : (isDog ? 'Feed dog' : 'Feed cat');
       $('petTypeSummary').textContent = isDog ? 'Dog' : 'Cat';
       $('nameLabel').textContent = isDog ? 'Name your dog' : 'Name your cat';
-      $('coatSectionLabel').textContent = isDog ? 'Dog breed' : 'Cat coat';
+      $('coatSectionLabel').textContent = isDog ? 'Dog breed' : 'Cat breed';
       document.querySelectorAll('#petGrid .chip').forEach(b => {
         b.classList.toggle('active', b.dataset.pet === (isDog ? 'dog' : 'cat'));
       });
