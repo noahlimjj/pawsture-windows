@@ -374,6 +374,37 @@
     .welcome-card b { font-size: 11px; color: #231f20; }
     .welcome-card span { font-size: 9px; color: #8a7b7b; font-weight: 600; }
 
+    .update-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: #fdf4f1;
+      border: 1px solid #ebd7d2;
+      font-size: 9.5px;
+      color: #5c4545;
+      font-weight: 700;
+    }
+    .update-banner.show { display: flex; }
+    .update-banner a {
+      color: #231f20;
+      text-decoration: underline;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .update-banner button {
+      border: 0;
+      background: transparent;
+      color: #9c8686;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
     /* Side Notepad */
     .note-title-input {
       width: 100%;
@@ -1238,10 +1269,12 @@
     .cat-stage[data-mood="sad"] .face-sad { display: block; }
 
     /* Curled-up realistic sleeping cat when stopped (idle) */
-    .cat-stage[data-mode="idle"] .cat-main,
+    .cat-stage[data-mode="idle"] .cat-body,
     .cat-stage[data-mode="idle"] .cat-shadow,
     .cat-stage[data-mode="idle"] .sleep-z,
-    .cat-stage[data-mode="idle"] .laptop-prop { display: none; }
+    .cat-stage[data-mode="idle"] .treat-prop,
+    .cat-stage[data-mode="idle"] .pomo-prop,
+    .cat-stage[data-mode="idle"] .laptop-prop { display: none !important; }
     .cat-stage[data-mode="idle"] .scene-sleep { display: block; }
     .sl-body { transform-origin: 76px 96px; animation: sleepBreathe 4.2s ease-in-out infinite; }
     .sl-head { transform-origin: 54px 86px; animation: sleepHeadBob 4.2s ease-in-out infinite; }
@@ -3677,6 +3710,13 @@
         <button class="pill-btn" id="toggleWork" type="button" title="Start or end session">Start</button>
       </div>
     </div>
+    <div class="update-banner" id="updateBanner">
+      <span id="updateText">Update available</span>
+      <span style="display:flex;align-items:center;gap:5px;">
+        <a id="updateDownloadLink" href="#">Get</a>
+        <button id="updateDismissBtn" type="button" title="Dismiss">×</button>
+      </span>
+    </div>
 
     <!-- First-Launch Companion Picker (Cat or Dog Person?) -->
     <div class="welcome-panel">
@@ -3998,6 +4038,7 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const STORAGE_KEY = 'pawsture_mac_v1';
+    const APP_VERSION = '1.2.0';
 
     const POSTURE_MOVES = [
       { id: 'chin-tuck', name: 'Chin Tucks', cue: 'Glide your chin straight back toward an imaginary headrest. Keep eyes level.', repCount: 10, reps: '10 slow reps · 30s', durationSec: 30, pace: ['1. Glide chin back', '2. Hold aligned ✓', '3. Relax forward'], phaseMs: 1600 },
@@ -6048,8 +6089,42 @@
         tick();
       }, 1600);
     }
+    function isNewerVersion(remote, local) {
+      const a = String(remote || '').split('.').map(n => parseInt(n, 10) || 0);
+      const b = String(local || '').split('.').map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        if ((a[i] || 0) > (b[i] || 0)) return true;
+        if ((a[i] || 0) < (b[i] || 0)) return false;
+      }
+      return false;
+    }
+
+    async function checkForUpdates() {
+      try {
+        const r = await fetch('https://pawstureapp.vercel.app/version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        const info = await r.json();
+        if (!info || !info.version || !isNewerVersion(info.version, APP_VERSION)) return;
+        const isWin = /Windows/i.test(navigator.userAgent);
+        const dlUrl = (isWin ? info.winUrl : info.macUrl) || 'https://pawstureapp.vercel.app/#install';
+        $('updateText').textContent = `v${info.version} available`;
+        const link = $('updateDownloadLink');
+        link.onclick = (e) => {
+          e.preventDefault();
+          postNative({ type: 'openURL', url: dlUrl });
+        };
+        $('updateDismissBtn').onclick = () => {
+          $('updateBanner').classList.remove('show');
+          syncWindowSize();
+        };
+        $('updateBanner').classList.add('show');
+        syncWindowSize();
+      } catch {}
+    }
+
     render();
     tick();
+    setTimeout(checkForUpdates, 3000);
     setInterval(tick, 1000);
   </script>
 </body>
