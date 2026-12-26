@@ -4038,7 +4038,7 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const STORAGE_KEY = 'pawsture_mac_v1';
-    const APP_VERSION = '1.2.0';
+    const APP_VERSION = '1.2.1';
 
     const POSTURE_MOVES = [
       { id: 'chin-tuck', name: 'Chin Tucks', cue: 'Glide your chin straight back toward an imaginary headrest. Keep eyes level.', repCount: 10, reps: '10 slow reps · 30s', durationSec: 30, pace: ['1. Glide chin back', '2. Hold aligned ✓', '3. Relax forward'], phaseMs: 1600 },
@@ -4143,6 +4143,7 @@
     let settingsOpen = false;
     let notesOpen = false;
     let wasNotesOpen = false;
+    let nativeUpdater = false;
     let notesOnTop = false; // opened with the pencil: show over a break / treat / summary / welcome screen
     let settingsTab = 'prefs'; // 'prefs' | 'stats'
     let summaryOpen = false;
@@ -6056,6 +6057,7 @@
       if (typeof info.launchAtLogin === 'boolean') state.launchAtLogin = info.launchAtLogin;
       if (typeof info.notesFolderName === 'string') state.notesFolderName = info.notesFolderName;
       if (typeof info.hasDriveToken === 'boolean') hasDriveToken = info.hasDriveToken;
+      if (typeof info.nativeUpdater === 'boolean') nativeUpdater = info.nativeUpdater;
       if (typeof info.noteTitle === 'string' && info.noteTitle) {
         state.noteTitle = info.noteTitle;
         if (document.activeElement !== $('noteTitleInput')) $('noteTitleInput').value = info.noteTitle;
@@ -6111,6 +6113,7 @@
     }
 
     async function checkForUpdates() {
+      if (nativeUpdater) return; // the Mac app updates itself
       try {
         const r = await fetch('https://pawstureapp.vercel.app/version.json?t=' + Date.now(), { cache: 'no-store' });
         if (!r.ok) return;
