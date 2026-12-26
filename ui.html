@@ -4143,6 +4143,7 @@
     let settingsOpen = false;
     let notesOpen = false;
     let wasNotesOpen = false;
+    let notesOnTop = false; // opened with the pencil: show over a break / treat / summary / welcome screen
     let settingsTab = 'prefs'; // 'prefs' | 'stats'
     let summaryOpen = false;
     let celebrateOpen = false;
@@ -4593,8 +4594,13 @@
       return { w, h: 350 };
     }
 
+    function notesShowing() {
+      if (!notesOpen || minimized || settingsOpen) return false;
+      return notesOnTop || (state.petChosen && !state.due && !celebrateOpen && !summaryOpen);
+    }
+
     function syncWindowSize() {
-      const inNotes = notesOpen && !minimized && !settingsOpen && !state.due && !celebrateOpen && !summaryOpen;
+      const inNotes = notesShowing();
       postNative({ type: 'setResizable', enabled: inNotes });
       if (inNotes) {
         if (!wasNotesOpen) {
@@ -4614,7 +4620,7 @@
     }
 
     window.addEventListener('resize', () => {
-      if (notesOpen && !minimized && !settingsOpen && window.innerWidth >= 148 && window.innerHeight >= 240) {
+      if (notesShowing() && window.innerWidth >= 148 && window.innerHeight >= 240) {
         state.noteWidthV2 = Math.round(window.innerWidth);
         state.noteHeightV2 = Math.round(window.innerHeight);
         saveState();
@@ -4823,12 +4829,12 @@
       const card = $('card');
       const m = currentMove();
       const isMin = minimized;
-      const showWelcome = !isMin && !state.petChosen;
+      const showNotes = notesShowing();
+      const showWelcome = !isMin && !showNotes && !state.petChosen;
       const showSettings = !isMin && !showWelcome && settingsOpen;
-      const showSummary = !isMin && !showWelcome && summaryOpen && !settingsOpen;
-      const showCelebrate = !isMin && !showWelcome && celebrateOpen && !settingsOpen && !summaryOpen;
-      const showBreak = !isMin && !showWelcome && state.due && !settingsOpen && !summaryOpen && !celebrateOpen;
-      const showNotes = !isMin && !showWelcome && notesOpen && !settingsOpen && !showBreak && !showCelebrate && !showSummary;
+      const showSummary = !isMin && !showNotes && !showWelcome && summaryOpen && !settingsOpen;
+      const showCelebrate = !isMin && !showNotes && !showWelcome && celebrateOpen && !settingsOpen && !summaryOpen;
+      const showBreak = !isMin && !showNotes && !showWelcome && state.due && !settingsOpen && !summaryOpen && !celebrateOpen;
 
       const sz = SIZE_LABEL[state.uiSize] ? state.uiSize : 'sm';
       card.dataset.size = sz;
@@ -5144,6 +5150,7 @@
       introDancing = false;
       settingsOpen = false;
       minimized = false;
+      notesOnTop = false;
 
       const extraPaused = (state.paused && state.pausedAt) ? (Date.now() - state.pausedAt) : 0;
       const totalPaused = (state.sessionPausedMs || 0) + extraPaused;
@@ -5179,6 +5186,7 @@
       transitionMode = '';
       settingsOpen = false;
       minimized = false;
+      notesOnTop = false;
       animPaused = false;
       state.due = true;
       introDancing = true;
@@ -5453,9 +5461,12 @@
 
     $('notesBtn').addEventListener('click', (e) => {
       e.stopPropagation();
+      // Toggle on what is visible, so a notepad hidden behind another screen opens instead of closing
+      const open = !notesShowing();
       minimized = false;
       settingsOpen = false;
-      notesOpen = !notesOpen;
+      notesOpen = open;
+      notesOnTop = open;
       if (notesOpen) {
         $('noteTitleInput').value = state.noteTitle || 'Study Notes';
         if ($('noteEditor').innerHTML !== (state.noteHtml || '')) {
